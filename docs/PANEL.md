@@ -53,6 +53,29 @@ vacantes (modelo Indeed), el panel se construye en este repositorio, bajo `/admi
   «El plazo de la prueba se ve antes de cambiarlo».)
   (El hueco de «quiénes se inscribieron» se cerró: ver «Los inscritos de una sesión, y quién puede qué» en la [bitácora de agosto](BITACORA-2026-08.md).)
 
+### La lista de vacantes: el anillo de postulantes (26/11)
+
+`/admin` dejó de ser una tabla de cinco columnas. Arriba, cuatro cifras de todas las
+vacantes (postulantes, esperan tu decisión, publicadas, en decisión); debajo, filtros por estado y
+una búsqueda sin tildes; y una fila por vacante con un **anillo**: el total en el centro, un
+tramo por cada etapa del panel, y por fuera un arco verde con
+los que esperan al equipo. Al lado, las cinco etapas con su número; pasar por una resalta su
+tramo. **Quien ya terminó (contratado, no continúa, cerrada) no cuenta**: el total es de la
+gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el reparto, en `repartoDelEmbudo.ts`.
+
+- **Los números salen de `GET /vacantes/{id}/embudo`, uno por fila**: la lista no trae
+  conteos. Con muchas vacantes son muchas llamadas; el arreglo es que la lista los mande.
+  Sin el permiso `ver_embudo` la fila dice que no se pudo contar.
+- **«Esperan tu decisión» no es «nuevo».** Son los estados `porRevisar` de `ETAPAS_PANEL` (el
+  corte «Pendiente» del ranking): el candidato ya hizo su parte y falta que alguien del equipo
+  lo mueva. Contar las no vistas pide que el backend registre quién abrió qué.
+- **Lo que se pulsa va en Onest** (filtros, «Ver postulantes», «Archivadas»), como los botones
+  de `piezas`; Syne queda para las etiquetas que no se pulsan. La evaluación no tiene columna:
+  va bajo la fecha de cada vacante, para que las cinco etapas quepan sin cortarse.
+- **Sigue siendo una tabla para el lector de pantalla**: rejilla con `role="table"`, `row`,
+  `cell` y `columnheader`. Los e2e que buscan `getByRole('row')` por el título siguen valiendo,
+  y el enlace conserva el nombre «Ver postulantes y gestionar».
+
 ### El ranking es por etapas (25/08)
 
 Cinco pestañas sobre la misma tabla: las cuatro etapas que puntúan y Decisión. La tabla
@@ -1565,9 +1588,26 @@ falten textos le encarga los suyos al redactor —una llamada por cada una—, a
 en el momento con las explicaciones completas donde falten. Lo mismo, de uno en uno, al abrir un
 informe sin textos.
 
-**Limitaciones conocidas.** En el informe de la evaluación, «Lo que pidió el CV» muestra cada duda
-con «Por contrastar»: decir si se resolvió es de la spec de seguimiento de pendientes, y hasta
-entonces no se inventan estados. El enlace «Perfil en EX» de la maqueta no existe: la ficha no tiene
+**Lo que quedó por verificar, seguido de una etapa a la siguiente** (V94 del backend, 27/11). Lo
+decide el backend con su agente de seguimiento de pendientes, y **el panel no cambió de código**:
+llegan otras etiquetas y otros detalles en puntos que ya existían, y un bloque más, que el visor y el
+PDF pintan como cualquier otro, con el estado en el chip de siempre junto al origen (sin colores por
+estado ni recuentos). Con el seguimiento al día:
+
+- en el informe de la evaluación, «Lo que pidió el CV» lleva cada duda con «Resuelto», «Sigue
+  pendiente» o «Empeoró» en vez de «Por contrastar», con la cita y su explicación o la pregunta de
+  validación; y «Por verificar en la prueba del puesto» suma delante, con chip «CV», lo que empeoró
+  y lo que sigue pendiente, nunca lo resuelto;
+- en el de la prueba aparece «Lo que aclaró la prueba» justo antes de «Por verificar en la
+  entrevista», cuyos grupos «Del CV» y «De la evaluación» pierden lo ya aclarado.
+
+Sin seguimiento al día —no ha llegado, falló o cambiaron los datos— el informe sale como antes, con
+«Por contrastar». Mientras viene en camino, el visor vuelve a pedir el informe cada 20 s, igual que
+con los textos del redactor, y «Descargar los de toda la vacante» también lo encarga para cada
+persona y etapa a la que le falte. El detalle, en `docs/09-APIS.md` del backend, «Los informes por
+etapa».
+
+**Limitaciones conocidas.** El enlace «Perfil en EX» de la maqueta no existe: la ficha no tiene
 dirección propia. Y `DESIGN.md` todavía no describe la barra ni el visor (ver
 [PENDIENTES](PENDIENTES.md)).
 
@@ -1581,6 +1621,13 @@ sale en el de la prueba. Para dejar una vacante a la vista de una revisión a ma
 los correos que imprime para quitarla). Las unitarias, en `BarraDeInformes.test.tsx`,
 `VisorDeInformes.test.tsx` y `Vacante.test.tsx`; en el backend, `FlujoInformesPorEtapaIT`,
 `PdfDelInformeTest`, `RedaccionDelInformeTest` y `AgenteRedactorInformeTest`.
+
+El seguimiento de pendientes lo comprueba `herramientas/e2e/73-seguimiento-de-pendientes-qa.spec.ts`,
+que también **escribe** en el clon —siembra su vacante con la marca `QA-SEG-94` y la retira al
+terminar—, con la IA apagada: siembra el seguimiento por el mismo camino que la plataforma y mira
+cuándo vale, qué se pide y cómo cambian los cuatro bloques en el informe y en el PDF. No juzga si la
+IA acierta. En el backend, `PendientesEntreEtapasTest`, `LoQueSigueAbiertoTest`,
+`SeguimientosDelInformeTest`, `AgenteSeguimientoPendientesTest` y `ColaSeguimientoPendientesTest`.
 
 ### El perfil de la empresa, su brochure y el video del puesto (16/11 y 18/11)
 
