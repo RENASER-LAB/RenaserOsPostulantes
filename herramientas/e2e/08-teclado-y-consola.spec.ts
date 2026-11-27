@@ -145,7 +145,13 @@ test.describe('La consola, sin los fallos conocidos', () => {
 
     await entrarAlPanel(page)
     await irAVacante(page, VACANTES.LLENA)
-    for (const etapa of ['Prueba del puesto', 'Simulación', 'Validación', 'Decisión', 'Perfil integral']) {
+    // Las pestañas son las etapas de la vacante (V95): se recorren todas y se vuelve al Perfil.
+    const pestanas = await page
+      .getByRole('tablist', { name: 'Etapa del ranking' })
+      .getByRole('tab')
+      .allTextContents()
+    expect(pestanas.length).toBeGreaterThan(0)
+    for (const etapa of [...pestanas.filter((n) => n !== 'Perfil integral'), 'Perfil integral']) {
       await page.getByRole('tab', { name: etapa, exact: true }).click()
     }
     await abrirFiltros(page)

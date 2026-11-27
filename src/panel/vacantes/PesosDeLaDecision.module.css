@@ -65,6 +65,49 @@
   margin: var(--e3) 0 0;
 }
 
+/*
+ * «Cómo pesa en esta vacante» (V95), bajo el selector de la versión: tres columnas, las
+ * cifras alineadas a la derecha. Lo que la vacante reparte distinto de la versión va en el
+ * azul de acción; lo que no tiene, tachado en gris con «—».
+ */
+.enEstaVacante {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-apoyo);
+}
+
+.enEstaVacante th,
+.enEstaVacante td {
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--regla);
+  text-align: left;
+  font-weight: 400;
+}
+
+.enEstaVacante thead th {
+  font-size: var(--t-menor);
+  color: var(--tinta3);
+}
+
+.enEstaVacante tbody th {
+  font-weight: 500;
+}
+
+.enEstaVacante .cifra {
+  text-align: right;
+  padding-left: var(--e3);
+}
+
+.enEstaVacante .cambia {
+  color: var(--activo);
+  font-weight: 600;
+}
+
+.fuera {
+  color: var(--tinta3);
+  text-decoration: line-through;
+}
+
 @media (max-width: 640px) {
   .comparacion thead {
     display: none;

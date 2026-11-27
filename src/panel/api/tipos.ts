@@ -251,6 +251,40 @@ export interface VacantePanel {
    * portal usa el de la empresa. Ausente en un backend anterior.
    */
   videoPresentacion?: string | null
+  /**
+   * Su recorrido (V95): las etapas en orden, con su nombre, la explicación de la ⓘ y si
+   * es la fija. Ausente en un backend anterior: entonces recorre las cinco de siempre.
+   */
+  etapas?: EtapaDeLaVacante[]
+  /**
+   * Si el recorrido todavía se puede cambiar: ninguna postulación, de ningún estado
+   * (V95). Falso es «Fijo desde el primer postulante». No mira el permiso ni si está
+   * cerrada: eso lo dice `puedeConfigurarElPase`, que es la puerta del PUT de etapas.
+   */
+  etapasEditables?: boolean
+  /** «Cómo pesa en esta vacante» (V95). **Solo en el detalle.** */
+  pesosEnEstaVacante?: PesoEnEstaVacante[] | null
+}
+
+/** Una etapa del recorrido de una vacante, en su orden (V95). */
+export interface EtapaDeLaVacante {
+  codigo: string
+  nombre: string
+  /** La explicación corta de la ⓘ. */
+  descripcion: string
+  /** Va siempre primera y no se quita ni se mueve: el Perfil Integral. */
+  fija: boolean
+}
+
+/**
+ * Una fila de «Cómo pesa en esta vacante» (V95): el peso en la versión y el repartido
+ * entre las etapas del recorrido. `enEstaVacante` nulo: la vacante no tiene la etapa.
+ */
+export interface PesoEnEstaVacante {
+  codigo: string
+  nombre: string
+  enLaVersion: number
+  enEstaVacante: number | null
 }
 
 /**
@@ -1744,10 +1778,22 @@ export interface EstadoCatalogo extends EntradaCatalogo {
   esFinal: boolean
 }
 
+/**
+ * Una etapa del catálogo (V95): su explicación y sus marcas. Con esto se pintan
+ * apagadas, en «Etapas de esta vacante», las que la vacante no tiene. Los campos
+ * nuevos pueden faltar en un backend anterior.
+ */
+export interface EtapaCatalogo extends EntradaCatalogo {
+  descripcion?: string
+  fijaPrimera?: boolean
+  enPredeterminado?: boolean
+  orden?: number
+}
+
 export interface Catalogos {
   nivelesPuesto: EntradaCatalogo[]
   familias: EntradaCatalogo[]
-  etapas: EntradaCatalogo[]
+  etapas: EtapaCatalogo[]
   urgencias: EntradaCatalogo[]
   tiposCierre: EntradaCatalogo[]
   motivosCierre: EntradaCatalogo[]

@@ -82,6 +82,7 @@ import {
   normalizarDetalle,
   queFalta,
 } from './bancoV3'
+import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 /**
  * Lo que el backend acepta como maximo en una respuesta escrita: el `@Size` del
@@ -110,6 +111,8 @@ interface Pendiente {
 
 export function Evaluacion() {
   const { uuid = '' } = useParams()
+  // «Etapa N / Evaluación»: N es su lugar en el recorrido de la vacante (V95).
+  const rotulo = useRotuloDeEtapa(uuid, 'PERFIL', 'Evaluación')
   const navegar = useNavigate()
   const avisar = useAviso()
   const cache = useQueryClient()
@@ -560,7 +563,7 @@ export function Evaluacion() {
         </Link>
 
         <div className={estilos.portada}>
-          <h1 data-seccion="Etapa 1 / Evaluación">Tu evaluación está lista.</h1>
+          <h1 data-seccion={rotulo}>Tu evaluación está lista.</h1>
           <p className={estilos.presentacion}>
             Son preguntas sobre cómo trabajas, no sobre lo que memorizaste. Van de una en
             una, no hay respuestas de manual, y nadie las responde de una sentada.

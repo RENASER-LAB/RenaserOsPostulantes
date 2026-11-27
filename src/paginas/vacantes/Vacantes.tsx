@@ -383,8 +383,8 @@ function Portada() {
                 <span className={estilos.resalte}>puede empezar aquí.</span>
               </h1>
               <p className={estilos.bajada}>
-                Cinco etapas para conocer cómo trabajas. Tu currículum no te descarta, y mirar
-                no exige cuenta.
+                Un recorrido por etapas para conocer cómo trabajas. Tu currículum no te
+                descarta, y mirar no exige cuenta.
               </p>
               <div className={estilos.acciones}>
                 <Link className={estilos.accionPrincipal} to={rutas.vacantes()}>
@@ -430,12 +430,13 @@ function usarTelefono() {
  * La ventana del portal: la captura de producto de la referencia —su vista
  * «Agents», con métricas arriba, un grafo de nodos unidos por líneas y la
  * actividad en vivo a la derecha—, traducida a lo que vive quien postula: una
- * postulación avanzando por sus cinco etapas.
+ * postulación avanzando por sus etapas.
  *
  * ⚠️ **Lo que la rodea es decoración** —la barra con los tres puntos, la
  * columna lateral, las métricas, la actividad— y va `aria-hidden`, sin enlaces.
- * **El recorrido no**: las cinco etapas son la promesa de esta portada —lo que
- * se ve antes de entrar es lo que se verá después— y se leen como lista.
+ * **El recorrido no**: las etapas son la promesa de esta portada —lo que se ve
+ * antes de entrar es lo que se verá después— y se leen como lista. Desde la V95
+ * no promete cinco: cada vacante arma su recorrido con estas etapas.
  *
  * Los datos son de ejemplo y genéricos (un puesto de «Analista de Datos», sin
  * personas): ilustran el producto, no cuentan nada de nadie.
@@ -645,7 +646,8 @@ function Ventana() {
                 <span className={`${estilos.estado} ${estilos.estadoHecho}`}>Hecho</span>
               </div>
 
-              <p className={estilos.pieEscaparate}>Cinco etapas para conocer cómo trabajas</p>
+              {/* No promete cinco: cada vacante tiene su recorrido (V95, Flujo 4b). */}
+              <p className={estilos.pieEscaparate}>Cada vacante arma su recorrido con estas etapas</p>
               <ol className={estilos.recorrido} role="list">
                 {ETAPAS.map((etapa, indice) => {
                   const estado = ESTADO_DE_EJEMPLO[etapa.clave] ?? 'pendiente'

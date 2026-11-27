@@ -1,15 +1,16 @@
 /**
  * El recorrido de una postulacion, tramo por tramo.
  *
- * Es la pieza que define el mundo del portal: cinco tramos en fila, y **lo
- * formado se queda formado**, porque lo que el candidato ya demostro es suyo.
+ * Es la pieza que define el mundo del portal: un tramo por etapa del recorrido de
+ * SU vacante, en fila y en su orden (V95), y **lo formado se queda formado**,
+ * porque lo que el candidato ya demostro es suyo.
  * El estado de cada tramo se dice con el grosor y el relleno de su franja, no
  * con el color — el porque de cada forma esta en `Seguimiento.module.css`.
  *
  * La accion vive en el panel que cuelga del tramo abierto, y ese panel es el
  * unico coral de la pantalla: asi «donde estoy» y «que hago» son la misma
- * mirada. No va dentro del tramo porque un tramo mide una quinta parte del
- * ancho y ahi no cabe ni el titulo.
+ * mirada. No va dentro del tramo porque un tramo mide una fraccion del ancho y
+ * ahi no cabe ni el titulo.
  *
  * Aqui no hay fechas por etapa, y no es un olvido: la lista de postulaciones no
  * trae historial —eso solo llega en el detalle— y una fecha inventada seria
@@ -68,7 +69,7 @@ interface Props {
 }
 
 export function Seguimiento({ postulacion, fechas, etapaDeCorte }: Props) {
-  const hitos = recorridoDe(postulacion.estado, etapaDeCorte)
+  const hitos = recorridoDe(postulacion.estado, postulacion.etapas, etapaDeCorte)
   const momento = momentoDeLaEtapa(
     postulacion.estado,
     postulacion.instrumentoEtapaTecnica,
@@ -85,7 +86,12 @@ export function Seguimiento({ postulacion, fechas, etapaDeCorte }: Props) {
 
   return (
     <div className={estilos.recorrido}>
-      <ol className={estilos.banda} role="list">
+      {/* Tantos tramos como etapas tiene su vacante: llenan el ancho entre todos. */}
+      <ol
+        className={estilos.banda}
+        role="list"
+        style={{ ['--tramos' as string]: Math.max(hitos.length, 1) }}
+      >
         {hitos.map((hito) => (
           <Tramo
             key={hito.clave}

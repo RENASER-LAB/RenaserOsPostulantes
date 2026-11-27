@@ -102,6 +102,22 @@ const contexto = {
   vacanteId: 0,
   /** La tanda entera según la API sin `?etapa=`. */
   todas: [] as Fila[],
+  /**
+   * Las etapas de ESTA vacante, en su orden (V95): son las pestañas que pinta el panel. Sin
+   * `etapas` en la respuesta —un backend anterior—, las cinco de siempre.
+   */
+  etapas: [...ETAPAS] as (typeof ETAPAS)[number][],
+}
+
+/** Las etapas del recorrido de la vacante, según su detalle en la API. */
+async function etapasDeLaVacante(vacanteId: number): Promise<(typeof ETAPAS)[number][]> {
+  const r = await fetch(`${API}/panel/vacantes/${vacanteId}`, {
+    headers: { Authorization: `Bearer ${await tokenDelPanel()}` },
+  })
+  const detalle = r.ok ? ((await r.json()) as { etapas?: { codigo: string }[] }) : {}
+  const codigos = detalle.etapas?.map((e) => e.codigo)
+  if (!codigos || codigos.length === 0) return [...ETAPAS]
+  return codigos.flatMap((c) => ETAPAS.filter((e) => e.codigo === c))
 }
 
 test.describe('El ranking contra la API · lo pintado es lo que el backend dijo', () => {
@@ -109,6 +125,7 @@ test.describe('El ranking contra la API · lo pintado es lo que el backend dijo'
     contexto.vacanteId = await idDeVacante(VACANTES.LLENA)
     const base = await rankingPorApi(contexto.vacanteId)
     contexto.todas = base.filas ?? []
+    contexto.etapas = await etapasDeLaVacante(contexto.vacanteId)
   })
 
   test('el contrato: la tanda entera, y «?etapa=» cambia la nota y NO la lista', async () => {
@@ -144,7 +161,7 @@ test.describe('El ranking contra la API · lo pintado es lo que el backend dijo'
     }
   })
 
-  test('las cinco pestañas: cortes, cifras y filas cuadran con lo que dice la API', async ({ page }) => {
+  test('las pestañas de su recorrido: cortes, cifras y filas cuadran con lo que dice la API', async ({ page }) => {
     test.skip(contexto.todas.length === 0, 'Sin postulaciones no hay nada que contrastar.')
     const todas = contexto.todas
     await entrarAlPanel(page)
@@ -154,8 +171,12 @@ test.describe('El ranking contra la API · lo pintado es lo que el backend dijo'
     // Abre por lo que espera una decisión de la empresa: la bandeja de trabajo.
     await expect(corte(page, 'Pendiente')).toHaveAttribute('aria-pressed', 'true')
 
+    // Solo las etapas de la vacante, en su orden: las demás no tienen pestaña (V95).
+    await expect(page.getByRole('tablist', { name: 'Etapa del ranking' }).getByRole('tab')).toHaveText(
+      contexto.etapas.map((e) => e.nombre),
+    )
     let algunaVacia = false
-    for (const etapa of ETAPAS) {
+    for (const etapa of contexto.etapas) {
       await pestana(page, etapa.nombre).click()
       await expect(pestana(page, etapa.nombre)).toHaveAttribute('aria-selected', 'true')
 
@@ -245,6 +266,7 @@ test.describe('El ranking contra la API · lo pintado es lo que el backend dijo'
 
   test('«Le toca al candidato» en Decisión enseña a los suyos, y quien terminó no se cuela', async ({ page }) => {
     test.skip(contexto.todas.length === 0, 'Sin postulaciones no hay nada que contrastar.')
+    test.skip(!contexto.etapas.some((e) => e.codigo === 'DECISION'), 'Esta vacante no tiene Decisión.')
     const todas = contexto.todas
     await entrarAlPanel(page)
     await page.goto(`/admin/vacantes/${contexto.vacanteId}`)
@@ -266,6 +288,7 @@ test.describe('El ranking contra la API · lo pintado es lo que el backend dijo'
 
   test('el escape a la tanda entera trae a todos, incluidos los que terminaron, y cada guion dice por qué', async ({ page }) => {
     test.skip(contexto.todas.length === 0, 'Sin postulaciones no hay nada que contrastar.')
+    test.skip(!contexto.etapas.some((e) => e.codigo === 'DECISION'), 'Esta vacante no tiene Decisión.')
     const todas = contexto.todas
     await entrarAlPanel(page)
     await page.goto(`/admin/vacantes/${contexto.vacanteId}`)

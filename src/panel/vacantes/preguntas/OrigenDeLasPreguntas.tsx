@@ -30,6 +30,7 @@ import { textoDelResumen } from './formulario'
 import estilos from '../Vacante.module.css'
 import propio from './OrigenDeLasPreguntas.module.css'
 import { turnoDeLaVacante } from '../turnoDeLaVacante'
+import { ayudaDeSinEvaluacion } from '../etapasDeLaVacante'
 
 type Origen = 'SIN_EVALUACION' | 'NIVEL' | 'VACANTE'
 
@@ -125,7 +126,8 @@ export function OrigenDeLasPreguntas({
     {
       valor: 'SIN_EVALUACION',
       nombre: 'Sin evaluación',
-      ayuda: 'Quien postule no responde preguntas: lo siguiente que rinde es la etapa técnica.',
+      // La etapa que sigue al Perfil en su recorrido (V95), no siempre la prueba.
+      ayuda: ayudaDeSinEvaluacion(vacante),
     },
   ]
   const idDe = (o: Origen, parte: 'nombre' | 'ayuda') => `origen-${vacante.id}-${o}-${parte}`

@@ -33,7 +33,10 @@ interface Props {
   vacante: string
   /** El nombre de la etapa en que está, o el del estado si todavía no tiene etapa. */
   etapa: string
-  /** Si ya está en la etapa Decisión: entonces no se salta ninguna. */
+  /**
+   * Si no se salta ninguna etapa: está en la Decisión o en el «por confirmar» de la última
+   * etapa del recorrido de su vacante (V95). Entonces no se avisa de «las etapas que faltan».
+   */
   enDecision: boolean
   puedeContratar: boolean
   contratado: boolean

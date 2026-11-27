@@ -38,4 +38,19 @@ describe('lo que falta para publicar', () => {
     expect(conPrueba.aquiAbajo).toBe('elegir la prueba del puesto')
     expect(conPrueba.preguntasPropias).toBe(true)
   })
+
+  it('sin la prueba del puesto en su recorrido no se exige ninguna prueba (V95, AC-02)', () => {
+    const falta = loQueFaltaParaPublicar({
+      ...nada,
+      pruebaDelPuesto: true,
+      cuestionarioTecnico: true,
+      pruebaTecnica: true,
+      conPrueba: false,
+    })
+    expect(falta).toEqual({ aquiAbajo: null, preguntasPropias: false, hayAlgo: false })
+    // Lo demás se sigue pidiendo igual.
+    expect(loQueFaltaParaPublicar({ ...nada, bancoDelNivel: true, conPrueba: false }).aquiAbajo).toBe(
+      'elegir un banco de preguntas publicado de su nivel',
+    )
+  })
 })

@@ -20,23 +20,79 @@
 
 import { rutas } from '@/rutas'
 
-// ---------- Las etapas que se pintan en la barra ----------
+// ---------- Las etapas que conoce el portal ----------
 
+/**
+ * El registro de las etapas que el portal sabe pintar: su clave corta, su código en el
+ * backend y su nombre corto. **No es el orden del recorrido** (V95): cada vacante tiene el
+ * suyo y lo trae su postulación en `etapas`. El orden de aquí es el del catálogo, y es el que
+ * se usa cuando la postulación no lo trae (un backend anterior).
+ *
+ * Una etapa nueva entra aquí con su clave, su código y su nombre, y en `MOMENTOS` con sus
+ * estados (ver «Cómo agregar una etapa» en los docs del backend).
+ */
 export const ETAPAS = [
-  { clave: 'PERFIL', etiqueta: 'Perfil' },
-  { clave: 'PRUEBA', etiqueta: 'Prueba' },
-  { clave: 'SIMULACION', etiqueta: 'Simulación' },
-  { clave: 'VALIDACION', etiqueta: 'Validación' },
-  { clave: 'DECISION', etiqueta: 'Decisión' },
+  { clave: 'PERFIL', codigo: 'PERFIL_INTEGRAL', etiqueta: 'Perfil' },
+  { clave: 'PRUEBA', codigo: 'PRUEBA_PUESTO', etiqueta: 'Prueba' },
+  { clave: 'SIMULACION', codigo: 'SIMULACION', etiqueta: 'Simulación' },
+  { clave: 'VALIDACION', codigo: 'VALIDACION', etiqueta: 'Validación' },
+  { clave: 'DECISION', codigo: 'DECISION', etiqueta: 'Decisión' },
 ] as const
 
 export type Etapa = (typeof ETAPAS)[number]['clave']
 
-/** Cuantos tramos tiene la barra de pasos. */
+type EtapaConocida = (typeof ETAPAS)[number]
+
+/** Lo mínimo de una etapa del recorrido que trae la postulación: su código del backend. */
+export interface EtapaDelRecorrido {
+  codigo: string
+}
+
+/**
+ * Las etapas del recorrido de una postulación, en su orden, como claves del portal. Sin
+ * recorrido (un backend anterior), las cinco del registro. Un código que el portal no conoce
+ * no se pinta: no hay con qué nombrarlo ni estados que lo lleven.
+ */
+export function etapasDelRecorrido(recorrido?: readonly EtapaDelRecorrido[] | null): EtapaConocida[] {
+  if (!recorrido || recorrido.length === 0) return [...ETAPAS]
+  return recorrido.flatMap((r) => ETAPAS.filter((e) => e.codigo === r.codigo))
+}
+
+/** Cuantos tramos tiene la barra de pasos con el recorrido de siempre. */
 export const TOTAL_ETAPAS = ETAPAS.length
 
-export function indiceDeEtapa(etapa: Etapa): number {
-  return ETAPAS.findIndex((e) => e.clave === etapa)
+/** La posición de la etapa en el recorrido (desde 0), o -1 si no está. */
+export function indiceDeEtapa(etapa: Etapa, recorrido?: readonly EtapaDelRecorrido[] | null): number {
+  return etapasDelRecorrido(recorrido).findIndex((e) => e.clave === etapa)
+}
+
+/**
+ * El número de la etapa en el recorrido de la vacante (desde 1), para los rótulos «Etapa N /».
+ * `null` mientras el recorrido no ha llegado o si la etapa no está en él: entonces el rótulo
+ * va sin número, nunca con uno equivocado.
+ */
+export function numeroDeEtapa(etapa: Etapa, recorrido?: readonly EtapaDelRecorrido[] | null): number | null {
+  if (!recorrido || recorrido.length === 0) return null
+  const donde = indiceDeEtapa(etapa, recorrido)
+  return donde < 0 ? null : donde + 1
+}
+
+/** «Etapa 3 / Prueba del puesto», o «Prueba del puesto» si no se sabe el número. */
+export function rotuloDeEtapa(numero: number | null, nombre: string): string {
+  return numero === null ? nombre : `Etapa ${numero} / ${nombre}`
+}
+
+/** Las palabras de los números, para decir cuántas etapas tiene el recorrido. */
+const EN_PALABRAS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez']
+
+/**
+ * El texto bajo «Tu recorrido»: «Las tres etapas del proceso, con la fecha en que llegaste a
+ * cada una», o «La etapa del proceso, con la fecha en que llegaste» con una sola.
+ */
+export function entradillaDelRecorrido(cuantas: number): string {
+  if (cuantas === 1) return 'La etapa del proceso, con la fecha en que llegaste.'
+  const palabra = EN_PALABRAS[cuantas] ?? String(cuantas)
+  return `Las ${palabra} etapas del proceso, con la fecha en que llegaste a cada una.`
 }
 
 // ---------- De quien se espera algo ----------
@@ -369,16 +425,20 @@ export function estaCalificando(estado: string): boolean {
  * estaba si no. Como el estado final no dice en que etapa se cayo, el que llama
  * puede pasar la etapa que traiga el historial.
  */
-export function tramosCompletados(estado: string, etapaDeCorte?: Etapa): number {
-  if (estado === 'CONTRATADO') return TOTAL_ETAPAS
+export function tramosCompletados(
+  estado: string,
+  etapaDeCorte?: Etapa,
+  recorrido?: readonly EtapaDelRecorrido[] | null,
+): number {
+  if (estado === 'CONTRATADO') return etapasDelRecorrido(recorrido).length
   const etapa = momentoDe(estado).etapa ?? etapaDeCorte
-  return etapa === undefined || etapa === null ? 0 : indiceDeEtapa(etapa)
+  return etapa === undefined || etapa === null ? 0 : Math.max(indiceDeEtapa(etapa, recorrido), 0)
 }
 
 // ---------- El recorrido, hito por hito ----------
 
 /**
- * En que punto esta cada una de las cinco etapas.
+ * En que punto esta cada una de las etapas del recorrido.
  *
  * `cumplida` no es lo mismo que «pasada y apagada»: el portal la sigue
  * enseñando con el mismo peso, porque lo que el candidato ya demostro es suyo.
@@ -393,7 +453,11 @@ export interface Hito {
 }
 
 /**
- * Las cinco etapas con su estado, para pintar la linea de hitos.
+ * Las etapas del recorrido de la vacante con su estado, para pintar la linea de hitos.
+ *
+ * Cumplida, en curso o pendiente se decide por la POSICION en el recorrido de la vacante
+ * (V95): en Perfil → Simulacion → Prueba, estar en la Prueba deja cumplidas las dos primeras.
+ * Sin recorrido (un backend anterior), las cinco de siempre.
  *
  * Se calcula desde el estado y nada mas: la lista de postulaciones no trae
  * historial —eso solo llega en el detalle— asi que aqui no hay fechas por
@@ -403,13 +467,17 @@ export interface Hito {
  * postulacion cerrada no sabe donde se detuvo y se pinta entera pendiente,
  * que es preferible a señalar una etapa equivocada.
  */
-export function recorridoDe(estado: string, etapaDeCorte?: Etapa): Hito[] {
+export function recorridoDe(
+  estado: string,
+  etapas?: readonly EtapaDelRecorrido[] | null,
+  etapaDeCorte?: Etapa,
+): Hito[] {
   const contratado = estado === 'CONTRATADO'
   const cortado = estado === 'NO_CONTINUA' || estado === 'CERRADA'
   const actual = momentoDe(estado).etapa ?? etapaDeCorte ?? null
-  const indiceActual = actual === null ? -1 : indiceDeEtapa(actual)
+  const indiceActual = actual === null ? -1 : indiceDeEtapa(actual, etapas)
 
-  return ETAPAS.map((etapa, i) => {
+  return etapasDelRecorrido(etapas).map((etapa, i) => {
     let paso: PasoDelRecorrido
     if (contratado) paso = 'cumplida'
     else if (i < indiceActual) paso = 'cumplida'

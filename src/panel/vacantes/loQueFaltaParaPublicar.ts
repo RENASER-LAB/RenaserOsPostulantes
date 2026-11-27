@@ -23,6 +23,11 @@ export interface FaltasDeLaVacante {
    * publica en su página, «Armar la prueba», y por eso va aparte con su enlace.
    */
   pruebaTecnica?: boolean
+  /**
+   * Si la vacante tiene la prueba del puesto en su recorrido (V95, RF-73). Sin ella, publicar
+   * no exige ni la prueba, ni el cuestionario, ni la prueba del editor. Sin dato, la tiene.
+   */
+  conPrueba?: boolean
 }
 
 export interface LoQueFalta {
@@ -41,7 +46,11 @@ export interface LoQueFalta {
 const enumerar = (cosas: string[]) =>
   cosas.length <= 1 ? (cosas[0] ?? '') : `${cosas.slice(0, -1).join(', ')} y ${cosas[cosas.length - 1]}`
 
-export function loQueFaltaParaPublicar(f: FaltasDeLaVacante): LoQueFalta {
+export function loQueFaltaParaPublicar(faltas: FaltasDeLaVacante): LoQueFalta {
+  const f =
+    faltas.conPrueba === false
+      ? { ...faltas, pruebaDelPuesto: false, cuestionarioTecnico: false, pruebaTecnica: false }
+      : faltas
   const aElegir = [
     f.bancoDelNivel ? 'un banco de preguntas publicado de su nivel' : null,
     f.pruebaDelPuesto ? 'la prueba del puesto' : null,

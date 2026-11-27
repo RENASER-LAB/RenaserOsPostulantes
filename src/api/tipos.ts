@@ -385,6 +385,18 @@ export interface MiPostulacion {
    * permiso `ver_pretension`.
    */
   miPretension: PretensionDeclarada | null
+  /**
+   * El recorrido de su vacante (V95): sus etapas, en orden, con el nombre del catálogo. La
+   * barra «Tu recorrido» tiene un tramo por cada una, y los rótulos «Etapa N» se numeran con
+   * su posición aquí. Ausente en un backend anterior: entonces las cinco de siempre.
+   */
+  etapas?: EtapaDeMiRecorrido[]
+}
+
+/** Una etapa del recorrido de la vacante a la que postuló, en su orden (V95). */
+export interface EtapaDeMiRecorrido {
+  codigo: string
+  nombre: string
 }
 
 // ---------- Notificaciones (V92) ----------

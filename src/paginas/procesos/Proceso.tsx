@@ -24,9 +24,11 @@ import { retirarPostulacion, verPostulacion } from '@/api/portal'
 import type { PasoHistorial } from '@/api/tipos'
 import {
   comoOcurrio,
+  entradillaDelRecorrido,
   esFinal,
   estaCalificando,
   etapaDeCorteDe,
+  etapasDelRecorrido,
   fechasDelRecorrido,
 } from '@/dominio/estados'
 import { formatearFechaCorta, formatearFechaLarga } from '@/dominio/reloj'
@@ -268,7 +270,8 @@ export function Proceso() {
         <section className={estilos.seccion}>
           <h2 className={estilos.tituloSeccion}>Tu recorrido</h2>
           <p className={estilos.entradilla}>
-            Las cinco etapas del proceso, con la fecha en que llegaste a cada una.
+            {/* Cuenta las etapas de SU vacante (V95): «Las tres etapas…», «La etapa…». */}
+            {entradillaDelRecorrido(etapasDelRecorrido(resumen.etapas).length)}
           </p>
           <Seguimiento postulacion={resumen} fechas={fechas} etapaDeCorte={etapaDeCorte} />
         </section>

@@ -24,7 +24,7 @@ import { fijarFechaLimite, guardarDatosDeLaPrueba, type GuardarDatosDeLaPrueba }
 import { deInstanteALima, deLimaAInstante } from '@/dominio/horaDeLima'
 import { Modal } from '@/ui/Modal'
 import { falloDe, type Fallo } from './consultas'
-import { Guia } from './Guia'
+import { Guia } from '../../ui/Guia'
 import { campoDeLaFalta, type CampoDeLaConfiguracion } from './navegacion'
 import { MostrarFallo } from './piezas'
 import estilos from './EditorDePreguntas.module.css'

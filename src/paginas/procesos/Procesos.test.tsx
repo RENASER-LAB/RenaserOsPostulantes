@@ -161,4 +161,32 @@ describe('la prueba del editor que quedó sin completar', () => {
     expect(screen.queryByRole('link', { name: 'Abrir prueba' })).toBeNull()
     expect(screen.getByText('Etapa en curso: en revisión del equipo.')).toBeTruthy()
   })
+
+  it('el recorrido tiene un tramo por etapa de su vacante, en su orden, y llenan el ancho (V95, AC-13)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Seguimiento
+          postulacion={{
+            ...enLaPrueba(false),
+            etapas: [
+              { codigo: 'PERFIL_INTEGRAL', nombre: 'Perfil Integral de Preselección' },
+              { codigo: 'SIMULACION', nombre: 'Simulación de trabajo' },
+              { codigo: 'PRUEBA_PUESTO', nombre: 'Prueba del puesto' },
+            ],
+          }}
+        />
+      </MemoryRouter>,
+    )
+
+    const banda = container.querySelector('ol')!
+    const tramos = Array.from(banda.querySelectorAll(':scope > li'))
+    expect(tramos.map((t) => t.querySelector('p')?.textContent)).toEqual([
+      'Tu perfil',
+      'La simulación de trabajo',
+      'La prueba del puesto',
+    ])
+    expect(banda.style.getPropertyValue('--tramos')).toBe('3')
+    // En la prueba, con la simulación delante: las dos primeras quedan superadas.
+    expect(screen.getAllByText('Etapa superada.')).toHaveLength(2)
+  })
 })

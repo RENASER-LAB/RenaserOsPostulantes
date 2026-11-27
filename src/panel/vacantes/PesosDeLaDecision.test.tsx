@@ -211,3 +211,57 @@ describe('una vacante cerrada', () => {
     expect(screen.getByText(/La vacante está cerrada: sus pesos ya no se cambian/)).toBeTruthy()
   })
 })
+
+describe('«Cómo pesa en esta vacante» (V95)', () => {
+  it('con la v4 y Perfil → Prueba → Decisión: 57,14 y 42,86, y «—» en las que no tiene (AC-11)', () => {
+    pintar({
+      ...VACANTE,
+      pesosEnEstaVacante: [
+        { codigo: 'PERFIL_INTEGRAL', nombre: 'Perfil Integral de Preselección', enLaVersion: 40, enEstaVacante: 57.14 },
+        { codigo: 'PRUEBA_PUESTO', nombre: 'Prueba del puesto', enLaVersion: 30, enEstaVacante: 42.86 },
+        { codigo: 'SIMULACION', nombre: 'Simulación de trabajo', enLaVersion: 15, enEstaVacante: null },
+        { codigo: 'VALIDACION', nombre: 'Validación práctica', enLaVersion: 15, enEstaVacante: null },
+      ],
+    } as unknown as VacantePanel)
+
+    const tabla = screen.getByRole('table', { name: 'Cómo pesa en esta vacante' })
+    const filas = within(tabla).getAllByRole('row').slice(1).map((f) =>
+      within(f).getAllByRole('cell').map((c) => c.textContent),
+    )
+    expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
+      'Etapa',
+      'En la versión',
+      'En esta vacante',
+    ])
+    expect(filas).toEqual([
+      ['40,00', '57,14'],
+      ['30,00', '42,86'],
+      ['15,00', '—'],
+      ['15,00', '—'],
+    ])
+  })
+
+  it('sin pesos repartidos (la lista, o un backend anterior) no se pinta la tabla', () => {
+    pintar()
+
+    expect(screen.queryByRole('table', { name: 'Cómo pesa en esta vacante' })).toBeNull()
+  })
+
+  it('el diálogo del cambio nombra solo las etapas del recorrido que se recalculan', async () => {
+    prever.mockResolvedValue(
+      previsto(3, {
+        etapas: [
+          { codigo: 'PERFIL_INTEGRAL', nombre: 'Perfil Integral', antes: 40, despues: 40 },
+          { codigo: 'PRUEBA_PUESTO', nombre: 'Prueba del puesto', antes: 30, despues: 35 },
+        ],
+      }),
+    )
+    pintar()
+    await elegir('9')
+
+    const dialogo = await screen.findByRole('dialog')
+    expect(dialogo.textContent).toContain(
+      'Se recalcularán las notas de 3 personas con los pesos nuevos: currículum, Perfil Integral y nota final.',
+    )
+  })
+})

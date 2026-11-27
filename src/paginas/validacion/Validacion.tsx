@@ -34,6 +34,7 @@ import { rutas } from '@/rutas'
 import { esPuertaCerrada } from '@/paginas/procesos/useVacanteRetirada'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
 import estilos from './Validacion.module.css'
+import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 interface Medida {
   nombre: string
@@ -66,6 +67,8 @@ const QUE_SE_MIRA: Medida[] = [
 
 export function Validacion() {
   const { uuid = '' } = useParams()
+  // «Etapa N / Validación»: N es su lugar en el recorrido de la vacante (V95).
+  const rotulo = useRotuloDeEtapa(uuid, 'VALIDACION', 'Validación')
 
   const consulta = useQuery({
     queryKey: ['postulacion', uuid],
@@ -90,7 +93,7 @@ export function Validacion() {
         ← Volver a mi proceso
       </Link>
 
-      <div className={estilos.encabezado} data-seccion="Etapa 4 / Validación">
+      <div className={estilos.encabezado} data-seccion={rotulo}>
         <h1 className={estilos.titular}>Estás trabajando con nosotros.</h1>
         <p className={estilos.bajada}>Validación práctica · {resumen.vacante}</p>
       </div>

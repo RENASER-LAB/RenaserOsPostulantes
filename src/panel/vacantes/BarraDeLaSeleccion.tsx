@@ -32,6 +32,11 @@ interface Props {
   alCambiarMotivo: (motivo: string) => void
   avanzando: boolean
   alAvanzar: () => void
+  /**
+   * Si alguna de las marcadas puede avanzar (V95). Desde el «por confirmar» de la última etapa
+   * del recorrido no hay a dónde: entonces «Avanzar» no sale y se contrata o se descarta.
+   */
+  puedeAvanzar?: boolean
   /** Si la sesión puede mover postulaciones: sin eso, «Descartar…» no sale. */
   puedeDescartar: boolean
   alTerminarDescarte: (resultado: string, conFallos: boolean) => void
@@ -55,6 +60,7 @@ export function BarraDeLaSeleccion({
   alCambiarMotivo,
   avanzando,
   alAvanzar,
+  puedeAvanzar = true,
   puedeDescartar,
   alTerminarDescarte,
   alSoltarOcultas,
@@ -136,15 +142,17 @@ export function BarraDeLaSeleccion({
           </label>
 
           <div className={estilos.botones}>
-            <button
-              className={estilos.avanzar}
-              type="button"
-              onClick={alAvanzar}
-              disabled={avanzando || motivo.trim() === ''}
-              aria-busy={avanzando}
-            >
-              {avanzando ? 'Avanzando…' : `Avanzar a ${personas(cuantas)}`}
-            </button>
+            {puedeAvanzar && (
+              <button
+                className={estilos.avanzar}
+                type="button"
+                onClick={alAvanzar}
+                disabled={avanzando || motivo.trim() === ''}
+                aria-busy={avanzando}
+              >
+                {avanzando ? 'Avanzando…' : `Avanzar a ${personas(cuantas)}`}
+              </button>
+            )}
             {/*
               Al lado del de avanzar y no escondido, pero NO actúa al pulsarlo:
               abre la ventana con los nombres escritos. Solo para quien puede

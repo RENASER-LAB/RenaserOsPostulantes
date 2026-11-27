@@ -104,6 +104,38 @@ describe('las opciones', () => {
   })
 })
 
+describe('la ayuda de «Sin evaluación» sigue el recorrido de la vacante (V95, QA-ETP-02)', () => {
+  const etapas = (...codigos: string[]) =>
+    codigos.map((codigo) => ({ codigo, nombre: codigo, descripcion: '…', fija: codigo === 'PERFIL_INTEGRAL' }))
+  const ayudaDeSinEvaluacion = () => {
+    const radio = screen.getByRole('radio', { name: 'Sin evaluación' })
+    return document.getElementById(radio.getAttribute('aria-describedby')!)!.textContent
+  }
+
+  it('con el recorrido de siempre nombra la prueba del puesto', () => {
+    pintar(vacante({ aplicaEvaluacion: false, bancoDelNivelPropio: false }))
+    expect(ayudaDeSinEvaluacion()).toBe('Quien postule no responde preguntas: lo siguiente es la prueba del puesto.')
+  })
+
+  it('Perfil → Decisión: lo siguiente es la decisión, sin hablar de la etapa técnica', () => {
+    const { container } = pintar(
+      vacante({ aplicaEvaluacion: false, bancoDelNivelPropio: false, etapas: etapas('PERFIL_INTEGRAL', 'DECISION') }),
+    )
+    expect(ayudaDeSinEvaluacion()).toBe('Quien postule no responde preguntas: lo siguiente es la decisión.')
+    expect(container.textContent).not.toMatch(/etapa técnica/)
+  })
+
+  it('solo el Perfil: ninguna etapa detrás, se contrata o descarta desde la ficha', () => {
+    const { container } = pintar(
+      vacante({ aplicaEvaluacion: false, bancoDelNivelPropio: false, etapas: etapas('PERFIL_INTEGRAL') }),
+    )
+    expect(ayudaDeSinEvaluacion()).toBe(
+      'Quien postule no responde preguntas: tras el Perfil Integral, la contratas o descartas desde su ficha.',
+    )
+    expect(container.textContent).not.toMatch(/etapa técnica/)
+  })
+})
+
 describe('cómo se lee', () => {
   it('el nombre del radio es solo su nombre, y la ayuda va como descripción', () => {
     pintar(vacante({ origenPreguntas: 'VACANTE', bancoDelNivelPropio: true }))

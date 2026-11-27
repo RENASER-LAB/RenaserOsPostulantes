@@ -16,6 +16,7 @@ import {
   type EtapaDelInforme,
   type PostulanteDelVisor,
 } from '@/panel/api/informes'
+import { verVacante } from '@/panel/api/panel'
 import { rutas } from '@/rutas'
 import {
   IconoAnterior,
@@ -30,6 +31,7 @@ import {
   IconoWhatsapp,
 } from '@/ui/Iconos'
 import piezas from '@/estilos/piezas.module.css'
+import { ETAPA_PRUEBA, tieneEtapa } from '../etapasDeLaVacante'
 import { nombreDelGrupo, rotuloCortoDelGrupo } from '../ranking'
 import estilosVacante from '../Vacante.module.css'
 import { CuerpoDelInforme } from './CuerpoDelInforme'
@@ -59,6 +61,11 @@ const redondear = (n: number | null) => (n == null ? '—' : String(Math.round(n
  * pasa de uno a otro sin recargar la página, y quién y qué pestaña van en la
  * dirección para que la ficha pueda abrir aquí a una persona.
  *
+ * Una vacante sin la prueba del puesto en su recorrido (V95, AC-16) no tiene informe de la
+ * prueba: el servidor la ordena por la nota del Perfil Integral, y la pantalla lo dice así,
+ * sin la columna de la prueba y con dos informes por persona. Si la vacante no se puede leer,
+ * se pinta como siempre, con la prueba.
+ *
  * **Solo lee.** Ajustar notas, calificar, mover o descartar siguen en la ficha:
  * «Abrir ficha» lleva a ella.
  */
@@ -76,6 +83,15 @@ export function VisorDeInformes() {
     queryFn: () => verVisorDeLaVacante(vacanteId),
     enabled: Number.isFinite(vacanteId),
   })
+  // El recorrido de la vacante: la misma consulta que la pantalla de la vacante, ya en caché
+  // si se llega desde ella.
+  const vacante = useQuery({
+    queryKey: ['panel-vacante', vacanteId],
+    queryFn: () => verVacante(vacanteId),
+    enabled: Number.isFinite(vacanteId),
+  })
+  const tienePrueba = tieneEtapa(vacante.data, ETAPA_PRUEBA)
+  const cuantosInformes = tienePrueba ? 3 : 2
   const postulantes = useMemo(() => visor.data?.postulantes ?? [], [visor.data])
   const pedido = Number(query.get('postulante'))
   const actual: PostulanteDelVisor | undefined =
@@ -143,7 +159,7 @@ export function VisorDeInformes() {
           ? `Se descargaron sus informes. Falta ${faltan
               .map((e) => `${ROTULO[e.etapa]} (${(e.motivo ?? '').toLowerCase()})`)
               .join(', ')}.`
-          : 'Se descargaron sus 3 informes.',
+          : `Se descargaron sus ${cuantosInformes} informes.`,
         fallo: false,
       })
     } catch (causa) {
@@ -168,7 +184,8 @@ export function VisorDeInformes() {
     }
   }
 
-  if (visor.isPending) {
+  // Se espera también al recorrido: sin él, la columna de la prueba salía y se iba.
+  if (visor.isPending || vacante.isPending) {
     return <div className={estilosVacante.pagina}>Cargando los informes…</div>
   }
   if (visor.isError) {
@@ -209,7 +226,8 @@ export function VisorDeInformes() {
             &nbsp;{preparando ? 'Preparando…' : 'Descargar los de toda la vacante'}
           </button>
           <span className={estilos.cuantos}>
-            {postulantes.length} {postulantes.length === 1 ? 'postulante' : 'postulantes'}, ordenados por nota combinada
+            {postulantes.length} {postulantes.length === 1 ? 'postulante' : 'postulantes'}, ordenados por{' '}
+            {tienePrueba ? 'nota combinada' : 'la nota del Perfil Integral'}
           </span>
         </div>
       </header>
@@ -257,7 +275,10 @@ export function VisorDeInformes() {
             </button>
           </div>
 
-          <aside className={estilos.lista} aria-label="Postulantes de la vacante">
+          <aside
+            className={tienePrueba ? estilos.lista : `${estilos.lista} ${estilos.listaSinPrueba}`}
+            aria-label="Postulantes de la vacante"
+          >
             <div className={estilos.listaCabeza}>
               <div className={estilos.entreDos}>
                 <span className={estilos.etiqueta}>Postulantes</span>
@@ -278,7 +299,7 @@ export function VisorDeInformes() {
                 <span>Nombre</span>
                 <span className={estilos.numero}>CV</span>
                 <span className={estilos.numero}>Eva</span>
-                <span className={estilos.numero}>Pru</span>
+                {tienePrueba && <span className={estilos.numero}>Pru</span>}
               </div>
             </div>
             <div>
@@ -307,7 +328,7 @@ export function VisorDeInformes() {
                         {p.ponderado != null && (
                           <span
                             className={estilos.ponderado}
-                            title={`Ponderado ${redondear(p.ponderado)}: con él se ordena la lista · CV ${redondear(p.notaCv)} · EVA ${redondear(p.notaEvaluacion)} · PRU ${redondear(p.notaPrueba)}`}
+                            title={`Ponderado ${redondear(p.ponderado)}: con él se ordena la lista · CV ${redondear(p.notaCv)} · EVA ${redondear(p.notaEvaluacion)}${tienePrueba ? ` · PRU ${redondear(p.notaPrueba)}` : ''}`}
                           >
                             Pond. {redondear(p.ponderado)}
                           </span>
@@ -321,9 +342,11 @@ export function VisorDeInformes() {
                   <span className={estilos.numero} aria-label={`Evaluación ${redondear(p.notaEvaluacion)}`}>
                     {redondear(p.notaEvaluacion)}
                   </span>
-                  <span className={estilos.numero} aria-label={`Prueba ${redondear(p.notaPrueba)}`}>
-                    {redondear(p.notaPrueba)}
-                  </span>
+                  {tienePrueba && (
+                    <span className={estilos.numero} aria-label={`Prueba ${redondear(p.notaPrueba)}`}>
+                      {redondear(p.notaPrueba)}
+                    </span>
+                  )}
                 </button>
               ))}
               {filtrados.length === 0 && (
@@ -424,7 +447,7 @@ export function VisorDeInformes() {
                       disabled={!deLasEtapas.some((e) => e.disponible) || descargando !== null}
                       onClick={() => void descargarSusTres()}
                     >
-                      {descargando === 'TRES' ? 'Preparando…' : 'Descargar sus 3 informes'}
+                      {descargando === 'TRES' ? 'Preparando…' : `Descargar sus ${cuantosInformes} informes`}
                     </button>
                   </div>
                 </div>

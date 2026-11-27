@@ -39,14 +39,18 @@ export function BotonIcono({
   onClick,
   disabled,
   children,
+  id,
 }: {
   etiqueta: string
   onClick: () => void
   disabled?: boolean
   children: ReactNode
+  /** Para devolverle el foco después de mover una fila (V95). */
+  id?: string
 }) {
   return (
     <button
+      id={id}
       className={estilos.icono}
       type="button"
       aria-label={etiqueta}

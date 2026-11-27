@@ -54,6 +54,17 @@ export function IconoAviso(props: PropsIcono) {
   )
 }
 
+/** Una información: la ⓘ que abre una explicación. Siempre con su nombre accesible. */
+export function IconoInformacion(props: PropsIcono) {
+  return (
+    <Icono {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.4" />
+      <path d="M12 7.6h.01" />
+    </Icono>
+  )
+}
+
 export function IconoMaletin(props: PropsIcono) {
   return (
     <Icono {...props}>

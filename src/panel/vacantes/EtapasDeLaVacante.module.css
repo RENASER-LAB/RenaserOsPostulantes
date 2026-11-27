@@ -1,0 +1,177 @@
+/*
+ * «Etapas de esta vacante» (V95), según la maqueta aprobada
+ * (specs/Ready/etapas-por-vacante/maqueta, «Vista final»): la barra del recorrido arriba y
+ * una fila por etapa del catálogo debajo, a todo el ancho del bloque.
+ *
+ * La barra es la misma banda del recorrido del portal (`Seguimiento.module.css`), sin estado
+ * de nadie: aquí todas las etapas encendidas son franjas macizas en el azul de acción. El
+ * número de tramos lo pone el componente en `--tramos`.
+ */
+
+.grupo {
+  display: grid;
+  gap: var(--e4);
+  min-width: 0;
+  border: 0;
+  padding: var(--e3) 0 0;
+  margin: 0;
+}
+
+.grupo legend {
+  font-size: var(--t-base);
+  font-weight: 600;
+  padding: 0;
+}
+
+/* ---------- La barra del recorrido ---------- */
+
+.banda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--tramos, 3), minmax(0, 1fr));
+  gap: var(--e3);
+  align-items: start;
+}
+
+.tramo {
+  min-width: 0;
+  display: grid;
+  gap: var(--e2);
+}
+
+.franja {
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.franja::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radio-control);
+  background-color: var(--activo);
+}
+
+.nombreTramo {
+  font-size: var(--t-apoyo);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Una fila por etapa ---------- */
+
+.lista {
+  display: grid;
+  max-width: 34rem;
+  border-top: 1px solid var(--regla);
+}
+
+/*
+ * La guía de la ⓘ se abre en su propia línea, debajo de la fila (`Guia.tsx` la mete a lo
+ * ancho): por eso la fila envuelve.
+ */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--e2);
+  border-bottom: 1px solid var(--regla);
+  padding-bottom: 0;
+}
+
+.casilla {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  font-size: var(--t-base);
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  cursor: inherit;
+}
+
+.casilla span {
+  overflow-wrap: anywhere;
+}
+
+.casillaFija {
+  cursor: default;
+  color: var(--tinta2);
+}
+
+.casillaBloqueada {
+  cursor: not-allowed;
+}
+
+.apagada {
+  color: var(--tinta2);
+}
+
+.espacio {
+  flex: 1 1 0;
+}
+
+.siempre {
+  flex: none;
+  width: 92px;
+  text-align: right;
+  font-size: var(--t-menor);
+  color: var(--tinta3);
+}
+
+.flechas {
+  flex: none;
+  display: inline-flex;
+  gap: var(--e1, 4px);
+}
+
+/* ---------- Fijo desde el primer postulante ---------- */
+
+.fijo {
+  justify-self: start;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--radio-menor);
+  background: var(--activo-bruma);
+  color: var(--duda-tinta);
+  font-size: var(--t-menor);
+  font-weight: 500;
+}
+
+/*
+ * En el teléfono la barra se queda en fila (son pocas etapas y el nombre se ajusta), y la
+ * fila de etapa no desborda: el nombre se parte, la ⓘ y las flechas no se salen.
+ */
+@media (max-width: 640px) {
+  .banda {
+    gap: var(--e2);
+  }
+
+  .nombreTramo {
+    font-size: var(--t-menor);
+  }
+
+  .casilla {
+    flex: 1 1 0;
+  }
+
+  .espacio {
+    display: none;
+  }
+
+  .siempre {
+    width: auto;
+  }
+}

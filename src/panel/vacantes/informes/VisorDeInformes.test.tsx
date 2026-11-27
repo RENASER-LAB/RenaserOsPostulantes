@@ -6,6 +6,7 @@ import { VisorDeInformes } from './VisorDeInformes'
 import {
   descargarInforme,
   descargarInformesDeLaVacante,
+  descargarInformesDelPostulante,
   verInforme,
   verInformesDelPostulante,
   verVisorDeLaVacante,
@@ -13,7 +14,8 @@ import {
   type EntregableDelAnexo,
   type Informe,
 } from '@/panel/api/informes'
-import { descargarArchivo, enlaceDeArchivo } from '@/panel/api/panel'
+import { descargarArchivo, enlaceDeArchivo, verVacante } from '@/panel/api/panel'
+import type { VacantePanel } from '@/panel/api/tipos'
 
 vi.mock('@/panel/api/informes', async (original) => ({
   ...(await original<typeof import('@/panel/api/informes')>()),
@@ -29,6 +31,7 @@ vi.mock('@/panel/api/panel', async (original) => ({
   ...(await original<typeof import('@/panel/api/panel')>()),
   enlaceDeArchivo: vi.fn(),
   descargarArchivo: vi.fn(),
+  verVacante: vi.fn(),
 }))
 
 afterEach(() => {
@@ -63,9 +66,28 @@ function informe(postulacionId: number, candidato: string): Informe {
   }
 }
 
-function montar(ruta = '/admin/vacantes/3/informes', celulares: Record<number, CelularDelVisor> = {}) {
+const etapaDelRecorrido = (codigo: string) => ({ codigo, nombre: codigo, descripcion: '…', fija: codigo === 'PERFIL_INTEGRAL' })
+
+/**
+ * `recorrido`: las etapas de la vacante (V95). Sin él, la vacante llega sin `etapas`, como de
+ * un backend anterior, y recorre las cinco de siempre: con la prueba. `leerVacante` sustituye
+ * la respuesta de la vacante (una que tarda o que falla).
+ */
+function montar(
+  ruta = '/admin/vacantes/3/informes',
+  celulares: Record<number, CelularDelVisor> = {},
+  recorrido?: string[],
+  leerVacante?: () => Promise<VacantePanel>,
+) {
+  const conPrueba = recorrido === undefined || recorrido.includes('PRUEBA_PUESTO')
+  vi.mocked(verVacante).mockImplementation(
+    leerVacante ??
+      (async () =>
+        ({ id: 3, ...(recorrido ? { etapas: recorrido.map(etapaDelRecorrido) } : {}) }) as VacantePanel),
+  )
   vi.mocked(verVisorDeLaVacante).mockResolvedValue({
-    vacanteId: 3, vacante: 'Analista de Recursos Humanos', puesto: 'Analista', etapas: ['CV', 'EVALUACION', 'PRUEBA'],
+    vacanteId: 3, vacante: 'Analista de Recursos Humanos', puesto: 'Analista',
+    etapas: conPrueba ? ['CV', 'EVALUACION', 'PRUEBA'] : ['CV', 'EVALUACION'],
     postulantes: NOMBRES.map((candidato, i) => ({ postulacionId: 100 + i, puesto: i + 1, candidato,
       grupo: i < 3 ? 'ALTA' : 'NO_PRIORIZADO', notaCv: 80 - i, notaEvaluacion: null, notaPrueba: null,
       celular: celulares[100 + i] ?? null, ponderado: i === 0 ? 83.4 : null })),
@@ -74,7 +96,9 @@ function montar(ruta = '/admin/vacantes/3/informes', celulares: Record<number, C
     postulacionId: id, candidato: null, informes: [
       { etapa: 'CV', disponible: true, motivo: null, nota: 74 },
       { etapa: 'EVALUACION', disponible: true, motivo: null, nota: 82 },
-      { etapa: 'PRUEBA', disponible: false, motivo: 'La IA está calificando', nota: null },
+      ...(conPrueba
+        ? [{ etapa: 'PRUEBA' as const, disponible: false, motivo: 'La IA está calificando', nota: null }]
+        : []),
     ],
   }))
   vi.mocked(verInforme).mockImplementation(async (id) => informe(id, NOMBRES[id - 100]!))
@@ -177,6 +201,68 @@ describe('El visor de informes', () => {
     expect(await screen.findByText(/13 postulantes, ordenados por nota combinada/)).toBeTruthy()
     expect(await screen.findByText('Puesto 2 de 13')).toBeTruthy()
     expect(screen.queryByText(/del ranking/)).toBeNull()
+  })
+})
+
+/** Cuántas notas pinta cada fila de la lista: las celdas con «CV …», «Evaluación …», «Prueba …». */
+const notasDeLaFila = (fila: HTMLElement) =>
+  [...fila.querySelectorAll('[aria-label]')].map((n) => n.getAttribute('aria-label')!.split(' ')[0])
+
+describe('El visor según el recorrido de la vacante (V95)', () => {
+  it('AC-16 · con la prueba en el recorrido, como siempre: nota combinada, columna «Pru» y «sus 3 informes»', async () => {
+    montar('/admin/vacantes/3/informes', {}, ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'DECISION'])
+    const lista = await screen.findByRole('complementary', { name: 'Postulantes de la vacante' })
+    expect(await screen.findByText(/13 postulantes, ordenados por nota combinada/)).toBeTruthy()
+    expect(within(lista).getByText('Pru')).toBeTruthy()
+    expect(notasDeLaFila(within(lista).getAllByRole('button')[0]!)).toEqual(['CV', 'Evaluación', 'Prueba'])
+    expect(within(lista).getByText('Pond. 83').getAttribute('title')).toContain('· PRU —')
+    expect(await screen.findByRole('button', { name: 'Descargar sus 3 informes' })).toBeTruthy()
+    expect(await screen.findByRole('tab', { name: /Prueba/ })).toBeTruthy()
+  })
+
+  it('AC-16 · sin la prueba: ordenados por la nota del Perfil Integral, sin columna «Pru» y con sus 2 informes', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    vi.mocked(descargarInformesDelPostulante).mockResolvedValue({ contenido: new Blob(['zip']), nombre: 'Informes.zip' })
+    montar('/admin/vacantes/3/informes', {}, ['PERFIL_INTEGRAL', 'VALIDACION'])
+
+    const lista = await screen.findByRole('complementary', { name: 'Postulantes de la vacante' })
+    expect(screen.getByText(/13 postulantes, ordenados por la nota del Perfil Integral/)).toBeTruthy()
+    expect(screen.queryByText(/nota combinada/)).toBeNull()
+    // Ni la cabecera «Pru» ni su celda en las filas
+    expect(within(lista).queryByText('Pru')).toBeNull()
+    expect(lista.className).toMatch(/listaSinPrueba/)
+    for (const fila of within(lista).getAllByRole('button')) {
+      expect(notasDeLaFila(fila)).toEqual(['CV', 'Evaluación'])
+    }
+    expect(within(lista).getByText('Pond. 83').getAttribute('title')).not.toMatch(/PRU/)
+
+    // Ni pestaña de la prueba, ni «sus 3 informes»: son dos, y el aviso cuenta dos
+    expect(await screen.findByRole('tab', { name: /CV/ })).toBeTruthy()
+    expect(screen.queryByRole('tab', { name: /Prueba/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /sus 3 informes/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar sus 2 informes' }))
+    await waitFor(() => expect(descargarInformesDelPostulante).toHaveBeenCalledWith(100))
+    expect((await screen.findByRole('status')).textContent).toBe('Se descargaron sus 2 informes.')
+  })
+
+  it('sin la prueba no se ve la columna ni un instante: espera al recorrido antes de pintar la lista', async () => {
+    let soltar: (v: VacantePanel) => void = () => {}
+    const tarda = new Promise<VacantePanel>((r) => (soltar = r))
+    montar('/admin/vacantes/3/informes', {}, ['PERFIL_INTEGRAL', 'DECISION'], () => tarda)
+    expect(await screen.findByText('Cargando los informes…')).toBeTruthy()
+    expect(screen.queryByText('Pru')).toBeNull()
+    soltar({ id: 3, etapas: ['PERFIL_INTEGRAL', 'DECISION'].map(etapaDelRecorrido) } as VacantePanel)
+    const lista = await screen.findByRole('complementary', { name: 'Postulantes de la vacante' })
+    expect(within(lista).queryByText('Pru')).toBeNull()
+  })
+
+  it('si la vacante no se puede leer, pinta como siempre, con la prueba', async () => {
+    montar('/admin/vacantes/3/informes', {}, undefined, () => Promise.reject(new Error('403')))
+    const lista = await screen.findByRole('complementary', { name: 'Postulantes de la vacante' })
+    expect(within(lista).getByText('Pru')).toBeTruthy()
+    expect(screen.getByText(/ordenados por nota combinada/)).toBeTruthy()
   })
 })
 
