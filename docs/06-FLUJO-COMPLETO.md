@@ -1,6 +1,6 @@
 # De la solicitud a la decisión: el proceso entero
 
-Última actualización: 2026-10-05
+Última actualización: 2026-11-28
 
 **Los pasos 1 a 5 están corridos** contra el backend local con
 `herramientas/e2e/14-vacante.spec.ts`. Del 6 en adelante —y del paso 0—, lo
@@ -102,11 +102,20 @@ Queda en `BORRADOR`: **todavía no aparece en el portal**.
 
 ⚠️ **Este es el paso que bloquea la publicación**, y el que faltaba.
 
+**Lo primero de la sección, desde el 25/11/2026 (V95), es «Etapas de esta vacante»**: qué
+etapas recorrerá quien postule y en qué orden. El Perfil Integral va siempre primero; la prueba del
+puesto, la simulación, la validación y la decisión se encienden, se apagan y se ordenan, y cada
+cambio se guarda al momento. Una vacante nueva nace con Perfil Integral → Prueba del puesto →
+Decisión. **Con el primer postulante las etapas quedan fijas.** Lo que viene después —la prueba
+técnica, el pase automático, los pesos— cambia según lo que se elija aquí, y quien postule solo
+recorre y ve esas etapas. El detalle, en [PANEL.md](PANEL.md) › «Etapas de esta vacante».
+
 | Qué se elige | Es obligatorio |
 |---|---|
+| Sus etapas y su orden | Siempre hay un recorrido: el Perfil Integral no se quita |
 | De dónde salen sus preguntas: preguntas propias, el banco de la empresa para su nivel o sin evaluación | Siempre hay una marcada: **toda vacante nueva nace con «Preguntas propias de esta vacante»** (30/09/2026) |
 | Sus preguntas propias, publicadas | **Sí, si la vacante rinde preguntas propias** (paso 3c) |
-| Su prueba técnica, publicada | **Sí, en toda vacante nueva** desde el 01/10/2026 (paso 3e) |
+| Su prueba técnica, publicada | **Sí, si la vacante tiene la prueba del puesto en sus etapas**: en toda vacante nueva desde el 01/10/2026 (paso 3e), y desde el 25/11/2026 solo si no se la quitó. Sin ella, el bloque de la prueba desaparece y publicar no la pide |
 | Qué prueba del puesto rendirá | Solo en una vacante de antes, **salvo si rinde el cuestionario técnico** (paso 3a) |
 | Qué pesos rigen la decisión | No: sin elegir, rigen los generales |
 
@@ -133,8 +142,10 @@ En la misma sección, arriba del todo, **«Cómo avanza esta vacante»** (no
 bloquea publicar): el interruptor
 **«Calificar y avanzar sola»**, apagado de fábrica, y debajo la **«Nota mínima
 para pasar el perfil integral»**, 60 por defecto (12/10/2026). Encendido, quien
-llega a esa nota pasa solo a la prueba del puesto y quien no llega espera a que
-alguien del equipo decida. Apagado, la mínima se ve desactivada y no hace nada.
+llega a esa nota pasa solo a la etapa que sigue al Perfil Integral en el
+recorrido de la vacante —la prueba del puesto con el predeterminado— y quien no
+llega espera a que alguien del equipo decida. Si al Perfil no le sigue ninguna
+etapa, queda lista para contratarla o descartarla desde su ficha. Apagado, la mínima se ve desactivada y no hace nada.
 Cambiarla no mueve a nadie que ya espera. El detalle, en
 [PANEL.md](PANEL.md) › «La nota mínima del pase».
 
@@ -364,6 +375,14 @@ el sistema ese día a las 23:59 de Lima. El detalle está en
 
 ## Lo que hace quien postula
 
+Los pasos 7 a 11 son el recorrido completo. **Desde el 25/11/2026 cada persona
+recorre solo las etapas de su vacante, en su orden** (paso 3): en «Mis procesos»
+y en el detalle, «Tu recorrido» tiene un tramo por etapa, y cada pantalla de
+etapa lleva el número de su lugar en ese recorrido («Etapa 3 / Prueba del
+puesto» en Perfil → Simulación → Prueba). La portada ya no promete cinco: dice
+«Cada vacante arma su recorrido con estas etapas». El detalle, en
+[02-QUE-VE-EL-CANDIDATO](02-QUE-VE-EL-CANDIDATO.md), 2.1 y 2.6.
+
 ### 6 · Encontrar la vacante y postular
 
 **Portal · portada o «Vacantes» → `/vacantes` → ficha → postular**
@@ -566,8 +585,11 @@ nadie.** El detalle: [PANEL.md](PANEL.md) › Reseñas de empresas y
 **Panel · la vacante → «El ranking, etapa por etapa»**
 
 El ranking **es la mesa donde se decide**, no un informe que se mira. Tiene
-**cinco pestañas** —las cuatro etapas que puntúan y Decisión— y cada fila trae
-la nota de la etapa elegida, adecuación, potencial, alertas y riesgos críticos.
+**una pestaña por etapa del recorrido de la vacante**, en su orden —con las
+cinco, las cuatro etapas que puntúan y Decisión; desde el 25/11/2026 una vacante
+Perfil → Prueba → Decisión tiene tres— y cada fila trae la nota de la etapa
+elegida, adecuación, potencial, alertas y riesgos críticos. Al terminar la
+última etapa no hay «Avanzar»: se contrata o se descarta.
 
 A quién se mira lo eligen **tres cortes** con su cifra al lado, y desde el
 07/09/2026 los tres contestan **una sola pregunta: de quién es la pelota**.
@@ -851,9 +873,9 @@ además se lee al revés, «nadie pidió sueldo».
 
 **Panel · el ranking → «Descargar Excel (n)»**
 
-Solo en **Perfil integral** y **Prueba del puesto**: son las dos etapas con
-rúbrica que sostienen una hoja de detalle, y en las otras tres el botón **no
-existe**, en vez de salir y fallar con un 400. Ofrecer una descarga que el
+Solo en **Perfil integral** y **Prueba del puesto**, si la vacante las tiene:
+son las dos etapas con rúbrica que sostienen una hoja de detalle, y en las
+demás el botón **no existe**, en vez de salir y fallar con un 400. Ofrecer una descarga que el
 servidor va a rechazar es peor que no ofrecerla.
 
 La hoja lleva **exactamente las filas que se están viendo, y en el orden de la
@@ -877,7 +899,11 @@ del CV y el de la evaluación en «Perfil integral», el de la prueba en «Prueb
 puesto». Cada uno dice qué se evaluó, qué nota tuvo, en qué es fuerte, qué
 debilidades tiene y qué queda por verificar, y eso último **pasa al informe
 siguiente**: lo que el CV deja en duda se mira en la evaluación, lo que queda de
-la evaluación, en la prueba, y lo que queda al final, en la entrevista.
+la evaluación, en la prueba, y lo que queda al final, en la entrevista. Desde el
+25/11/2026 lo que deja el Perfil Integral se nombra por la etapa que le sigue en
+el recorrido de la vacante —o por la entrevista, si no le sigue ninguna—, y una
+vacante sin prueba del puesto no tiene informe de la prueba: su visor ordena por
+la nota del Perfil Integral.
 
 Quien lleva la vacante lo baja en PDF desde la ficha, o abre «Ver informes» y
 pasa de un postulante al siguiente sin salir, para leer antes de entrevistar o

@@ -11,7 +11,11 @@ hacer, y qué avisos tiene que recibir** — para poder maquetar sin adivinar.
 
 `Postular → Perfil Integral → Prueba del puesto → Simulación → Validación → Decisión`
 
-Cinco etapas, dieciocho estados. El nombre de cada estado es `ETAPA_MOMENTO`, y el momento dice
+Ese es el recorrido completo. **Desde el 25/11/2026 (V95) cada vacante elige el suyo**: el Perfil
+Integral siempre primero y las demás etapas solo si la vacante las tiene, en el orden que eligió
+—una nueva nace con Perfil → Prueba → Decisión—. El candidato ve solo las de su vacante: ver 2.6.
+
+Cinco etapas en el catálogo, dieciocho estados. El nombre de cada estado es `ETAPA_MOMENTO`, y el momento dice
 **de quién se espera algo**. Para el candidato eso se reduce a tres situaciones:
 
 | Termina en | Qué ve el candidato |
@@ -99,6 +103,11 @@ maquetado tiene que aguantar tanto una vacante con tres campos llenos como una c
 Desde el 25/09/2026 la portada enseña **solo las 3 más recientes**, en sus tarjetas de pie, y un
 botón **«Ver las N vacantes»** que lleva a `/vacantes`. La cinta de la portada cuenta las
 ciudades del catálogo, sin «Fuera del Perú». La pestaña del navegador dice «Inicio».
+
+**El bloque de ejemplo del recorrido ya no promete cinco etapas** (25/11/2026, V95): decía «Cinco
+etapas para conocer cómo trabajas» y dice **«Cada vacante arma su recorrido con estas etapas»**.
+Debajo siguen las etapas del catálogo con su texto corto, como antes: así explica por qué una
+vacante puede tener menos y sigue siendo cierto el día que se agregue una etapa.
 
 ### 2.1b Buscar vacantes — pública, sin cuenta (25/09/2026)
 `/vacantes` · la misma `GET /portal/vacantes`. **Buscar, filtrar y ordenar pasa en el
@@ -434,7 +443,27 @@ refresca en el mismo momento, porque postular puede dejar ya un aviso.
 `GET /portal/postulaciones` → por postulación: `uuid`, `vacante`, `estado`, `estadoNombre`,
 `grupoPrioridad`, `diasSinCambio`, `creadoEn`, `instrumentoEtapaTecnica`, desde el 01/10/2026
 `pruebaSinCompletar` y, desde el 13/10/2026, `whatsapp` —la tarjeta de cada proceso, que el portal
-ya no pinta desde la V92: WhatsApp se ajusta para toda la cuenta en «Ajustes de avisos», la tuerca de la campana (ver 2.6b)—.
+ya no pinta desde la V92: WhatsApp se ajusta para toda la cuenta en «Ajustes de avisos», la tuerca de la campana (ver 2.6b)—
+y, desde el 25/11/2026 (V95), `etapas`: el recorrido de su vacante, `[{codigo, nombre}]` en su
+orden.
+
+**«Tu recorrido» tiene un tramo por etapa de su vacante, en su orden** (V95). Tres etapas son tres
+tramos que llenan el ancho (`Seguimiento` pasa el número en `--tramos` y la banda pinta
+`repeat(var(--tramos), minmax(0, 1fr))`), y el texto de debajo dice
+cuántas son: «Las tres etapas del proceso, con la fecha en que llegaste a cada una», o «La etapa
+del proceso, con la fecha en que llegaste» con una sola (`entradillaDelRecorrido`). Cumplida, en
+curso o pendiente se decide por la posición en ese recorrido (`recorridoDe(estado, etapas, corte)`
+en `src/dominio/estados.ts`): en Perfil → Simulación → Prueba se pinta en ese orden. En el
+teléfono la barra conserva su comportamiento con cualquier número de tramos. Un código de etapa
+que el portal no conoce no se pinta, y una postulación sin `etapas` —un backend anterior— se pinta
+con las cinco de siempre.
+
+**Los rótulos «Etapa N /» de las pantallas de etapa llevan su posición en el recorrido de la
+vacante** (V95): en Perfil → Simulación → Prueba, la prueba dice «Etapa 3 / Prueba del puesto»;
+con el recorrido con el que nace una vacante, «Etapa 2 / Prueba del puesto». Cada pantalla
+—evaluación, prueba, cuestionario técnico, simulación y validación— lo saca de `etapas` del detalle
+de su postulación (`numeroDeEtapa` y `rotuloDeEtapa`), y **mientras no llega el rótulo sale sin
+número** («Prueba del puesto»), nunca con uno equivocado.
 
 ⚠️ **`pruebaSinCompletar` cambia lo que dice una fila en `PRUEBA_TURNO_CANDIDATO`.** Su prueba del
 editor venció con algo pendiente, el intento se cerró y la postulación sigue en ese estado hasta
@@ -571,8 +600,8 @@ están en el backend, pero el portal no los usa.
 número ya está en otra cuenta. Usa otro o entra con esa cuenta.».
 
 ### 2.7 Detalle de una postulación
-`GET /portal/postulaciones/{uuid}` → el resumen anterior más `historial`: una lista de
-`estadoAnterior`, `estadoNuevo`, `fueElSistema`, `ocurridaEn`.
+`GET /portal/postulaciones/{uuid}` → el resumen anterior —con sus `etapas` desde la V95— más
+`historial`: una lista de `estadoAnterior`, `estadoNuevo`, `fueElSistema`, `ocurridaEn`.
 
 Es historial **real**, no inventado. Se puede pintar como línea de tiempo.
 

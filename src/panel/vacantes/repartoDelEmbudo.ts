@@ -2,7 +2,8 @@
  * Cuánta gente tiene una vacante y dónde está, sacado del embudo.
  *
  * Es lo que dibuja el anillo de la lista de vacantes: un tramo por cada etapa
- * del panel y, por fuera, un arco verde con quien espera que el equipo decida.
+ * del recorrido de la vacante, en su orden (V95), y, por fuera, un arco verde
+ * con quien espera que el equipo decida.
  * Quien ya terminó (contratado, no continúa, cerrada) no cuenta en el total:
  * el anillo es de la gente que sigue en proceso.
  *
@@ -48,6 +49,29 @@ export function repartoDelEmbudo(conteo: ConteoEmbudo): RepartoDelEmbudo {
   return { total, porEtapa, terminadas, porRevisar }
 }
 
+/**
+ * Las etapas que pinta la fila de una vacante, como índices de `ETAPAS_PANEL`:
+ * las de su recorrido, en su orden (V95). El índice es la identidad de la etapa
+ * —su color en el anillo, las casillas y la leyenda—, no su posición.
+ *
+ * Una etapa que el recorrido no tiene no se pinta, salvo que haya alguien en
+ * ella —un movimiento hecho por fuera del panel—: entonces va detrás, para que
+ * las casillas y el anillo sumen lo mismo que el número del centro.
+ */
+export function etapasDeLaFila(
+  recorrido: readonly string[],
+  reparto: RepartoDelEmbudo | null,
+): number[] {
+  const suyas = recorrido.flatMap((codigo) => {
+    const i = ETAPAS_PANEL.findIndex((e) => e.codigo === codigo)
+    return i === -1 ? [] : [i]
+  })
+  const fuera = ETAPAS_PANEL.flatMap((_, i) =>
+    !suyas.includes(i) && (reparto?.porEtapa[i] ?? 0) > 0 ? [i] : [],
+  )
+  return [...suyas, ...fuera]
+}
+
 /** Un tramo del anillo: dónde empieza y cuánto ocupa, en centésimas de vuelta. */
 export interface Tramo {
   /** Índice en `ETAPAS_PANEL`. */
@@ -58,14 +82,19 @@ export interface Tramo {
 }
 
 /**
- * Los tramos del anillo, sin los vacíos.
+ * Los tramos del anillo, sin los vacíos, en el orden de `etapas` (las de la
+ * fila, de `etapasDeLaFila`); sin él, en el de `ETAPAS_PANEL`.
  *
  * Entre tramo y tramo queda una rendija de `hueco` centésimas para que se lean
  * por separado; con un solo tramo no hay rendija y el anillo se cierra entero.
  */
-export function tramosDelAnillo(r: RepartoDelEmbudo, hueco = 1.2): Tramo[] {
+export function tramosDelAnillo(
+  r: RepartoDelEmbudo,
+  hueco = 1.2,
+  etapas: readonly number[] = r.porEtapa.map((_, i) => i),
+): Tramo[] {
   if (!r.total) return []
-  const crudos = r.porEtapa.map((n, etapa) => ({ etapa, n })).filter((t) => t.n > 0)
+  const crudos = etapas.map((etapa) => ({ etapa, n: r.porEtapa[etapa] ?? 0 })).filter((t) => t.n > 0)
   const rendija = crudos.length > 1 ? hueco : 0
   let desde = 0
   return crudos.map((t) => {

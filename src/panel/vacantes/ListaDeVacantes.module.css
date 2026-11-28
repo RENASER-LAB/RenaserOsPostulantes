@@ -36,7 +36,8 @@
 
 .resumen {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Tres sin «En decisión»: ninguna vacante de la lista tiene Decisión (V95). */
+  grid-template-columns: repeat(var(--datos, 4), minmax(0, 1fr));
   margin: 0;
   border-bottom: 1px solid var(--filete);
 }
@@ -470,7 +471,8 @@
 
 .etapas {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Una casilla por etapa del recorrido de la vacante (V95). */
+  grid-template-columns: repeat(var(--casillas, 5), minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -697,6 +699,11 @@
     border-bottom: 1px solid var(--filete);
   }
 
+  /* Sin «En decisión» quedan tres: la tercera ocupa su fila entera. */
+  .dato:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .barra,
   .leyenda {
     padding-inline: var(--e4);
@@ -752,14 +759,15 @@
   }
 
   .etapas {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--casillas-movil, 3), minmax(0, 1fr));
   }
 
   .etapa:nth-child(3) {
     border-right: 0;
   }
 
-  .etapa:nth-child(-n + 3) {
+  /* El filete entre filas, solo si el recorrido no cabe en una. */
+  .etapas[data-dos-filas] .etapa:nth-child(-n + 3) {
     border-bottom: 1px solid var(--filete);
   }
 }

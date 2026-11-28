@@ -9,8 +9,9 @@ salen, el editor y su nota en la ficha; la prueba técnica de cada vacante nueva
 mismo editor; la nota mínima con la que una vacante pasa sola a la prueba; «Qué buscar en el
 CV», lo que cada vacante busca en los currículums; «Pruebas», el índice de lo que la empresa
 escribió en esos editores, con su copia a otra vacante; los informes por etapa de cada
-candidato, en PDF desde la ficha y en un visor; y el «Perfil de la empresa», lo que el candidato
-ve de ella en el portal, con su brochure en PDF. El recorrido de los dos lados —equipo y candidato— está en
+candidato, en PDF desde la ficha y en un visor; el «Perfil de la empresa», lo que el candidato
+ve de ella en el portal, con su brochure en PDF; y «Etapas de esta vacante», el recorrido que
+cada vacante elige y que siguen el ranking, la ficha y los informes. El recorrido de los dos lados —equipo y candidato— está en
 [06-FLUJO-COMPLETO.md](06-FLUJO-COMPLETO.md).
 
 ---
@@ -59,8 +60,10 @@ vacantes (modelo Indeed), el panel se construye en este repositorio, bajo `/admi
 vacantes (postulantes, esperan tu decisión, publicadas, en decisión); debajo, filtros por estado y
 una búsqueda sin tildes; y una fila por vacante con un **anillo**: el total en el centro, un
 tramo por cada etapa del panel, y por fuera un arco verde con
-los que esperan al equipo. Al lado, las cinco etapas con su número; pasar por una resalta su
-tramo. **Quien ya terminó (contratado, no continúa, cerrada) no cuenta**: el total es de la
+los que esperan al equipo. Al lado, las etapas de **su** recorrido, en su orden (V95), con su
+número; pasar por una resalta su tramo, y los tramos del anillo van en ese mismo orden. Cada etapa
+lleva su color en cualquier recorrido, y la leyenda solo nombra las etapas que alguna vacante de
+la lista usa. En el teléfono las casillas parten en filas de tres sin desbordar. **Quien ya terminó (contratado, no continúa, cerrada) no cuenta**: el total es de la
 gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el reparto, en `repartoDelEmbudo.ts`.
 
 - **Los números salen de `GET /vacantes/{id}/embudo`, uno por fila**: la lista no trae
@@ -69,16 +72,27 @@ gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el
 - **«Esperan tu decisión» no es «nuevo».** Son los estados `porRevisar` de `ETAPAS_PANEL` (el
   corte «Pendiente» del ranking): el candidato ya hizo su parte y falta que alguien del equipo
   lo mueva. Contar las no vistas pide que el backend registre quién abrió qué.
+- **«En decisión» solo cuenta las vacantes que tienen Decisión** en su recorrido (V95), y si
+  ninguna de la lista la tiene, la cifra no sale. ⚠️ **Su rótulo, «llegaron a la última etapa»,
+  puede no ser exacto**, y está pendiente de que el usuario decida el texto: nada obliga a que la
+  Decisión vaya al final (en Perfil → Decisión → Prueba, quien está en la Decisión no llegó a la
+  última), y no cuenta a quien espera en el «por confirmar» de la última etapa de una vacante sin
+  Decisión.
 - **Lo que se pulsa va en Onest** (filtros, «Ver postulantes», «Archivadas»), como los botones
   de `piezas`; Syne queda para las etiquetas que no se pulsan. La evaluación no tiene columna:
-  va bajo la fecha de cada vacante, para que las cinco etapas quepan sin cortarse.
+  va bajo la fecha de cada vacante, para que las etapas quepan sin cortarse.
 - **Sigue siendo una tabla para el lector de pantalla**: rejilla con `role="table"`, `row`,
   `cell` y `columnheader`. Los e2e que buscan `getByRole('row')` por el título siguen valiendo,
   y el enlace conserva el nombre «Ver postulantes y gestionar».
 
 ### El ranking es por etapas (25/08)
 
-Cinco pestañas sobre la misma tabla: las cuatro etapas que puntúan y Decisión. La tabla
+Una pestaña por etapa del recorrido de la vacante, en su orden, sobre la misma tabla: con las
+cinco etapas, las cuatro que puntúan y Decisión. **Desde el 25/11/2026 (V95) las pestañas salen
+de `vacante.etapas`** (`etapasDelRanking` en `etapasDeLaVacante.ts`, que filtra y ordena
+`ETAPAS_PANEL`): una vacante Perfil → Prueba → Decisión tiene tres, las flechas del teclado
+recorren solo esas, y un enlace con `?etapa=` a una etapa que la vacante no tiene abre «Perfil
+integral». La ficha enseña solo los bloques de las etapas del recorrido. La tabla
 sigue siendo la mesa de decidir —casillas, motivo, avance en lote—; lo que cambia con la
 pestaña es **de qué etapa es la nota** (`GET /vacantes/{id}/ranking?etapa=…`, hecho a
 juego en el backend) y **qué enseña la ficha** al abrir una fila:
@@ -108,8 +122,8 @@ evaluación entregada de verdad en la base local —sembrada con
 `scripts/sembrar-evaluacion-local.py` del backend— esperando esa clave.
 
 Verificarlo: `npx playwright test herramientas/e2e/13-etapas.spec.ts` (la entrada de desarrollo
-y la ficha que cambia con la pestaña; solo lee), `18-ranking-contra-api.spec.ts` (las cinco
-pestañas, los cortes y las cifras, contrastados con la API) y `44-veredicto-solo-en-el-perfil.spec.ts`
+y la ficha que cambia con la pestaña; solo lee), `18-ranking-contra-api.spec.ts` (las
+pestañas del recorrido, los cortes y las cifras, contrastados con la API) y `44-veredicto-solo-en-el-perfil.spec.ts`
 (el Veredicto y su casilla solo en «Perfil integral», el Ponderado tras «Nota» en la prueba, y el
 menú «Columnas» a 360 px; solo lee).
 
@@ -150,7 +164,7 @@ en el motivo del historial y en la auditoría.
 
 ### Filtrar la tanda y actuar sobre muchas a la vez (23/09)
 
-Las cinco pestañas del ranking comparten la misma barra y la misma forma de marcar. Todo pasa en
+Todas las pestañas del ranking comparten la misma barra y la misma forma de marcar. Todo pasa en
 el navegador, sobre las filas que ya trajo el backend, y nada se guarda al recargar.
 
 **La barra de encima**, de izquierda a derecha: buscar por nombre · **«Filtros»**, con una
@@ -253,7 +267,7 @@ tres viven en el detalle de la vacante, bajo **«Qué responderá quien postule�
 | Qué | Obligatorio |
 |---|---|
 | **Sus preguntas, según de dónde salgan** | Desde el 30/09 se elige en «De dónde salen sus preguntas» (ver «Las preguntas propias de cada vacante», al final). **Con «Preguntas propias de esta vacante» —con la que nace toda vacante nueva— hay que tenerlas publicadas**; con «El banco de la empresa para su nivel», que esté publicado en Configuración para el nivel del puesto (V44); con «Sin evaluación», nada |
-| Su prueba técnica | **En una vacante nueva (desde el 01/10/2026), su prueba publicada** desde «Armar la prueba» — ver «La prueba técnica de cada vacante nueva», al final. En una de antes: la versión de plantilla de prueba si rinde la prueba del puesto, o el cuestionario técnico publicado si eligió ese — ver «La vacante elige qué prueba se rinde» en la [bitácora de agosto](BITACORA-2026-08.md) |
+| Su prueba técnica | **Solo si la vacante tiene «Prueba del puesto» en sus etapas** (desde el 25/11/2026, V95; ver «Etapas de esta vacante», al final): sin ella desaparecen el bloque «Prueba técnica», «Estado de la prueba técnica» y «Plazos de la prueba», y publicar no la pide (`leFalta`, `listaParaPublicar` y `loQueFaltaParaPublicar`). Con ella: **en una vacante nueva (desde el 01/10/2026), su prueba publicada** desde «Armar la prueba» — ver «La prueba técnica de cada vacante nueva», al final. En una de antes: la versión de plantilla de prueba si rinde la prueba del puesto, o el cuestionario técnico publicado si eligió ese — ver «La vacante elige qué prueba se rinde» en la [bitácora de agosto](BITACORA-2026-08.md) |
 | Versión de pesos | No: sin elegir, rigen los generales |
 
 ⚠️ **La plantilla de evaluación ya NO se elige ni se exige** — ver «El tiempo viaja con el
@@ -644,7 +658,7 @@ Desde el 29/09/2026 se contrata con **«Contratar»** en la ficha del postulante
 personas»), y también sigue valiendo la API. La persona contratada se encuentra en la vista
 «Toda la tanda» de su vacante; no hay lista de «contratados pendientes de reseña».
 
-**La columna «Reseñas»**, en las cinco pestañas y al final de la tabla:
+**La columna «Reseñas»**, en todas las pestañas y al final de la tabla:
 
 | Qué | Cómo es |
 |---|---|
@@ -654,7 +668,7 @@ personas»), y también sigue valiendo la API. La persona contratada se encuentr
 | Ordenar | Por promedio y, a igualdad, por cuántas; las «—» siempre al final. El tercer clic vuelve al orden del servidor |
 | Quién la ve | Solo quien tiene `ver_resenas_candidato` con alcance en esa vacante: lo dice `puedeVerResenas` del ranking. Sin él la columna no existe y no cuenta como oculta |
 
-**En la ficha del postulante**, al final y a lo ancho, en las cinco pestañas, hay dos bloques:
+**En la ficha del postulante**, al final y a lo ancho, en todas las pestañas, hay dos bloques:
 
 - **«La reseña de [Empresa]»**, el de la empresa autora. Sale solo si la postulación es
   `CONTRATADO` de la propia empresa y quien mira tiene `resenar_contratado` (`puedeResenar`).
@@ -769,7 +783,8 @@ en una tabla** (fila, columna, valor y qué pasa) sin haber guardado nada.
 **«Contratar»** si el backend dice `puedeContratar`: la postulación no está terminada y quien
 mira puede decidir la contratación sobre ella (Dirección y el responsable del área; Talento no),
 en cualquier etapa. El modal «Contratar a {nombre}» dice la vacante y la etapa; fuera de Decisión
-avisa de que cierra el proceso sin pasar por las etapas que faltan; pide un motivo y dice «No se
+avisa de que cierra el proceso sin pasar por las etapas que faltan —desde la V95 no lo dice
+tampoco en el «por confirmar» de la última etapa del recorrido, porque ya no falta ninguna—; pide un motivo y dice «No se
 le envía ningún correo». Confirmar registra la decisión en verde y la postulación pasa a
 Contratado; un error conserva el motivo. Después ofrece **«Dar de alta como colaborador»** con
 `editar_colaboradores`, que abre el alta precargada con lo que ya se sabe (`?postulacion=`). Una
@@ -1223,13 +1238,18 @@ retiran al terminar (marca `QA-PE-0067`); la IA va apagada. Lo visual lo comprue
 En la tuerca de la vacante, «Cómo avanza esta vacante» tiene debajo del interruptor «Calificar y
 avanzar sola» un campo **«Nota mínima para pasar el perfil integral»**, de 0 a 100 y 60 por
 defecto (`NotaMinimaDelPase.tsx`). Con el interruptor encendido, quien llega a esa nota en el
-Perfil Integral pasa solo a la prueba del puesto; quien no llega espera en «por confirmar» a que
-alguien del equipo decida, y nadie se descarta por nota. Las reglas del pase están en
+Perfil Integral pasa solo a la etapa que le sigue en el recorrido de la vacante —la prueba del
+puesto con el predeterminado—; quien no llega espera en «por confirmar» a que alguien del equipo
+decida, y nadie se descarta por nota. Las reglas del pase están en
 `03-ESTADOS-POSTULACION.md` del backend, «La nota mínima».
 
 - **El texto del interruptor encendido** dice: «Encendido: cada persona que postule se califica
   sola y, si llega a la nota mínima, pasa a la prueba del puesto sin que nadie intervenga. Tú
-  decides el resto, cuando ya tienes sus notas».
+  decides el resto, cuando ya tienes sus notas». **Desde la V95 nombra la etapa que sigue al
+  Perfil Integral en el recorrido** —«…pasa a la simulación de trabajo sin que nadie
+  intervenga»— y, si no le sigue ninguna, «…queda lista para que la contrates o descartes desde su
+  ficha» (`textoDelPase` en `etapasDeLaVacante.ts`). La ayuda de la nota mínima y la de «Sin
+  evaluación» cambian igual.
 - **Se guarda al salir del campo**, no al escribir, y solo si cambió y es un entero de 0 a 100.
   Si no, debajo sale «Escribe un número de 0 a 100» y no se manda nada. Un fallo del servidor
   sale en el mismo aviso que el interruptor, al pie de la configuración: «No se pudo guardar la
@@ -1280,6 +1300,17 @@ en `docs/DECISION-UNA-VACANTE-UNA-VERSION.md` del backend.
   vacante, el ranking y la ficha. Si falla, el diálogo dice «No se cambió nada: la vacante sigue con
   sus pesos y sus notas.» con el motivo del servidor.
 - **En el teléfono** (hasta 640 px) la tabla se apila, una etapa por línea.
+- **Desde la V95 el diálogo nombra las etapas del recorrido**, no las cinco: con Perfil → Prueba →
+  Decisión dice «…con los pesos nuevos: currículum, Perfil Integral y nota final», y la tabla
+  «Qué cambia» lista solo las etapas que la vacante tiene. ⚠️ **Esa tabla enseña los pesos de cada
+  versión tal cual, sin repartir**: lo que cada etapa pesa de verdad en esta vacante está en
+  «Cómo pesa en esta vacante», debajo del selector. Lo anotó la QA de la entrega de las etapas y
+  se dejó así.
+- **«Cómo pesa en esta vacante»** (V95), bajo el selector de versión: una tabla con las columnas
+  Etapa, En la versión y En esta vacante. Los pesos de la versión se reparten entre las etapas del
+  recorrido que pesan —con la v4 y Perfil → Prueba → Decisión, 57,14 y 42,86—, siempre con dos
+  decimales; las etapas de la versión que la vacante no tiene salen con «—» en la última columna.
+  Lo calcula el backend (`pesosEnEstaVacante` del detalle) con la misma regla que la nota global.
 - **Si la vacante busca algo en el CV** (13/11/2026), la tabla suma una fila «Qué buscar en el CV»
   con el porcentaje de antes y el de después: «25 % → 30 %». Es un porcentaje de la nota del CV, no
   de la nota final. Dos versiones que solo difieren en ese número también recalculan a todos. Ver
@@ -1324,7 +1355,7 @@ en `reglasQueBuscar.ts`.
   a prueba de doble clic. Quitar todas pregunta «¿Quitar lo que se busca en N CV?». El número lo da
   `GET /vacantes/{id}/que-buscar-en-el-cv` justo antes; con 0 se guarda sin preguntar. Editar otro
   campo no toca las líneas ni avisa a nadie.
-- **En el ranking, en las cinco pestañas**, cada persona lleva bajo el nombre y el correo un punto
+- **En el ranking, en todas las pestañas**, cada persona lleva bajo el nombre y el correo un punto
   por línea, en su orden: verde lo tiene, azul claro lo menciona, blanco con borde no aparece y punteado
   pendiente o buscando. En su lugar puede salir «CV sin texto» o «No se pudo buscar». Cada grupo
   lleva un texto para lectores de pantalla («3 de 4 requisitos»). Sobre la tabla, una línea con los
@@ -1518,6 +1549,12 @@ informes por etapa»; quién escribe sus textos, en `CALIFICACION-CON-IA.md`, «
 informe». Todo vive en `src/panel/vacantes/informes/` (`BarraDeInformes`, `VisorDeInformes` y
 `CuerpoDelInforme`), y la API, en `src/panel/api/informes.ts`.
 
+- **Sin «Prueba del puesto» en el recorrido de la vacante (V95) no hay informe de la prueba**:
+  ni pestaña en el visor, ni en el `.zip`, y el visor ordena por **la nota del Perfil Integral**
+  («ordenados por la nota del Perfil Integral») en vez de por la nota combinada. Lo que deja por
+  verificar el Perfil Integral se nombra por la etapa que le sigue en el recorrido —«Por verificar
+  en la simulación de trabajo», «… en la decisión»— o por la entrevista si no le sigue ninguna; lo
+  decide el backend.
 - **En la ficha, junto al nombre**, una barra con un botón por informe de la pestaña: «CV» y
   «Evaluación» en «Perfil integral», «Prueba» en «Prueba del puesto»; en las demás pestañas no
   sale. Botones de 44 px en mayúsculas con su icono, en tres estados: **listo**, azul macizo con
@@ -1808,6 +1845,64 @@ el descarte en lote, los rechazos y darle más tiempo a quien la empezó y a qui
 la 48, puesta al día. ⚠️ **Escriben** en el clon y retiran lo sembrado al terminar (marca
 `QA-MT-0089`); esperan al barrido de 60 s del backend. Las unitarias, en
 `MasTiempoDeLaPrueba.test.tsx`, `ranking.test.ts`, `Vacante.test.tsx` y `Modal.test.tsx`.
+
+### Etapas de esta vacante (25/11)
+
+Cada vacante tiene **su recorrido** (V95): el Perfil Integral, fijo y primero, y las etapas que
+encienda —Prueba del puesto, Simulación de trabajo, Validación práctica y Decisión—, en el orden que
+elija. Una vacante nueva nace con Perfil Integral → Prueba del puesto → Decisión, y las de antes
+tienen las cinco. Las reglas del lado del backend, en `docs/03-ESTADOS-POSTULACION.md`, «Cada
+vacante con sus etapas»; la API, en `09-APIS.md`, «Las etapas de la vacante».
+
+**En la tuerca, el bloque «Etapas de esta vacante» va primero**, dentro de «Qué responderá quien
+postule» y antes de «Cómo avanza esta vacante» (`EtapasDeLaVacante.tsx`):
+
+- **Arriba, la barra del recorrido** con las etapas encendidas, en su orden. **Debajo, una fila
+  por etapa del catálogo**: su casilla (el patrón `.interruptor`), su nombre, su **ⓘ** y, si se
+  puede mover, las flechas **Subir** y **Bajar** (`BotonIcono`). El Perfil Integral va marcado y
+  desactivado, con la marca **«Siempre primera»** y sin flechas. Las apagadas salen en su sitio
+  del catálogo (`filasDeLaLista`); moverlas no cambia el recorrido, solo dónde quedarían al
+  encenderlas, y por eso no se guarda.
+- **La ⓘ** abre la explicación de la etapa al pasar el cursor, al enfocarla o al tocarla, y se
+  cierra con Escape o al salir. Es `Guia`, que pasó a `src/panel/ui/` como pieza general con un
+  ícono de información; los textos vienen del catálogo (`etapa.descripcion`). Es una excepción
+  pedida a «sin textos de ayuda en pantallas»: no se suma ninguna línea fija bajo los campos.
+- **Cada cambio se guarda en el acto** con `PUT /vacantes/{id}/etapas`, en el mismo turno que los
+  demás ajustes de la tuerca (`turnoDeLaVacante`), así que dos cambios seguidos se aplican en orden.
+  Se pinta en el momento y, si el servidor dice que no —llegó un postulante entretanto—, vuelve a lo
+  guardado y el error sale al pie de la configuración.
+- **Lo que depende del recorrido se redibuja**: sin Prueba del puesto desaparecen «Prueba
+  técnica», «Estado de la prueba técnica» y «Plazos de la prueba», y publicar ya no la pide (ver
+  «Publicar una vacante exige tres cosas antes»); el texto de «Calificar y avanzar sola» y la ayuda
+  de la nota mínima nombran la etapa que sigue al Perfil (ver «La nota mínima del pase»); y «Pesos
+  de la decisión» suma «Cómo pesa en esta vacante» (ver «Pesos de la decisión…»).
+- **Con el primer postulante**, de cualquier estado, casillas y flechas se desactivan con la marca
+  **«Fijo desde el primer postulante»** (`etapasEditables` en falso). Sin `puedeConfigurarElPase`
+  —el permiso `elegir_plantilla_evaluacion`, o la vacante cerrada o archivada— el bloque se ve en
+  lectura. La versión de pesos se sigue pudiendo cambiar, como siempre.
+- **En el teléfono** la fila no desborda: el nombre se ajusta y la ⓘ y las flechas no se salen.
+
+**Lo que sigue el recorrido en el resto del panel** (las piezas leen `vacante.etapas` por
+`etapasDeLaVacante.ts`; una vacante que llega sin ellas, de un backend anterior, recorre las cinco):
+
+- La lista de vacantes, con las casillas y el anillo de cada una en su orden (ver «La lista de
+  vacantes: el anillo de postulantes»).
+- Las pestañas del ranking y los bloques de la ficha (ver «El ranking es por etapas»). El Excel se
+  ofrece en «Perfil integral» y «Prueba del puesto», solo si la vacante las tiene.
+- **Una vacante sin Decisión** deja a la persona, al terminar su última etapa, en su «por
+  confirmar» con su nota en el ranking: no se ofrece «Avanzar», porque no hay etapa siguiente, y sí
+  **Contratar** y **Descartar**. «Contratar» no avisa de etapas que falten en el «por confirmar»
+  de la última (ver «Gestión de personas…»).
+- Los informes: sin Prueba no hay informe de la prueba y el visor ordena por la nota del Perfil
+  Integral (ver «Los informes por etapa…»).
+
+Comprobarlo: `npx playwright test herramientas/e2e/73-etapas-por-vacante.spec.ts
+herramientas/e2e/73-etapas-por-vacante-qa.spec.ts` (apagar, encender, reordenar y publicar sin
+prueba; el bloqueo con postulantes; Perfil → Decisión con «Calificar y avanzar sola»; el portal con
+tres tramos; las pestañas del ranking según el recorrido). ⚠️ **Escriben** en el clon y retiran lo
+sembrado al terminar. Las
+unitarias, en `EtapasDeLaVacante.test.tsx`, `etapasDeLaVacante.test.ts`, `PesosDeLaDecision.test.tsx`,
+`ListaDeVacantes.test.tsx` y `Vacante.test.tsx`.
 
 ### La sección «Pruebas» se retiró (05/10)
 

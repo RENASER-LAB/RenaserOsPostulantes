@@ -7,7 +7,10 @@
  *   - «Cómo pesa en esta vacante» y el texto del pase sin etapa siguiente (AC-11, AC-17);
  *   - la portada (AC-22);
  *   - y las regresiones de la exploración: el visor de informes y la ayuda de «Sin evaluación»
- *     en una vacante sin Prueba (QA-ETP-01, QA-ETP-02).
+ *     en una vacante sin Prueba (QA-ETP-01, QA-ETP-02);
+ *   - y las de la integración con main: la lista de vacantes (#113) y el informe de la
+ *     evaluación con el seguimiento de pendientes (V94) en un recorrido corto o reordenado
+ *     (QA-ETP-03, QA-ETP-04).
  *
  * Las vacantes llevan la marca de `ayuda-prueba-propia` y se retiran con su limpieza; las
  * cuentas, por su lista de correos. Los movimientos que el preview no puede dar solo (la IA y
@@ -19,20 +22,57 @@ import { test } from './ayuda-candidato'
 import { limpiarSiempre, literal, sql } from './base-de-datos'
 import {
   cuentaDeCandidato,
+  editorDe,
   entrarAlPanelCon,
   entrarAlPortalCon,
+  escribirBorrador,
   estadoDeLaPostulacion,
   exigir,
   pedir,
   postulacionPorUuid,
   postular,
+  publicarPreguntas,
   tokenDePanel,
   uno,
 } from './ayuda-preguntas-propias'
 import { crearVacante, escribirPrueba, lugarDe, MARCA, publicarPrueba, retirarLoSembrado } from './ayuda-prueba-propia'
+import {
+  PREGUNTA_ABIERTA_1,
+  PREGUNTA_ABIERTA_2,
+  PREGUNTA_CERRADA,
+  curriculumCalificado,
+  persona,
+  rendirLaEvaluacion,
+  respuestaDe,
+  retrato,
+} from './ayuda-informes-qa'
+import {
+  bloque,
+  dudasDeLaEvaluacion,
+  informe,
+  llegaElSeguimiento,
+  numeroDe,
+  seguimientoVivo,
+  terminarTrabajo,
+  trabajoVivo,
+} from './ayuda-seguimiento-qa'
 
 const correos: string[] = []
 let equipo = ''
+/** Las postulaciones con informe y seguimiento sembrados (QA-ETP-04): se limpian antes que sus cuentas. */
+const conInforme: number[] = []
+
+/** Lo que el informe y el seguimiento dejan en la base (V84, V94), antes de borrar las cuentas. */
+function retirarLoDelInforme(): void {
+  if (!conInforme.length) return
+  const ids = conInforme.join(',')
+  sql(`begin;
+       delete from seguimiento_pendiente where postulacion_id in (${ids});
+       delete from texto_informe where postulacion_id in (${ids});
+       delete from ejecucion_ia where trabajo_ia_id in (select id from trabajo_ia where postulacion_id in (${ids}));
+       delete from trabajo_ia where postulacion_id in (${ids});
+       commit;`)
+}
 
 const PRUEBA_SENCILLA = {
   criterios: [
@@ -105,7 +145,7 @@ test.describe('Cada vacante con sus etapas · QA', () => {
   })
 
   test.afterAll(async () => {
-    await limpiarSiempre([() => retirarLoSembrado(correos)])
+    await limpiarSiempre([retirarLoDelInforme, () => retirarLoSembrado(correos)])
   })
 
   test('AC-08 · AC-21 · Perfil → Simulación → Prueba: «Avanzar» sigue el recorrido y la prueba es la «Etapa 3»', async ({ page }) => {
@@ -240,5 +280,106 @@ test.describe('Cada vacante con sus etapas · QA', () => {
     await page.goto('/')
     await expect(page.getByText('Cada vacante arma su recorrido con estas etapas')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(/cinco etapas/i)).toHaveCount(0)
+  })
+
+  test('QA-ETP-03 · la lista de vacantes solo cuenta las etapas del recorrido, en su orden', async ({ page }) => {
+    // La lista con el anillo de postulantes llegó de main (#113) y cuenta por las cinco de siempre.
+    const sufijo = Date.now()
+    const corta = `Lista Perfil y Decisión ${sufijo}`
+    const reordenada = `Lista reordenada ${sufijo}`
+    const idCorta = await vacanteCon(corta, ['PERFIL_INTEGRAL', 'DECISION'], false)
+    const idReordenada = await vacanteCon(reordenada, ['PERFIL_INTEGRAL', 'SIMULACION', 'PRUEBA_PUESTO', 'DECISION'], true)
+    const cuenta = await cuentaDeCandidato('Lista', correos)
+    await postular(cuenta.token, idCorta)
+    await postular(cuenta.token, idReordenada)
+
+    await entrarAlPanelCon(page, equipo)
+    await page.goto('/admin')
+    const casillas = (titulo: string) =>
+      page
+        .getByRole('row')
+        .filter({ hasText: titulo })
+        .getByRole('list', { name: 'Postulantes por etapa' })
+        .getByRole('listitem')
+    // Perfil → Decisión: ni Prueba, ni Simulación, ni Validación.
+    await expect.soft(casillas(corta)).toHaveText([/^Perfil\s*1$/, /^Decisión\s*0$/], { timeout: 20_000 })
+    // Perfil → Simulación → Prueba → Decisión: la Simulación antes de la Prueba y sin Validación.
+    await expect
+      .soft(casillas(reordenada))
+      .toHaveText([/^Perfil\s*1$/, /^Simulación\s*0$/, /^Prueba\s*0$/, /^Decisión\s*0$/], { timeout: 20_000 })
+  })
+
+  test('QA-ETP-04 · sin Prueba, el informe de la evaluación no manda a verificar en la prueba lo que dejó el seguimiento', async ({ page }) => {
+    test.setTimeout(120_000)
+    // Perfil → Decisión con preguntas propias: la evaluación es el último informe de la vacante.
+    const vacante = await crearVacante(equipo, `Informe sin Prueba ${Date.now()}`, await lugarDe(equipo))
+    await escribirBorrador(equipo, vacante, [
+      {
+        nombre: 'Selección',
+        preguntas: [
+          {
+            tipo: 'OPCION_UNICA',
+            enunciado: PREGUNTA_CERRADA,
+            puntos: 20,
+            opciones: [{ texto: 'Más de 40', puntos: 20 }, { texto: 'Menos de 10', puntos: 0 }],
+          },
+          { tipo: 'ABIERTA', enunciado: PREGUNTA_ABIERTA_1, puntos: 50, queDebeTener: 'Cifras, plazos y su papel.' },
+        ],
+      },
+      {
+        nombre: 'Relaciones laborales',
+        preguntas: [{ tipo: 'ABIERTA', enunciado: PREGUNTA_ABIERTA_2, puntos: 30, queDebeTener: 'El conflicto y el acuerdo.' }],
+      },
+    ])
+    await publicarPreguntas(equipo, vacante)
+    await exigir(`/panel/vacantes/${vacante}/etapas`, equipo, 'PUT', { etapas: ['PERFIL_INTEGRAL', 'DECISION'] })
+    await exigir(`/panel/vacantes/${vacante}/publicacion`, equipo, 'POST')
+    await exigir(`/panel/vacantes/${vacante}/calificacion-automatica`, equipo, 'POST', { activa: false })
+
+    // Rinde la evaluación; su CV deja dudas y la IA (apagada en el preview) habría calificado.
+    const maria = await persona(vacante, 'María José', 'Sin Prueba QA', correos)
+    const p = maria.postulacion
+    conInforme.push(p)
+    await rendirLaEvaluacion(maria)
+    curriculumCalificado(p, true)
+    retrato(p)
+    mover(p, 'PERFIL_POR_CONFIRMAR')
+    const guia = Number((await editorDe(equipo, vacante)).publicada.versionGuia)
+    sql(`insert into nota_respuesta (respuesta_id, puntaje, explicacion, evidencia_citada, version_guia,
+                                     c1_episodio, c2_autoria, c3_dato, c4_incomodidad)
+         values (${respuestaDe(p, PREGUNTA_ABIERTA_1)}, 42,
+                 ${literal(`${MARCA}: cuenta la campaña con cifras propias y su papel.`)},
+                 ${literal('cubrí 45 puestos en 6 semanas')}, ${guia}, true, true, true, false);`)
+    await exigir(`/panel/postulaciones/${p}/evaluacion/respuestas/${respuestaDe(p, PREGUNTA_ABIERTA_2)}/nota`, equipo, 'PUT', {
+      puntaje: 20,
+      motivo: `${MARCA}: la IA no la calificó`,
+    })
+
+    // Llega el seguimiento de la evaluación (V94) por el mismo camino que en su suite.
+    const trabajo = seguimientoVivo(p, 'EVALUACION')
+    const redactor = trabajoVivo(p, 'REDACTOR_INFORME', 'informe_evaluacion')
+    const antes = await informe(equipo, p, 'evaluacion')
+    const hecho = dudasDeLaEvaluacion(antes, {
+      resuelta: { pregunta: numeroDe(antes, PREGUNTA_ABIERTA_2), cita: 'acordamos un cronograma de EPP' },
+      empeoro: { pregunta: numeroDe(antes, PREGUNTA_ABIERTA_1), cita: 'cerramos con un costo por contratación de S/ 310' },
+    })
+    llegaElSeguimiento(p, 'EVALUACION', hecho.dudas, trabajo)
+    terminarTrabajo(redactor, 'FALLIDO')
+
+    const eva = await informe(equipo, p, 'evaluacion')
+    // Lo que sigue abierto del CV pasa a lo pendiente del informe…
+    expect(bloque(eva, 'PENDIENTE')!.puntos.filter((q) => q.origen === 'CV').map((q) => q.etiqueta)).toEqual([
+      'Empeoró',
+      'Sigue pendiente',
+      'Sigue pendiente',
+    ])
+    // …pero la vacante no tiene Prueba: ningún bloque puede mandarlo a verificar en ella.
+    expect.soft(eva.bloques.map((b) => b.titulo).filter((t) => /prueba del puesto/i.test(t))).toEqual([])
+
+    // Y lo mismo en el visor del panel.
+    await entrarAlPanelCon(page, equipo)
+    await page.goto(`/admin/vacantes/${vacante}/informes?postulante=${p}&etapa=evaluacion`)
+    await expect(page.getByRole('heading', { name: 'Lo que pidió el CV' })).toBeVisible({ timeout: 20_000 })
+    await expect.soft(page.getByRole('heading', { name: /prueba del puesto/i })).toHaveCount(0)
   })
 })

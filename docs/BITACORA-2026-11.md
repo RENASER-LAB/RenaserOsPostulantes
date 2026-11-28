@@ -12,6 +12,31 @@ cielo despejado» a «Northstar»— y el panel del equipo se quedó en el anter
 
 ---
 
+## 25–28/11/2026 · Cada vacante con sus etapas
+
+- **Qué llegó.** Cada vacante tiene su propio recorrido: el Perfil Integral fijo y primero, y la
+  prueba, la simulación, la validación y la decisión opcionales y movibles, en el bloque «Etapas de
+  esta vacante» de la tuerca, fijo desde el primer postulante. Es la V95 del backend, con
+  `PUT /vacantes/{id}/etapas`. El ranking, la ficha, «Contratar», el Excel, el visor de informes,
+  la lista de vacantes, el texto del pase y los pesos («Cómo pesa en esta vacante») siguen el
+  recorrido; publicar sin prueba se puede si la vacante no la tiene. En el portal, «Tu recorrido»
+  tiene tantos tramos como etapas, los rótulos «Etapa N» van por la posición en el recorrido y la
+  portada dice «Cada vacante arma su recorrido con estas etapas». Cómo funciona hoy, en
+  [PANEL](PANEL.md) › Etapas de esta vacante y [02-QUE-VE-EL-CANDIDATO](02-QUE-VE-EL-CANDIDATO.md),
+  2.1 y 2.6.
+- **Lo que dejó a la vista la QA, sin cambiar.** El rótulo «En decisión · llegaron a la última
+  etapa» de la lista puede no ser exacto en un recorrido con la Decisión en medio, y queda para que
+  decida el usuario (ver [PANEL](PANEL.md) › La lista de vacantes). La tabla «Qué cambia» del cambio
+  de pesos enseña los pesos de cada versión sin repartir. Y en Perfil → Simulación → Prueba, la
+  evaluación dice «Por verificar en la simulación de trabajo» aunque esos pendientes se repasan en
+  el informe de la prueba, porque la simulación no tiene informe. Los detalles de forma que
+  quedaron, en [PENDIENTES.md](PENDIENTES.md).
+- **Fuera de la entrega**, anotado en [PENDIENTES.md](PENDIENTES.md): `DESIGN.md` y el `README.md`
+  siguen hablando de cinco etapas, y el número 73 de los e2e quedó repetido. El test de contrato del
+  bot con un recorrido corto va en un PR aparte de `Renaser/crm`.
+
+---
+
 ## 24–25/11/2026 · Los avisos de la cuenta: WhatsApp, correo y portal en un solo ajuste
 
 - **Qué llegó.** La tarjeta de WhatsApp de cada proceso desaparece: WhatsApp se enciende una vez

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { repartoDelEmbudo, tramosDelAnillo } from './repartoDelEmbudo'
+import { etapasDeLaFila, repartoDelEmbudo, tramosDelAnillo } from './repartoDelEmbudo'
 
 describe('repartoDelEmbudo', () => {
   it('reparte por etapa, deja fuera del total a quien terminó y cuenta lo que espera al equipo', () => {
@@ -52,5 +52,38 @@ describe('tramosDelAnillo', () => {
 
   it('sin gente no hay tramos', () => {
     expect(tramosDelAnillo(repartoDelEmbudo({ porEstado: {} }))).toEqual([])
+  })
+})
+
+describe('etapasDeLaFila', () => {
+  const vacio = repartoDelEmbudo({ porEstado: {} })
+
+  it('solo las etapas del recorrido, en su orden, como índices de ETAPAS_PANEL', () => {
+    expect(etapasDeLaFila(['PERFIL_INTEGRAL', 'DECISION'], vacio)).toEqual([0, 4])
+    expect(
+      etapasDeLaFila(['PERFIL_INTEGRAL', 'SIMULACION', 'PRUEBA_PUESTO', 'DECISION'], vacio),
+    ).toEqual([0, 2, 1, 4])
+    expect(etapasDeLaFila(['PERFIL_INTEGRAL'], null)).toEqual([0])
+  })
+
+  it('una etapa que el panel no conoce no se pinta', () => {
+    expect(etapasDeLaFila(['PERFIL_INTEGRAL', 'ENTREVISTA_GRUPAL', 'DECISION'], vacio)).toEqual([0, 4])
+  })
+
+  it('si alguien está en una etapa fuera del recorrido, va detrás para que la fila sume el total', () => {
+    const r = repartoDelEmbudo({ porEstado: { POSTULADA: 1, VALIDACION_TURNO_CANDIDATO: 2 } })
+    expect(etapasDeLaFila(['PERFIL_INTEGRAL', 'DECISION'], r)).toEqual([0, 4, 3])
+  })
+})
+
+describe('tramosDelAnillo con el recorrido de la vacante', () => {
+  it('los tramos siguen el orden del recorrido, no el del catálogo', () => {
+    const r = repartoDelEmbudo({ porEstado: { POSTULADA: 2, PRUEBA_TURNO_CANDIDATO: 1, SIMULACION_POR_HABILITAR: 1 } })
+    const t = tramosDelAnillo(r, 0, [0, 2, 1, 4])
+    expect(t.map((x) => [x.etapa, x.desde, x.largo])).toEqual([
+      [0, 0, 50],
+      [2, 50, 25],
+      [1, 75, 25],
+    ])
   })
 })

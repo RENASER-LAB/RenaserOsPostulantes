@@ -13,7 +13,7 @@ visual; esa parte pasó a DESIGN.md.
 
 | Pantalla | Cómo queda |
 |---|---|
-| Mis procesos | Cada postulación con su camino de cinco etapas dibujado y un punto donde estás. La acción vive dentro de la etapa |
+| Mis procesos | Cada postulación con su camino dibujado —desde el 25/11/2026, las etapas de su vacante, en su orden— y un punto donde estás. La acción vive dentro de la etapa |
 | Evaluación | Una pregunta por pantalla, con **mapa lateral** de todas y su estado. Resuelve el problema conocido: saltarse una y no poder volver sin pulsar cuarenta veces. Desde el 09/10/2026 la prueba del editor va igual, con el mismo marco (`src/paginas/unaPorPantalla/`) |
 | Cuando no hay nada que hacer | Se dice claro que no hay nada pendiente y se ofrece algo útil mientras tanto. **Trece de los dieciocho estados son esto** |
 
@@ -62,11 +62,16 @@ cómo se ve: eso es DESIGN.md.
 | `src/ui/campos/` | Campo, Seleccion, AreaTexto y Consentimiento: etiqueta y error atados al campo. La marca de obligatorio está en [REGLAS-DEL-CODIGO.md](REGLAS-DEL-CODIGO.md). `Campo` admite **`prefijo`** (13/10/2026): un texto que no se escribe, como el «+51» del celular, dibujado dentro de la caja a la izquierda y en el gris de la ayuda; el lector de pantalla lo oye como parte de la descripción del campo («Con el prefijo +51 delante.»). **`prefijo=""` no es lo mismo que no darlo**: esconde el prefijo sin volver a montar el `<input>`, y es lo que usa el celular mientras el número empieza por «+»; quitarlo con `undefined` haría perder el foco y el cursor. `CampoCelular` y `mascaraCelular` (12/11/2026) son el campo del celular con su máscara: ver [REGLAS-DEL-CODIGO.md](REGLAS-DEL-CODIGO.md). `enfocarSinTapar` lleva el foco a un campo con error sin dejarlo bajo la cabecera: ver «Dependencias» |
 | `public/tipografia/` | Onest y Syne (todo el sitio); Geist, Figtree y Mulish, de mundos anteriores, por si se vuelve |
 
-`src/dominio/estados.ts` lleva cuatro funciones que usa el recorrido:
+`src/dominio/estados.ts` lleva las funciones que usa el recorrido. **Desde el 25/11/2026 (V95)
+`ETAPAS` es el registro de las etapas que el portal sabe pintar, no el orden**: el orden es el de
+`etapas` de cada postulación, y sin ellas —un backend anterior— el del registro.
 
 | Función | Para qué |
 |---|---|
-| `recorridoDe()` | En qué punto está cada una de las cinco etapas |
+| `etapasDelRecorrido()` | Las etapas del recorrido de la postulación, en su orden, como claves del portal. Un código que el portal no conoce no se pinta |
+| `recorridoDe(estado, etapas, corte)` | En qué punto está cada etapa del recorrido de su vacante: cumplida, en curso o pendiente, por la posición en ese recorrido |
+| `numeroDeEtapa()` y `rotuloDeEtapa()` | El «Etapa N / …» de las pantallas de etapa, con la posición en el recorrido; sin recorrido todavía, el rótulo va sin número |
+| `entradillaDelRecorrido()` | El texto bajo «Tu recorrido»: «Las tres etapas del proceso…», o «La etapa del proceso…» con una sola |
 | `fechasDelRecorrido()` | Cuándo se alcanzó cada etapa, leído del historial |
 | `etapaDeCorteDe()` | Dónde se detuvo una postulación terminada. Los tres estados finales no lo dicen; el historial sí |
 | `comoOcurrio()` | El nombre de un cambio **en pasado**. Los títulos de `MOMENTOS` están en presente y en un registro de hace tres semanas suenan a que sigue pendiente |
