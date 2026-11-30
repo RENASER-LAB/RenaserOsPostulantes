@@ -73,10 +73,9 @@ gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el
   corte «Pendiente» del ranking): el candidato ya hizo su parte y falta que alguien del equipo
   lo mueva. Contar las no vistas pide que el backend registre quién abrió qué.
 - **«En decisión» solo cuenta las vacantes que tienen Decisión** en su recorrido (V95), y si
-  ninguna de la lista la tiene, la cifra no sale. ⚠️ **Su rótulo, «llegaron a la última etapa»,
-  puede no ser exacto**, y está pendiente de que el usuario decida el texto: nada obliga a que la
-  Decisión vaya al final (en Perfil → Decisión → Prueba, quien está en la Decisión no llegó a la
-  última), y no cuenta a quien espera en el «por confirmar» de la última etapa de una vacante sin
+  ninguna de la lista la tiene, la cifra no sale. Su rótulo es «están en la
+  Decisión» (30/11/2026) y no «llegaron a la última etapa»: nada obliga a que la Decisión vaya al
+  final (en Perfil → Decisión → Prueba, quien está en la Decisión no llegó a la última). No cuenta a quien espera en el «por confirmar» de la última etapa de una vacante sin
   Decisión.
 - **Lo que se pulsa va en Onest** (filtros, «Ver postulantes», «Archivadas»), como los botones
   de `piezas`; Syne queda para las etiquetas que no se pulsan. La evaluación no tiene columna:

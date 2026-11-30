@@ -314,7 +314,7 @@ function Resumen({
         <div className={estilos.dato}>
           <dt>En decisión</dt>
           <dd>{cifra(enDecision)}</dd>
-          <span>llegaron a la última etapa</span>
+          <span>están en la Decisión</span>
         </div>
       )}
     </dl>
