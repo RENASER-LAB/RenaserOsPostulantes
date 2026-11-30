@@ -1,6 +1,11 @@
 /**
- * El botón «!» de la configuración de la prueba (V68): la guía de un campo, que
- * no ocupa sitio hasta que se pide.
+ * La guía de un campo, que no ocupa sitio hasta que se pide: el «!» de la
+ * configuración de la prueba (V68) y la ⓘ de «Etapas de esta vacante» (V95).
+ *
+ * Pieza general del panel desde la V95 (antes vivía en `vacantes/preguntas`). El
+ * ícono lo elige quien la usa: `aviso` («!») o `informacion` («i»). Es la única
+ * excepción pedida a «sin textos de ayuda en pantallas»: la explicación no está a la
+ * vista, se pide.
  *
  * Se enseña al pasar el cursor, al llegar con el teclado o al tocarlo. Se cierra
  * al salir, al pulsar fuera o sobre ella, al volver a pulsar el «!» y con Escape
@@ -27,8 +32,8 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { IconoAviso } from '@/ui/Iconos'
-import estilos from './EditorDePreguntas.module.css'
+import { IconoAviso, IconoInformacion } from '@/ui/Iconos'
+import estilos from './Guia.module.css'
 
 /** Lo que espera la guía, al salir el cursor de su zona, por si vuelve. */
 const RESPIRO_AL_SALIR = 300
@@ -97,7 +102,20 @@ const mismoLugar = (a: AlLado | null, b: AlLado | null) =>
     a.punta === b.punta &&
     a.aLaVista === b.aLaVista)
 
-export function Guia({ de, texto }: { de: string; texto: string }) {
+export function Guia({
+  de,
+  texto,
+  icono = 'aviso',
+  etiqueta,
+}: {
+  /** De qué campo es la guía: se oye como «Guía: …» si no se da `etiqueta`. */
+  de: string
+  texto: string
+  /** `aviso` es el «!» de siempre; `informacion`, la ⓘ. */
+  icono?: 'aviso' | 'informacion'
+  /** El nombre accesible del botón, si no vale «Guía: …». */
+  etiqueta?: string
+}) {
   const id = useId()
   const boton = useRef<HTMLButtonElement>(null)
   const guia = useRef<HTMLSpanElement>(null)
@@ -214,7 +232,7 @@ export function Guia({ de, texto }: { de: string; texto: string }) {
         ref={boton}
         className={estilos.botonGuia}
         type="button"
-        aria-label={`Guía: ${de}`}
+        aria-label={etiqueta ?? `Guía: ${de}`}
         aria-describedby={abierta ? id : undefined}
         aria-expanded={abierta}
         onMouseEnter={() => {
@@ -230,7 +248,7 @@ export function Guia({ de, texto }: { de: string; texto: string }) {
         // La primera pulsación la deja fija aunque el cursor se vaya; la segunda la cierra.
         onClick={() => (tocada ? cerrar() : setTocada(true))}
       >
-        <IconoAviso tamano={20} />
+        {icono === 'informacion' ? <IconoInformacion tamano={20} /> : <IconoAviso tamano={20} />}
       </button>
       {abierta && (
         <span

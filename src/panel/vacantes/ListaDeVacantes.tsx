@@ -3,9 +3,10 @@
  * con su anillo de postulantes.
  *
  * Cada fila dice tres cosas sin entrar: cuánta gente tiene (el número del
- * anillo), por dónde va (el anillo partido por etapa y las cinco casillas de al
- * lado) y si hay algo que el equipo tiene que mirar (el arco y la etiqueta
- * verdes). Al pasar por una casilla se resalta su tramo del anillo.
+ * anillo), por dónde va (el anillo partido por etapa y una casilla por cada
+ * etapa de SU recorrido, en su orden —V95—) y si hay algo que el equipo tiene
+ * que mirar (el arco y la etiqueta verdes). Al pasar por una casilla se resalta
+ * su tramo del anillo. Cada etapa lleva su color en cualquier recorrido.
  *
  * ⚠️ **Es una tabla aunque no lo parezca.** Lleva `role="table"`, `row`, `cell`
  * y `columnheader` sobre una rejilla: quien usa lector de pantalla recorre
@@ -24,11 +25,30 @@ import type { ConteoEmbudo, VacantePanel } from '../api/tipos'
 import { rutas } from '@/rutas'
 import { diasHasta } from '@/dominio/reloj'
 import { ETAPAS_PANEL } from './ranking'
-import { repartoDelEmbudo, tramosDelAnillo, type RepartoDelEmbudo } from './repartoDelEmbudo'
+import { RECORRIDO_DE_SIEMPRE, recorridoDe } from './etapasDeLaVacante'
+import {
+  etapasDeLaFila,
+  repartoDelEmbudo,
+  tramosDelAnillo,
+  type RepartoDelEmbudo,
+} from './repartoDelEmbudo'
 import estilos from './ListaDeVacantes.module.css'
 
 /** Nombres cortos de las etapas: la casilla es estrecha. */
-const NOMBRE_CORTO = ['Perfil', 'Prueba', 'Simulación', 'Validación', 'Decisión'] as const
+const NOMBRE_CORTO: Record<string, string> = {
+  PERFIL_INTEGRAL: 'Perfil',
+  PRUEBA_PUESTO: 'Prueba',
+  SIMULACION: 'Simulación',
+  VALIDACION: 'Validación',
+  DECISION: 'Decisión',
+}
+const nombreCorto = (i: number) => {
+  const etapa = ETAPAS_PANEL[i]!
+  return NOMBRE_CORTO[etapa.codigo] ?? etapa.nombre
+}
+
+/** La Decisión: «En decisión» solo cuenta en las vacantes que la tienen. */
+const DECISION = ETAPAS_PANEL.findIndex((e) => e.codigo === 'DECISION')
 
 const ESTADO: Record<string, string> = {
   PUBLICADA: 'Publicada',
@@ -121,6 +141,13 @@ export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }:
   const cuantasPor = (codigo: Filtro) =>
     codigo === 'TODAS' ? vacantes.length : vacantes.filter((v) => v.estado === codigo).length
 
+  // Los recorridos de la lista, para la leyenda y «En decisión». Sin vacantes,
+  // las de siempre: no hay recorrido con el que comparar.
+  const recorridos = useMemo(
+    () => (vacantes.length ? vacantes.map((v) => recorridoDe(v)) : [RECORRIDO_DE_SIEMPRE]),
+    [vacantes],
+  )
+
   const visibles = vacantes.filter(
     (v) =>
       (filtro === 'TODAS' || v.estado === filtro) &&
@@ -129,7 +156,7 @@ export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }:
 
   return (
     <div className={estilos.lista}>
-      <Resumen vacantes={vacantes} conteos={conteos} />
+      <Resumen vacantes={vacantes} conteos={conteos} recorridos={recorridos} />
 
       <div className={estilos.barra}>
         <div className={estilos.filtros} role="group" aria-label="Qué vacantes ver">
@@ -162,7 +189,7 @@ export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }:
         </label>
       </div>
 
-      <Leyenda />
+      <Leyenda recorridos={recorridos} />
 
       <div className={estilos.tabla} role="table" aria-label="Vacantes">
         <div className={estilos.cabecera} role="rowgroup">
@@ -233,9 +260,12 @@ export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }:
 function Resumen({
   vacantes,
   conteos,
+  recorridos,
 }: {
   vacantes: VacantePanel[]
   conteos: Map<number, ConteoDeLaFila>
+  /** El recorrido de cada vacante, en el mismo orden que `vacantes`. */
+  recorridos: readonly (readonly string[])[]
 }) {
   const todos = [...conteos.values()]
   const listos = todos.length > 0 && todos.every((c) => !c.cargando)
@@ -243,13 +273,21 @@ function Resumen({
     todos.reduce((s, c) => s + (c.reparto ? f(c.reparto) : 0), 0)
   const postulantes = suma((r) => r.total)
   const porRevisar = suma((r) => r.porRevisar)
-  const enDecision = suma((r) => r.porEtapa[ETAPAS_PANEL.length - 1] ?? 0)
+  // Solo las vacantes con Decisión en su recorrido; si ninguna la tiene, el dato no sale.
+  const conDecision = recorridos.some((r) => r.includes('DECISION'))
+  const enDecision = vacantes.reduce(
+    (s, v, i) =>
+      recorridos[i]?.includes('DECISION')
+        ? s + (conteos.get(v.id)?.reparto?.porEtapa[DECISION] ?? 0)
+        : s,
+    0,
+  )
   const publicadas = vacantes.filter((v) => v.estado === 'PUBLICADA').length
 
   const cifra = (n: number) => (listos ? <Cifra valor={n} /> : '—')
 
   return (
-    <dl className={estilos.resumen}>
+    <dl className={estilos.resumen} style={{ '--datos': conDecision ? 4 : 3 } as CSSProperties}>
       <div className={estilos.dato}>
         <dt>Postulantes</dt>
         <dd>{cifra(postulantes)}</dd>
@@ -272,22 +310,28 @@ function Resumen({
           de {vacantes.length} {plural(vacantes.length, 'vacante', 'vacantes')}
         </span>
       </div>
-      <div className={estilos.dato}>
-        <dt>En decisión</dt>
-        <dd>{cifra(enDecision)}</dd>
-        <span>llegaron a la última etapa</span>
-      </div>
+      {conDecision && (
+        <div className={estilos.dato}>
+          <dt>En decisión</dt>
+          <dd>{cifra(enDecision)}</dd>
+          <span>llegaron a la última etapa</span>
+        </div>
+      )}
     </dl>
   )
 }
 
-function Leyenda() {
+/** Los colores de las etapas que usa alguna vacante de la lista, en el orden del catálogo. */
+function Leyenda({ recorridos }: { recorridos: readonly (readonly string[])[] }) {
+  const enUso = ETAPAS_PANEL.flatMap((e, i) =>
+    recorridos.some((r) => r.includes(e.codigo)) ? [i] : [],
+  )
   return (
     <div className={estilos.leyenda} aria-hidden="true">
-      {NOMBRE_CORTO.map((nombre, i) => (
-        <span key={nombre}>
+      {enUso.map((i) => (
+        <span key={ETAPAS_PANEL[i]!.codigo}>
           <i data-etapa={i} />
-          {nombre}
+          {nombreCorto(i)}
         </span>
       ))}
       <span>
@@ -315,6 +359,8 @@ function Fila({
 }) {
   const [resaltada, setResaltada] = useState<number | null>(null)
   const { reparto, cargando } = conteo
+  // Las etapas de SU recorrido, en su orden (V95), como índices de ETAPAS_PANEL.
+  const etapas = useMemo(() => etapasDeLaFila(recorridoDe(v), reparto), [v, reparto])
   const plazo = v.estado === 'PUBLICADA' && v.cierraEn ? diasHasta(v.cierraEn) : null
 
   return (
@@ -325,7 +371,13 @@ function Fila({
       data-resaltada={resaltada ?? undefined}
     >
       <div role="cell" style={{ gridArea: 'anillo' }}>
-        <Anillo vacante={v} reparto={reparto} cargando={cargando} resaltada={resaltada} />
+        <Anillo
+          vacante={v}
+          reparto={reparto}
+          etapas={etapas}
+          cargando={cargando}
+          resaltada={resaltada}
+        />
       </div>
 
       <div role="cell" className={estilos.titulo} style={{ gridArea: 'titulo' }}>
@@ -365,20 +417,30 @@ function Fila({
           </span>
         ) : (
           <>
-            <ul className={estilos.etapas} aria-label="Postulantes por etapa">
-              {ETAPAS_PANEL.map((e, i) => (
+            <ul
+              className={estilos.etapas}
+              aria-label="Postulantes por etapa"
+              data-dos-filas={etapas.length > 3 ? true : undefined}
+              style={
+                {
+                  '--casillas': etapas.length,
+                  '--casillas-movil': Math.min(etapas.length, 3),
+                } as CSSProperties
+              }
+            >
+              {etapas.map((i) => (
                 <li
-                  key={e.codigo}
+                  key={ETAPAS_PANEL[i]!.codigo}
                   className={estilos.etapa}
                   data-etapa={i}
                   data-vacia={reparto.porEtapa[i] ? undefined : true}
                   onMouseEnter={() => setResaltada(i)}
                   onMouseLeave={() => setResaltada(null)}
-                  title={e.nombre}
+                  title={ETAPAS_PANEL[i]!.nombre}
                 >
                   <span>
                     <i aria-hidden="true" />
-                    {NOMBRE_CORTO[i]}
+                    {nombreCorto(i)}
                   </span>
                   <b>{reparto.porEtapa[i]}</b>
                 </li>
@@ -424,11 +486,14 @@ function Fila({
 function Anillo({
   vacante,
   reparto,
+  etapas,
   cargando,
   resaltada,
 }: {
   vacante: VacantePanel
   reparto: RepartoDelEmbudo | null
+  /** Las etapas de la fila, en el orden de su recorrido: el de los tramos. */
+  etapas: readonly number[]
   cargando: boolean
   resaltada: number | null
 }) {
@@ -444,7 +509,7 @@ function Anillo({
   if (cargando) return <span className={estilos.anilloCargando} aria-hidden="true" />
 
   const total = reparto?.total ?? 0
-  const tramos = reparto ? tramosDelAnillo(reparto, 1.6) : []
+  const tramos = reparto ? tramosDelAnillo(reparto, 1.6, etapas) : []
   const verde = reparto && total ? (reparto.porRevisar / total) * 100 : 0
   const nombre = !reparto
     ? `${vacante.titulo}: sin conteo`

@@ -155,6 +155,17 @@ import { ElTiempoDeLaPrueba } from './MasTiempoDeLaPrueba'
 import { NotaMinimaDelPase } from './NotaMinimaDelPase'
 import { turnoDeLaVacante } from './turnoDeLaVacante'
 import { loQueFaltaParaPublicar } from './loQueFaltaParaPublicar'
+import { EtapasDeLaVacante } from './EtapasDeLaVacante'
+import {
+  ETAPA_PRUEBA,
+  RECORRIDO_DE_SIEMPRE,
+  etapasDelRanking,
+  noLeFaltanEtapas,
+  recorridoDe,
+  sinEtapaSiguiente,
+  textoDelPase,
+  tieneEtapa,
+} from './etapasDeLaVacante'
 import estilos from './Vacante.module.css'
 import {
   CasillaQueBuscar,
@@ -310,7 +321,17 @@ export function VacantePanelDetalle() {
   const [query] = useSearchParams()
   const etapaDeLaQuery = ETAPAS_PANEL.find((e) => e.codigo === query.get('etapa'))?.codigo
   const postulanteDeLaQuery = Number(query.get('postulante')) || null
-  const [etapa, setEtapa] = useState<EtapaPanel>(etapaDeLaQuery ?? 'PERFIL_INTEGRAL')
+  const [etapaElegida, setEtapa] = useState<EtapaPanel>(etapaDeLaQuery ?? 'PERFIL_INTEGRAL')
+  /*
+    Las pestañas son las etapas del recorrido de la vacante, en su orden (V95), y las
+    flechas del teclado recorren solo esas. Una etapa que la vacante no tiene —un enlace con
+    `?etapa=SIMULACION`, o la pestaña de otra vacante— abre la del Perfil Integral.
+  */
+  const pestanas = etapasDelRanking(vacante.data)
+  const etapa: EtapaPanel = pestanas.some((e) => e.codigo === etapaElegida)
+    ? etapaElegida
+    : 'PERFIL_INTEGRAL'
+  const recorrido = recorridoDe(vacante.data)
   /*
     La tabla trae a toda la tanda y se mira por uno de tres cortes. Sin ninguno,
     una vacante con treinta postulaciones repetía las treinta cinco veces y
@@ -489,6 +510,8 @@ export function VacantePanelDetalle() {
     cuestionarioTecnico: rindeElCuestionario && cuestionarioPublicado === false,
     pruebaDelPuesto: !rindeElCuestionario && !rindeLaSuya && v.versionPlantillaPruebaId === null,
     pruebaTecnica: rindeLaSuya && pruebaLista === false,
+    // Sin la prueba del puesto en su recorrido, publicar no la exige (V95, RF-73).
+    conPrueba: tieneEtapa(v, ETAPA_PRUEBA),
   })
 
   return (
@@ -728,7 +751,7 @@ export function VacantePanelDetalle() {
         {/* Una pestana por etapa: la tabla es la misma mesa de decidir, lo que
             cambia es de que etapa es la nota con la que se ordena. */}
         <div className={estilos.pestanas} role="tablist" aria-label="Etapa del ranking">
-          {ETAPAS_PANEL.map((e, indice) => (
+          {pestanas.map((e, indice) => (
             <button
               key={e.codigo}
               type="button"
@@ -737,13 +760,13 @@ export function VacantePanelDetalle() {
               aria-controls={`ranking-${vacanteId}`}
               tabIndex={etapa === e.codigo ? 0 : -1}
               onKeyDown={(evento) => {
-                const siguiente = evento.key === 'ArrowRight' ? (indice + 1) % ETAPAS_PANEL.length
-                  : evento.key === 'ArrowLeft' ? (indice - 1 + ETAPAS_PANEL.length) % ETAPAS_PANEL.length
+                const siguiente = evento.key === 'ArrowRight' ? (indice + 1) % pestanas.length
+                  : evento.key === 'ArrowLeft' ? (indice - 1 + pestanas.length) % pestanas.length
                   : evento.key === 'Home' ? 0
-                  : evento.key === 'End' ? ETAPAS_PANEL.length - 1 : null
+                  : evento.key === 'End' ? pestanas.length - 1 : null
                 if (siguiente === null) return
                 evento.preventDefault()
-                const codigo = ETAPAS_PANEL[siguiente]!.codigo
+                const codigo = pestanas[siguiente]!.codigo
                 setEtapa(codigo)
                 document.getElementById(`etapa-${vacanteId}-${codigo}`)?.focus()
               }}
@@ -820,6 +843,7 @@ export function VacantePanelDetalle() {
             etapa={etapa}
             abrirAlEntrar={etapa === etapaDeLaQuery ? postulanteDeLaQuery : null}
             pruebaPropia={rindeLaPruebaPropia(v)}
+            recorrido={recorrido}
             filas={ranking.data.filas}
             cabeceraDelCv={ranking.data}
             vista={vista}
@@ -929,9 +953,15 @@ function Ranking({
   pruebaPropia = false,
   cerrada = false,
   abrirAlEntrar = null,
+  recorrido = RECORRIDO_DE_SIEMPRE,
 }: {
   vacanteId: number
   etapa: EtapaPanel
+  /**
+   * Las etapas de la vacante, en orden (V95): desde el «por confirmar» de la última no se
+   * avanza —se contrata o se descarta— y «Contratar» no avisa de etapas que faltan.
+   */
+  recorrido?: readonly string[]
   /** La ficha que se abre al llegar desde el visor de informes («Abrir ficha»). */
   abrirAlEntrar?: number | null
   /** Cerrada (no archivada): lo buscado se sigue viendo, pero no se vuelve a buscar (V80). */
@@ -1232,6 +1262,11 @@ function Ranking({
       */
       if (noLaCompleto(fila, etapa)) {
         fallaron.push(`${fila.candidato} (no completó la prueba)`)
+        continue
+      }
+      // Desde el «por confirmar» de la última etapa no hay a dónde avanzar (V95).
+      if (sinEtapaSiguiente(recorrido, fila.estado)) {
+        fallaron.push(`${fila.candidato} (ya está en la última etapa: contrátala o descártala desde su ficha)`)
         continue
       }
       try {
@@ -2021,6 +2056,7 @@ function Ranking({
                         fila={fila}
                         vacanteId={vacanteId}
                         etapa={etapa}
+                        recorrido={recorrido}
                         pruebaPropia={pruebaPropia}
                         pesoDeLoBuscado={cabeceraDelCv.pesoQueBuscarEnElCv}
                         puedeVolverABuscar={
@@ -2202,6 +2238,7 @@ function Ranking({
         alCambiarMotivo={setMotivo}
         avanzando={avanzando}
         alAvanzar={() => void avanzarMarcados()}
+        puedeAvanzar={marcadosVisibles.some((f) => !sinEtapaSiguiente(recorrido, f.estado))}
         puedeDescartar={puedeMoverEnLote}
         alTerminarDescarte={(dicho, conFallos) => {
           setMarcados(new Set())
@@ -2434,11 +2471,14 @@ function DetalleDelPostulante({
   pruebaPropia = false,
   pesoDeLoBuscado,
   puedeVolverABuscar = false,
+  recorrido = RECORRIDO_DE_SIEMPRE,
 }: {
   fila: FilaRanking
   /** Para «Ver informes», que abre el visor de la vacante en esta persona. */
   vacanteId: number
   etapa: EtapaPanel
+  /** Las etapas de la vacante (V95): «Contratar» no avisa si no le falta ninguna. */
+  recorrido?: readonly string[]
   /** La vacante rinde la prueba escrita en su editor (V67): otra pestaña «Prueba». */
   pruebaPropia?: boolean
   /** Cuánto pesa «Qué buscar en el CV» en la nota del CV, en % (V80). */
@@ -2610,7 +2650,7 @@ function DetalleDelPostulante({
               etapa={etapaDeLaFicha(ficha.data.estado, ficha.data.estadoNombre, catalogos.data)}
               enDecision={
                 catalogos.data?.estados.find((e) => e.codigo === ficha.data.estado)?.etapaCodigo ===
-                'DECISION'
+                  'DECISION' || noLeFaltanEtapas(recorrido, ficha.data.estado)
               }
               puedeContratar={Boolean(ficha.data.puedeContratar) && catalogos.isSuccess}
               contratado={ficha.data.estado === 'CONTRATADO'}
@@ -4007,14 +4047,17 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
   const preguntasListas = usePreguntasListas(vacante)
   const pruebaLista = usePruebaLista(vacante)
   const laSuya = rindeLaPruebaPropia(vacante)
+  // Sin la prueba del puesto en su recorrido (V95), ni se exige ni se configura.
+  const conPrueba = tieneEtapa(vacante, ETAPA_PRUEBA)
   const listaParaPublicar =
     (!vacante.aplicaEvaluacion ||
       (vacante.origenPreguntas === 'VACANTE' ? preguntasListas === true : bancoDelNivel != null)) &&
-    (laSuya
-      ? pruebaLista === true
-      : vacante.instrumentoEtapaTecnica === 'CUESTIONARIO_TECNICO'
-        ? cuestionarioPublicado === true
-        : vacante.versionPlantillaPruebaId !== null)
+    (!conPrueba ||
+      (laSuya
+        ? pruebaLista === true
+        : vacante.instrumentoEtapaTecnica === 'CUESTIONARIO_TECNICO'
+          ? cuestionarioPublicado === true
+          : vacante.versionPlantillaPruebaId !== null))
 
   return (
     <section className={estilos.seccion}>
@@ -4027,6 +4070,9 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
       )}
 
       <div className={estilos.configuracion}>
+        {/* El recorrido de la vacante (V95): va primero, porque de él depende lo demás. */}
+        <EtapasDeLaVacante vacante={vacante} alGuardar={refrescar} alFallar={alFallar} />
+
         <fieldset className={estilos.grupoConfiguracion}>
           <legend>Cómo avanza esta vacante</legend>
           <label className={estilos.ajuste}>
@@ -4038,9 +4084,8 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
                 onChange={(e) => automatica.mutate(e.target.checked)}
                 disabled={automatica.isPending}
               />
-              {vacante.calificacionAutomatica
-                ? 'Encendido: cada persona que postule se califica sola y, si llega a la nota mínima, pasa a la prueba del puesto sin que nadie intervenga. Tú decides el resto, cuando ya tienes sus notas'
-                : 'Apagado: cada paso lo pides tú desde esta pantalla'}
+              {/* Nombra la etapa que sigue al Perfil en ESTE recorrido (V95). */}
+              {textoDelPase(vacante)}
             </span>
           </label>
           {/*
@@ -4116,13 +4161,15 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
               <p className={estilos.pista} role="status">
                 No hay ningún banco publicado para este nivel, así que la vacante no se puede
                 publicar todavía. Se publica uno en Configuración, o se apaga la evaluación aquí
-                arriba y basta con la prueba del puesto.
+                arriba{/* Sin la prueba en su recorrido (V95), no hay prueba con la que bastar. */}
+                {conPrueba ? ' y basta con la prueba del puesto.' : '.'}
               </p>
             )}
           </div>
         )}
 
         </fieldset>
+        {conPrueba && (
         <fieldset className={estilos.grupoConfiguracion}>
           <legend>Prueba técnica</legend>
         {/* Una vacante nueva (V67): sin nada que elegir, el estado y «Armar la prueba». */}
@@ -4216,6 +4263,7 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
         </>
         )}
         </fieldset>
+        )}
         <fieldset className={estilos.grupoConfiguracion}>
           <legend>Pesos de la decisión</legend>
           {/* Con candidatos dentro también: recalcula a todos tras confirmar (V74). */}
@@ -4231,7 +4279,7 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
         servidor no lo exige para publicar la vacante.
       */}
       {/* La vacante nueva (V67) no tiene la tarjeta de la ficha y el cuestionario. */}
-      {!laSuya && <EstadoDeLaPruebaTecnica vacanteId={vacante.id} />}
+      {conPrueba && !laSuya && <EstadoDeLaPruebaTecnica vacanteId={vacante.id} />}
 
       {/*
         Fuera de la rejilla de los tres desplegables, y no como un cuarto: una
@@ -4265,7 +4313,7 @@ function ConfiguracionDeLaVacante({ vacante }: { vacante: VacantePanel }) {
         quien busca la fecha va a mirar.
       */}
       {/* La prueba del editor (V68) lleva su fecha límite en su configuración: aquí no sale. */}
-      {!laSuya && (
+      {conPrueba && !laSuya && (
         <details className={estilos.plazosPlegables}>
           <summary>Plazos de la prueba</summary>
           {vacante.estado === 'CERRADA' ? (

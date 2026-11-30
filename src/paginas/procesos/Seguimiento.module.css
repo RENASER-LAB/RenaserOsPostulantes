@@ -31,12 +31,16 @@
 }
 
 /*
- * Cinco tramos en fila, y leerlos de izquierda a derecha es lo que dice «esto
- * va avanzando». En vertical seria una lista de etapas, que es otra cosa.
+ * Los tramos en fila, y leerlos de izquierda a derecha es lo que dice «esto va
+ * avanzando». En vertical seria una lista de etapas, que es otra cosa.
+ *
+ * Tantas columnas como etapas tiene el recorrido de la vacante (V95): las pone
+ * `Seguimiento.tsx` en `--tramos`, y tres llenan el ancho igual que cinco. En el
+ * telefono manda la regla de abajo, que las apila.
  */
 .banda {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--tramos, 5), minmax(0, 1fr));
   gap: var(--e3);
   align-items: start;
 }

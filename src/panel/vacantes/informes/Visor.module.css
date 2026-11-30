@@ -133,6 +133,12 @@
   cursor: pointer;
 }
 
+/* Sin la prueba del puesto en el recorrido (V95), la lista lleva dos notas: CV y Evaluación. */
+.listaSinPrueba .columnas,
+.listaSinPrueba .fila {
+  grid-template-columns: 22px minmax(0, 1fr) 30px 30px;
+}
+
 .fila:hover {
   background: var(--cielo-hundido);
 }

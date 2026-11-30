@@ -22,9 +22,12 @@ import { useAviso } from '@/ui/Avisos'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
 import { Vacio } from '@/ui/Vacio'
 import estilos from './Simulacion.module.css'
+import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 export function Simulacion() {
   const { uuid = '' } = useParams()
+  // «Etapa N / Simulación»: N es su lugar en el recorrido de la vacante (V95).
+  const rotulo = useRotuloDeEtapa(uuid, 'SIMULACION', 'Simulación')
   const avisar = useAviso()
   const cache = useQueryClient()
   const [elegida, setElegida] = useState<number | null>(null)
@@ -93,7 +96,7 @@ export function Simulacion() {
           ← Volver a mi proceso
         </Link>
 
-        <div className={estilos.encabezado} data-seccion="Etapa 3 / Simulación">
+        <div className={estilos.encabezado} data-seccion={rotulo}>
           <h1 className={estilos.titular}>Tu fecha está reservada.</h1>
           <p className={estilos.bajada}>
             La simulación de trabajo es la cuarta etapa de tu proceso.
@@ -174,7 +177,7 @@ export function Simulacion() {
         ← Volver a mi proceso
       </Link>
 
-      <div className={estilos.encabezado} data-seccion="Etapa 3 / Simulación">
+      <div className={estilos.encabezado} data-seccion={rotulo}>
         <h1 className={estilos.titular}>Elige tu fecha.</h1>
         <p className={estilos.bajada}>
           La simulación de trabajo es una sesión grupal, y trabajarás en tu propia pantalla

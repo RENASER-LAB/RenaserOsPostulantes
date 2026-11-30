@@ -33,12 +33,25 @@ import { fijarNotaMinima } from '../api/panel'
 import type { VacantePanel } from '../api/tipos'
 import estilos from './Vacante.module.css'
 import { turnoDeLaVacante } from './turnoDeLaVacante'
+import { etapaTrasElPerfil, laEtapaParaElPase } from './etapasDeLaVacante'
 
 /** La de toda vacante que no fijó otra; el backend nace con la misma (V72). */
 export const NOTA_MINIMA_POR_DEFECTO = 60
 
 export const AYUDA_NOTA_MINIMA =
   'Quien llegue a esta nota en el Perfil Integral pasa sola a la prueba del puesto. Quien no llegue espera a que alguien del equipo decida.'
+
+/**
+ * La ayuda de la mínima en ESTA vacante (V95): nombra la etapa que sigue al Perfil Integral en
+ * su recorrido. Con la prueba detrás del Perfil es {@link AYUDA_NOTA_MINIMA}, la de siempre.
+ */
+export function ayudaNotaMinima(vacante: Pick<VacantePanel, 'etapas'>): string {
+  const siguiente = etapaTrasElPerfil(vacante)
+  if (siguiente === null) {
+    return 'Quien llegue a esta nota en el Perfil Integral queda lista para que la contrates o descartes desde su ficha. Quien no llegue espera a que alguien del equipo decida.'
+  }
+  return `Quien llegue a esta nota en el Perfil Integral pasa sola a ${laEtapaParaElPase(vacante, siguiente)}. Quien no llegue espera a que alguien del equipo decida.`
+}
 
 /** La ayuda con el interruptor apagado: ahí la mínima no hace nada. */
 export const AYUDA_APAGADA = 'Solo se usa con «Calificar y avanzar sola» encendido.'
@@ -144,7 +157,7 @@ export function NotaMinimaDelPase({
         className={fueraDeRango ? estilos.ayudaAjusteMala : estilos.ayudaAjuste}
         role={fueraDeRango ? 'alert' : undefined}
       >
-        {apagada ? AYUDA_APAGADA : fueraDeRango ? FUERA_DE_RANGO : AYUDA_NOTA_MINIMA}
+        {apagada ? AYUDA_APAGADA : fueraDeRango ? FUERA_DE_RANGO : ayudaNotaMinima(vacante)}
       </span>
     </div>
   )

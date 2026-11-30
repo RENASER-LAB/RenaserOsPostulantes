@@ -52,6 +52,7 @@ import { FichaPrevia } from './FichaPrevia'
 import { avisoDeEmpezar, entradillaDe } from './loQueDiceLaPrevia'
 import { PruebaDelEditor } from './PruebaDelEditor'
 import estilos from './Prueba.module.css'
+import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 const ESPERA_ANTES_DE_GUARDAR = 1000
 /** El mismo `@Size` del backend que en la evaluacion. */
@@ -342,6 +343,8 @@ function porQueNoAbre(error: unknown): string {
 
 export function Prueba() {
   const { uuid = '' } = useParams()
+  // «Etapa N / Prueba del puesto»: N es su lugar en el recorrido de la vacante (V95).
+  const rotulo = useRotuloDeEtapa(uuid, 'PRUEBA', 'Prueba del puesto')
   const navegar = useNavigate()
   const avisar = useAviso()
   const cache = useQueryClient()
@@ -577,7 +580,7 @@ export function Prueba() {
           abren al empezar. */}
       {prueba.estadoIntento === 'PENDIENTE' && (
         <>
-          <h1 data-seccion="Etapa 2 / Prueba del puesto">{hayEntregables ? 'Demuestra cómo trabajas.' : 'Tu prueba del puesto.'}</h1>
+          <h1 data-seccion={rotulo}>{hayEntregables ? 'Demuestra cómo trabajas.' : 'Tu prueba del puesto.'}</h1>
           {/* Sin nombrar el caso ni los materiales: antes de empezar no se sabe si los hay. */}
           <p className={estilos.entradillaDeLaPrevia}>
             {entradilla.abre}

@@ -41,6 +41,7 @@ import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
 import { Modal } from '@/ui/Modal'
 import { useColaDeRespuestas } from '../evaluacion/useColaDeRespuestas'
 import estilos from './CuestionarioTecnico.module.css'
+import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 /** Lo que el backend acepta por respuesta aquí: texto y nada más. */
 interface Pendiente {
@@ -55,6 +56,8 @@ interface Pendiente {
 
 export function CuestionarioTecnico() {
   const { uuid = '' } = useParams()
+  // «Etapa N / Prueba técnica»: N es su lugar en el recorrido de la vacante (V95).
+  const rotulo = useRotuloDeEtapa(uuid, 'PRUEBA', 'Prueba técnica')
   const navegar = useNavigate()
   const avisar = useAviso()
   const cache = useQueryClient()
@@ -284,7 +287,7 @@ export function CuestionarioTecnico() {
   if (sinEmpezar) {
     return (
       <div className={estilos.pagina}>
-        <h1 className={estilos.titulo} data-seccion="Etapa 2 / Prueba técnica">Tu prueba técnica</h1>
+        <h1 className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
         <p className={estilos.texto}>
           Son {cuestionario.total} preguntas sobre este puesto y esta empresa. Se responden
           escribiendo: no hay que subir ningún archivo. Cuéntalo con casos que hayas vivido,
@@ -320,7 +323,7 @@ export function CuestionarioTecnico() {
     <div className={estilos.pagina}>
       <header className={estilos.cabecera}>
         <div>
-          <h1 className={estilos.titulo} data-seccion="Etapa 2 / Prueba técnica">Tu prueba técnica</h1>
+          <h1 className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
           <p className={estilos.avance} role="status">
             Pregunta {indice + 1} de {cuestionario.total} · {respondidas} respondidas
           </p>

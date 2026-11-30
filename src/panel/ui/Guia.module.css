@@ -1,0 +1,80 @@
+/*
+ * La guía de un campo (ver Guia.tsx): el botón «!» o ⓘ y su texto. Pieza general del
+ * panel desde la V95; antes vivía dentro de EditorDePreguntas.module.css.
+ */
+
+/*
+ * Mide 44 px y encoge su línea con el margen negativo: su parte baja cae sobre
+ * la fila de debajo («Cronometrada»), que al ir después en la página se pintaba
+ * encima y le dejaba 32 px útiles. Posicionado, el «!» queda por encima y
+ * conserva sus 44.
+ */
+.botonGuia {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: calc(var(--e3) * -1) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta2);
+  cursor: pointer;
+}
+
+.botonGuia:hover {
+  color: var(--activo);
+}
+
+/*
+ * La guía se lee como el cuerpo: 16 px, blanco sobre casi negro (19:1) y unas
+ * 45-50 letras por línea. Nunca tapa los controles de su campo (QA-07): quien
+ * la lee y baja a rellenarlo tiene que poder pulsarlo. Dos sitios (los elige
+ * `Guia.tsx`):
+ *   - en la página, en su propia línea bajo la etiqueta, a lo ancho del campo:
+ *     empuja el campo hacia abajo. Arranca por debajo del anillo de foco del
+ *     «!», que así se sigue viendo entero al llegar con el teclado (AC-18);
+ *   - fuera del panel lateral, a su izquierda y a la altura de la etiqueta,
+ *     sobre el fondo velado, cuando ahí cabe con 18-26rem de ancho.
+ */
+.textoGuia {
+  flex: 0 0 100%;
+  margin: calc(var(--e3) + 2px) 0 0;
+  padding: var(--e3) var(--e4);
+  border-radius: var(--radio-control);
+  background: var(--accion-fuerte);
+  color: var(--tinta-invertida);
+  font-size: var(--t-base);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+  box-shadow: var(--sombra-aviso);
+}
+
+/* Fuera del panel: `top`, `left` y el ancho los pone `Guia.tsx`; la punta
+   señala la etiqueta (`--punta`: el centro de la etiqueta desde arriba). */
+.textoGuiaAlLado {
+  position: fixed;
+  z-index: 1;
+  margin: 0;
+}
+
+.textoGuiaAlLado::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--punta, 24px) - 6px);
+  right: -6px;
+  border-block: 6px solid transparent;
+  border-inline-start: 6px solid var(--accion-fuerte);
+}
+
+.botonGuia:focus-visible {
+  outline: 2px solid var(--activo);
+  outline-offset: 2px;
+}

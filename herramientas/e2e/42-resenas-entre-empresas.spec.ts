@@ -272,10 +272,12 @@ test('4 · la empresa B enciende la columna, ordena con empates y «—», y abr
   await expect(ventana.getByRole('button', { name: /Reportar|Responder/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
 
-  // AC-25: la columna se ofrece en las cinco etapas.
+  // AC-25: la columna se ofrece en todas las etapas de la vacante. Desde la V95 cada vacante
+  // tiene su recorrido: tantas pestañas como etapas guarda (sin filas, las cinco de siempre).
+  const enElRecorrido = Number(sql(`select count(*) from vacante_etapa where vacante_id = ${vbPostula}`)) || 5
   const pestanas = page.getByRole('tablist', { name: 'Etapa del ranking' }).getByRole('tab')
-  await expect(pestanas).toHaveCount(5)
-  for (let i = 0; i < 5; i++) {
+  await expect(pestanas).toHaveCount(enElRecorrido)
+  for (let i = 0; i < enElRecorrido; i++) {
     await pestanas.nth(i).click()
     await page.locator('summary', { hasText: 'Columnas' }).click()
     await expect(page.getByRole('checkbox', { name: /Reseñas de empresas/ })).toHaveCount(1)

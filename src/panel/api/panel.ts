@@ -790,6 +790,16 @@ export const activarCalificacionAutomatica = (vacanteId: number, activa: boolean
  * Un entero de 0 a 100, y solo con «Calificar y avanzar sola» encendido: el backend
  * rechaza lo demás. Cambiarla no mueve a nadie que ya espera.
  */
+/**
+ * El recorrido de la vacante, en orden (V95). Empieza siempre por `PERFIL_INTEGRAL`.
+ * 409 si ya tiene postulaciones o está cerrada, archivada o eliminada.
+ */
+export const cambiarEtapas = (vacanteId: number, etapas: string[]) =>
+  pedir<void>(`/vacantes/${vacanteId}/etapas`, {
+    metodo: 'PUT',
+    cuerpo: { etapas },
+  })
+
 export const fijarNotaMinima = (vacanteId: number, notaMinima: number) =>
   pedir<void>(`/vacantes/${vacanteId}/nota-minima`, {
     metodo: 'PUT',

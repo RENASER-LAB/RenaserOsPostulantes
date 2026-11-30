@@ -37,6 +37,18 @@ const cifra = (valor: number | null | undefined) =>
 const porcentaje = (valor: number | null | undefined) =>
   valor === null || valor === undefined ? '—' : `${cifra(valor)} %`
 
+/**
+ * «57,14», «40,00»: las cifras de «Cómo pesa en esta vacante», siempre con dos decimales y con
+ * coma, como las escribe la maqueta aprobada (`es-PE` las daría con punto).
+ */
+const conDos = (valor: number) => Number(valor).toFixed(2).replace('.', ',')
+
+/** Lo que se recalcula al cambiar de pesos, además del Perfil, según las etapas del recorrido. */
+const SE_RECALCULA: Record<string, string> = { SIMULACION: 'simulación', VALIDACION: 'validación' }
+
+const enumerar = (cosas: string[]) =>
+  cosas.length <= 1 ? (cosas[0] ?? '') : `${cosas.slice(0, -1).join(', ')} y ${cosas[cosas.length - 1]}`
+
 const iguales = (a: number | null | undefined, b: number | null | undefined) =>
   (a ?? null) === null ? (b ?? null) === null : (b ?? null) !== null && Number(a) === Number(b)
 
@@ -188,9 +200,15 @@ export function ConfirmacionDePesos({
       }
     >
       <p className={propios.texto}>
-        Se recalcularán las notas de {personas(n)} con los pesos nuevos: currículum, Perfil
-        Integral, simulación, validación y nota final. No se llama a la IA y nadie cambia de
-        etapa. Las decisiones ya tomadas se mantienen.
+        {/* Nombra las etapas del recorrido de la vacante, no las cinco a fuego (V95). */}
+        Se recalcularán las notas de {personas(n)} con los pesos nuevos:{' '}
+        {enumerar([
+          'currículum',
+          'Perfil Integral',
+          ...(previsto.etapas ?? []).flatMap((e) => (SE_RECALCULA[e.codigo] ? [SE_RECALCULA[e.codigo]!] : [])),
+          'nota final',
+        ])}
+        . No se llama a la IA y nadie cambia de etapa. Las decisiones ya tomadas se mantienen.
       </p>
       <table className={propios.comparacion}>
         <caption>
@@ -332,6 +350,47 @@ export function PesosDeLaDecision({
           </span>
         )}
       </label>
+      {/*
+        «Cómo pesa en esta vacante» (V95): los pesos de la versión repartidos entre las etapas
+        del recorrido. La versión no se toca; las etapas que la vacante no tiene salen con «—».
+      */}
+      {(vacante.pesosEnEstaVacante?.length ?? 0) > 0 && (
+        <div className={estilos.ajuste}>
+          <span className={estilos.etiquetaAjuste} id={`pesos-en-esta-vacante-${vacante.id}`}>
+            Cómo pesa en esta vacante
+          </span>
+          <table className={propios.enEstaVacante} aria-labelledby={`pesos-en-esta-vacante-${vacante.id}`}>
+            <thead>
+              <tr>
+                <th scope="col">Etapa</th>
+                <th scope="col" className={propios.cifra}>En la versión</th>
+                <th scope="col" className={propios.cifra}>En esta vacante</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vacante.pesosEnEstaVacante!.map((fila) => (
+                <tr key={fila.codigo}>
+                  <th scope="row">{fila.nombre}</th>
+                  <td className={propios.cifra}>{conDos(fila.enLaVersion)}</td>
+                  {fila.enEstaVacante === null ? (
+                    <td className={`${propios.cifra} ${propios.fuera}`}>—</td>
+                  ) : (
+                    <td
+                      className={
+                        iguales(fila.enLaVersion, fila.enEstaVacante)
+                          ? propios.cifra
+                          : `${propios.cifra} ${propios.cambia}`
+                      }
+                    >
+                      {conDos(fila.enEstaVacante)}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {cambio.dialogo}
     </>
   )

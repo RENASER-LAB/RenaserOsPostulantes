@@ -2444,6 +2444,28 @@ describe('el banco que responderá quien postule', () => {
 
     expect(screen.getByText(/No hay ningún banco publicado para este nivel/)).toBeTruthy()
     expect(screen.getByText(/se publica uno en Configuración/i)).toBeTruthy()
+    expect(screen.getByText(/No hay ningún banco publicado/).textContent).toMatch(
+      /se apaga la evaluación aquí arriba y basta con la prueba del puesto\.$/,
+    )
+  })
+
+  it('sin banco y sin la prueba en el recorrido, el aviso no ofrece «basta con la prueba» (V95)', async () => {
+    listarVersionesBanco.mockResolvedValue([])
+    sinRuido.verVacante = () =>
+      Promise.resolve({
+        ...VACANTE,
+        etapas: ['PERFIL_INTEGRAL', 'DECISION'].map((codigo) => ({
+          codigo,
+          nombre: codigo,
+          descripcion: '…',
+          fija: codigo === 'PERFIL_INTEGRAL',
+        })),
+      })
+    await pintar()
+
+    const aviso = await screen.findByText(/No hay ningún banco publicado para este nivel/)
+    expect(aviso.textContent).toMatch(/o se apaga la evaluación aquí arriba\.$/)
+    expect(aviso.textContent).not.toMatch(/prueba/)
   })
 
   /*
@@ -4792,5 +4814,75 @@ describe('«Qué buscar en el CV» en el ranking (V80)', () => {
 
     expect(screen.queryByRole('group', { name: 'Orden' })).toBeNull()
     expect(screen.queryByText(/listos/)).toBeNull()
+  })
+})
+
+// ---------- El recorrido de la vacante (V95) ----------
+
+describe('cada vacante con sus etapas: las pestañas y la tuerca', () => {
+  const etapa = (codigo: string, nombre: string) => ({ codigo, nombre, descripcion: `Qué es ${nombre}`, fija: codigo === 'PERFIL_INTEGRAL' })
+  const PERFIL = etapa('PERFIL_INTEGRAL', 'Perfil Integral de Preselección')
+  const PRUEBA = etapa('PRUEBA_PUESTO', 'Prueba del puesto')
+  const SIMULACION = etapa('SIMULACION', 'Simulación de trabajo')
+  const DECISION = etapa('DECISION', 'Decisión')
+  const pestanas = () =>
+    within(screen.getByRole('tablist', { name: 'Etapa del ranking' }))
+      .getAllByRole('tab')
+      .map((t) => t.textContent)
+
+  it('sin Simulación ni Validación, el ranking solo tiene Perfil, Prueba y Decisión (AC-15)', async () => {
+    sinRuido.verVacante = () => Promise.resolve({ ...VACANTE, etapas: [PERFIL, PRUEBA, DECISION] })
+    await pintar()
+
+    await waitFor(() => expect(pestanas()).toEqual(['Perfil integral', 'Prueba del puesto', 'Decisión']))
+  })
+
+  it('un enlace con ?etapa=SIMULACION a una vacante sin Simulación abre el Perfil Integral (AC-15)', async () => {
+    sinRuido.verVacante = () => Promise.resolve({ ...VACANTE, etapas: [PERFIL, PRUEBA, DECISION] })
+    await pintar(TANDA, true, {}, '/admin/vacantes/1?etapa=SIMULACION')
+
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Perfil integral' }).getAttribute('aria-selected')).toBe('true'),
+    )
+    expect(screen.queryByRole('tab', { name: 'Simulación' })).toBeNull()
+  })
+
+  it('las pestañas siguen el orden de la vacante: Perfil → Simulación → Prueba', async () => {
+    sinRuido.verVacante = () => Promise.resolve({ ...VACANTE, etapas: [PERFIL, SIMULACION, PRUEBA] })
+    await pintar()
+
+    await waitFor(() => expect(pestanas()).toEqual(['Perfil integral', 'Simulación', 'Prueba del puesto']))
+  })
+
+  it('sin Prueba del puesto, la tuerca no enseña «Prueba técnica» (AC-02)', async () => {
+    sinRuido.verVacante = () =>
+      Promise.resolve({ ...VACANTE, etapas: [PERFIL, DECISION], puedeConfigurarElPase: true, etapasEditables: true })
+    await pintar()
+
+    expect(await screen.findByRole('group', { name: 'Etapas de esta vacante' })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'Prueba técnica' })).toBeNull()
+    expect(screen.queryByText('Plazos de la prueba')).toBeNull()
+  })
+
+  it('con la Simulación detrás del Perfil, «Calificar y avanzar sola» lo dice (AC-17)', async () => {
+    sinRuido.verVacante = () =>
+      Promise.resolve({
+        ...VACANTE,
+        etapas: [PERFIL, SIMULACION, PRUEBA, DECISION],
+        calificacionAutomatica: true,
+        puedeConfigurarElPase: true,
+      })
+    await pintar()
+
+    expect(
+      await screen.findByText(
+        'Encendido: cada persona que postule se califica sola y, si llega a la nota mínima, pasa a la simulación de trabajo sin que nadie intervenga. Tú decides el resto, cuando ya tienes sus notas',
+      ),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Quien llegue a esta nota en el Perfil Integral pasa sola a la simulación de trabajo. Quien no llegue espera a que alguien del equipo decida.',
+      ),
+    ).toBeTruthy()
   })
 })
