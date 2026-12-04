@@ -23,9 +23,9 @@ import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode
 import { Link } from 'react-router-dom'
 import type { ConteoEmbudo, VacantePanel } from '../api/tipos'
 import { rutas } from '@/rutas'
-import { diasHasta } from '@/dominio/reloj'
 import { ETAPAS_PANEL } from './ranking'
-import { RECORRIDO_DE_SIEMPRE, recorridoDe } from './etapasDeLaVacante'
+import { RECORRIDO_DE_SIEMPRE, recorridoDe, tieneEtapa } from './etapasDeLaVacante'
+import { plazoDePostulacion, plazoDePrueba } from './plazosDeLaFila'
 import {
   etapasDeLaFila,
   repartoDelEmbudo,
@@ -361,7 +361,17 @@ function Fila({
   const { reparto, cargando } = conteo
   // Las etapas de SU recorrido, en su orden (V95), como índices de ETAPAS_PANEL.
   const etapas = useMemo(() => etapasDeLaFila(recorridoDe(v), reparto), [v, reparto])
-  const plazo = v.estado === 'PUBLICADA' && v.cierraEn ? diasHasta(v.cierraEn) : null
+  const plazos = [plazoDePostulacion(v), plazoDePrueba(v, tieneEtapa(v, 'PRUEBA_PUESTO'))].filter(
+    (p) => p !== null,
+  )
+  // Con un plazo en rojo la cuenta va en horas: se rehace cada minuto para que no se quede atrás.
+  const hayUrgencia = plazos.some((p) => p.urge)
+  const [, alMinuto] = useState(0)
+  useEffect(() => {
+    if (!hayUrgencia) return
+    const id = setInterval(() => alMinuto((n) => n + 1), 60_000)
+    return () => clearInterval(id)
+  }, [hayUrgencia])
 
   return (
     <div
@@ -391,13 +401,19 @@ function Fila({
         </span>
         {v.ciudad?.nombre && <span>{v.ciudad.nombre}</span>}
         {v.publicadaEn && <span>Desde el {fechaBreve(v.publicadaEn)}</span>}
-        {plazo && (
-          <span className={plazo === 'hoy' || plazo === '1 día' ? estilos.urge : undefined}>
-            {plazo === 'vencida'
-              ? 'Plazo vencido'
-              : plazo === 'hoy'
-                ? 'Cierra hoy'
-                : `Cierra en ${plazo}`}
+        {plazos.length > 0 && (
+          <span className={estilos.plazos}>
+            {plazos.map((p) => (
+              <span key={p.texto} className={p.urge ? estilos.urge : undefined}>
+                {/* Solo se parte en el «·»: «en 2» y «días» nunca en líneas distintas. */}
+                {p.texto.split(' · ').map((trozo, i) => (
+                  <span key={i} className={estilos.sinCorte}>
+                    {i > 0 && ' · '}
+                    {trozo}
+                  </span>
+                ))}
+              </span>
+            ))}
           </span>
         )}
       </div>

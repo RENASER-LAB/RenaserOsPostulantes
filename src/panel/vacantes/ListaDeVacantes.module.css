@@ -337,6 +337,19 @@
   font-weight: 500;
 }
 
+/* Las fechas de cierre (postulación y prueba), en su propia línea bajo el estado. */
+.plazos {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--e3);
+  font-variant-numeric: tabular-nums;
+}
+
+.sinCorte {
+  white-space: nowrap;
+}
+
 .evaluacion {
   align-self: start;
   font-size: var(--t-apoyo);
