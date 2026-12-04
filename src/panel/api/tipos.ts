@@ -333,9 +333,12 @@ export interface CambioDePesosPrevisto {
   personasConNota: number
   /** Falso si la version pedida es la que ya tiene. */
   cambia: boolean
-  /** Cuanto pesa cada etapa en la nota final, en el orden del proceso. */
+  /**
+   * Cuanto pesa cada etapa del recorrido en la nota final de la vacante, en su orden: los
+   * pesos de cada version repartidos entre sus etapas, como «Cómo pesa en esta vacante» (V95).
+   */
   etapas: PesoAntesYDespues[]
-  /** Como se reparte el Perfil Integral: curriculum y preguntas. */
+  /** Como se reparte el Perfil Integral: curriculum y preguntas, en la misma escala. */
   perfilIntegral: PesoAntesYDespues[]
   /**
    * El peso de «Que buscar en el CV» dentro de la nota del CV, en %, antes y

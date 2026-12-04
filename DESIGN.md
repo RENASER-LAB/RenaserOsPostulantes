@@ -528,8 +528,11 @@ Simulación → Validación → Decisión, con su estado Hecho / En curso / Pend
 líneas punteadas en codo que se trazan midiendo los nodos, y la actividad a la derecha con «Lo
 siguiente». En el teléfono, el recorrido se apila en vertical con conectores punteados.
 
-**Las cinco etapas son la `<ol>` accesible y la promesa de la portada**; todo lo demás es
-`aria-hidden`. Animación, una vez: nodos en cascada (8 px y 94 %, 500 ms), líneas que se
+**Las etapas son la `<ol>` accesible y la promesa de la portada**; todo lo demás es
+`aria-hidden`. Desde la V95 no prometen cinco: **cada vacante tiene su recorrido**, que empieza
+siempre por el Perfil y toma de estas las etapas que necesita; el grafo enseña las del catálogo
+y el pie lo dice («Cada vacante arma su recorrido con estas etapas»).
+Animación, una vez: nodos en cascada (8 px y 94 %, 500 ms), líneas que se
 funden, actividad que llega de una en una; siguen en marcha solo el trazo de la línea viva
 (lineal, 1 s) y el pulso del estado en curso.
 
