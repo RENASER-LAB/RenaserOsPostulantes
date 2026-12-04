@@ -3,7 +3,9 @@
  *
  * Arriba, la barra del recorrido con las etapas encendidas en su orden. Debajo, una fila por
  * etapa del catálogo: su casilla, su nombre, su ⓘ con la explicación y, si se puede mover, las
- * flechas Subir y Bajar. El Perfil Integral va marcado y desactivado, con «Siempre primera».
+ * flechas Subir y Bajar. El Perfil Integral va marcado y desactivado, con «Siempre primera». La
+ * Decisión (V98) va abajo del todo, sin flechas y con «Siempre última»: se apaga y se enciende,
+ * pero no se mueve, y la etapa de encima no se puede bajar por debajo de ella.
  *
  * **Cada cambio se guarda en el acto**, como los demás ajustes de la tuerca, en el mismo turno
  * (`turnoDeLaVacante`): dos cambios seguidos se aplican en orden. Se pinta en el momento y, si
@@ -24,7 +26,14 @@ import type { VacantePanel } from '../api/tipos'
 import { Guia } from '../ui/Guia'
 import { IconoAbajo, IconoArriba } from '@/ui/Iconos'
 import { BotonIcono } from './preguntas/piezas'
-import { etapasOfrecidas, filasDeLaLista, recorridoDe, type FilaDeEtapa } from './etapasDeLaVacante'
+import {
+  conLaUltimaAlFinal,
+  etapaQueVaUltima,
+  etapasOfrecidas,
+  filasDeLaLista,
+  recorridoDe,
+  type FilaDeEtapa,
+} from './etapasDeLaVacante'
 import { turnoDeLaVacante } from './turnoDeLaVacante'
 import estilos from './EtapasDeLaVacante.module.css'
 
@@ -34,6 +43,13 @@ const NOMBRE_EN_LA_TUERCA: Record<string, string> = {
 }
 
 const nombreDe = (etapa: FilaDeEtapa) => NOMBRE_EN_LA_TUERCA[etapa.codigo] ?? etapa.nombre
+
+/** El rótulo de una etapa con sitio fijo, en lugar de sus flechas; `null` si se puede mover. */
+function rotuloDelSitioFijo(etapa: FilaDeEtapa): string | null {
+  if (etapa.fija) return 'Siempre primera'
+  if (etapa.fijaUltima) return 'Siempre última'
+  return null
+}
 
 export const FIJO_DESDE_EL_PRIMERO = 'Fijo desde el primer postulante'
 
@@ -61,11 +77,12 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
     [catalogos.data, vacante.etapas],
   )
   const porCodigo = useMemo(() => new Map(ofrecidas.map((e) => [e.codigo, e])), [ofrecidas])
+  const ultima = etapaQueVaUltima(ofrecidas)
 
   // Lo pintado ahora: lo guardado, o lo último que se tocó mientras se guarda.
   const [tocada, setTocada] = useState<Lista | null>(null)
   const desdeElServidor: Lista = {
-    orden: filasDeLaLista(ofrecidas.map((e) => e.codigo), guardado),
+    orden: filasDeLaLista(ofrecidas.map((e) => e.codigo), guardado, ultima),
     encendidas: [...guardado],
   }
   /*
@@ -99,10 +116,14 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
 
   const enLaBarra = lista.orden.filter((c) => lista.encendidas.includes(c))
 
-  /** Pinta la lista nueva y, si cambió qué va encendido o su orden, la guarda. */
+  /**
+   * Pinta la lista nueva y, si cambió qué va encendido o su orden, la guarda. La etapa que va
+   * siempre la última sigue abajo del todo: el recorrido guardado termina en ella si la tiene.
+   */
   const aplicar = (nueva: Lista) => {
-    const encendidas = nueva.orden.filter((c) => nueva.encendidas.includes(c))
-    setTocada({ orden: nueva.orden, encendidas })
+    const orden = conLaUltimaAlFinal(nueva.orden, ultima)
+    const encendidas = orden.filter((c) => nueva.encendidas.includes(c))
+    setTocada({ orden, encendidas })
     if (!igual(encendidas, enLaBarra)) guardar.mutate(encendidas)
   }
 
@@ -157,6 +178,9 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
           const nombre = nombreDe(etapa)
           const encendida = lista.encendidas.includes(codigo)
           const anterior = indice > 0 ? porCodigo.get(lista.orden[indice - 1]!) : undefined
+          const siguiente =
+            indice < lista.orden.length - 1 ? porCodigo.get(lista.orden[indice + 1]!) : undefined
+          const rotulo = rotuloDelSitioFijo(etapa)
           return (
             <div key={codigo} className={estilos.fila} data-etapa={codigo}>
               <label
@@ -183,8 +207,8 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
                 />
               )}
               <span className={estilos.espacio} />
-              {etapa.fija ? (
-                <span className={estilos.siempre}>Siempre primera</span>
+              {rotulo ? (
+                <span className={estilos.siempre}>{rotulo}</span>
               ) : (
                 <span className={estilos.flechas}>
                   <BotonIcono
@@ -199,7 +223,7 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
                     id={idFlecha(vacante.id, codigo, 1)}
                     etiqueta={`Bajar ${nombre}`}
                     onClick={() => mover(indice, 1)}
-                    disabled={!editable || indice === lista.orden.length - 1}
+                    disabled={!editable || indice === lista.orden.length - 1 || Boolean(siguiente?.fijaUltima)}
                   >
                     <IconoAbajo />
                   </BotonIcono>

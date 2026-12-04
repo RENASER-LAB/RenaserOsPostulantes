@@ -127,8 +127,15 @@ export function noLeFaltanEtapas(recorrido: readonly string[], estado: string): 
  * encendida que va después de ella en el catálogo—. Así, con el predeterminado, la lista es
  * Perfil, Prueba, Simulación, Validación, Decisión, y encender la Simulación la deja antes de
  * la Decisión.
+ *
+ * La etapa que va siempre la última (`ultima`, la Decisión desde la V98) queda abajo del todo,
+ * encendida o no.
  */
-export function filasDeLaLista(catalogo: readonly string[], recorrido: readonly string[]): string[] {
+export function filasDeLaLista(
+  catalogo: readonly string[],
+  recorrido: readonly string[],
+  ultima: string | null = null,
+): string[] {
   const filas = recorrido.filter((c) => catalogo.includes(c))
   catalogo.forEach((codigo, posicion) => {
     if (filas.includes(codigo)) return
@@ -138,7 +145,21 @@ export function filasDeLaLista(catalogo: readonly string[], recorrido: readonly 
     if (despues < 0) filas.push(codigo)
     else filas.splice(despues, 0, codigo)
   })
-  return filas
+  return conLaUltimaAlFinal(filas, ultima)
+}
+
+/**
+ * La lista con la etapa que va siempre la última abajo del todo (V98). Así, al encenderla o al
+ * encender otra, el recorrido que se guarda termina en ella. Sin esa etapa, la lista tal cual.
+ */
+export function conLaUltimaAlFinal(orden: readonly string[], ultima: string | null): string[] {
+  if (ultima === null || !orden.includes(ultima)) return [...orden]
+  return [...orden.filter((c) => c !== ultima), ultima]
+}
+
+/** El código de la etapa que va siempre la última (la Decisión), o `null` si ninguna lo hace. */
+export function etapaQueVaUltima(etapas: readonly FilaDeEtapa[]): string | null {
+  return etapas.find((e) => e.fijaUltima)?.codigo ?? null
 }
 
 /** Una etapa con lo que la tuerca necesita para pintarla, encendida o no. */
@@ -146,7 +167,10 @@ export interface FilaDeEtapa {
   codigo: string
   nombre: string
   descripcion: string
+  /** Va siempre primera y no se quita ni se mueve: el Perfil Integral. */
   fija: boolean
+  /** Si el recorrido la tiene, va siempre la última: se quita, pero no se mueve (la Decisión, V98). */
+  fijaUltima: boolean
 }
 
 /**
@@ -164,10 +188,18 @@ export function etapasOfrecidas(
       nombre: e.nombre,
       descripcion: e.descripcion ?? '',
       fija: Boolean(e.fijaPrimera),
+      fijaUltima: Boolean(e.fijaUltima),
     })
   }
   for (const e of delRecorrido ?? []) {
-    porCodigo.set(e.codigo, { codigo: e.codigo, nombre: e.nombre, descripcion: e.descripcion, fija: e.fija })
+    porCodigo.set(e.codigo, {
+      codigo: e.codigo,
+      nombre: e.nombre,
+      descripcion: e.descripcion,
+      fija: e.fija,
+      // Un backend anterior no la manda en el recorrido: entonces vale la del catálogo.
+      fijaUltima: Boolean(e.fijaUltima ?? porCodigo.get(e.codigo)?.fijaUltima),
+    })
   }
   return [...porCodigo.values()]
 }
