@@ -225,6 +225,9 @@ describe('«Cómo pesa en esta vacante» (V95)', () => {
     } as unknown as VacantePanel)
 
     const tabla = screen.getByRole('table', { name: 'Cómo pesa en esta vacante' })
+    // El nombre corto, como en la tuerca, no el largo del catálogo
+    expect(within(tabla).getByRole('rowheader', { name: 'Perfil Integral' })).toBeTruthy()
+    expect(tabla.textContent).not.toContain('Preselección')
     const filas = within(tabla).getAllByRole('row').slice(1).map((f) =>
       within(f).getAllByRole('cell').map((c) => c.textContent),
     )
@@ -263,5 +266,35 @@ describe('«Cómo pesa en esta vacante» (V95)', () => {
     expect(dialogo.textContent).toContain(
       'Se recalcularán las notas de 3 personas con los pesos nuevos: currículum, Perfil Integral y nota final.',
     )
+  })
+
+  it('«Qué cambia» enseña los pesos repartidos que manda el servidor y llama «Perfil Integral» a la primera', async () => {
+    prever.mockResolvedValue(
+      previsto(3, {
+        etapas: [
+          { codigo: 'PERFIL_INTEGRAL', nombre: 'Perfil Integral de Preselección', antes: 57.14, despues: 50 },
+          { codigo: 'PRUEBA_PUESTO', nombre: 'Prueba del puesto', antes: 42.86, despues: 50 },
+        ],
+        perfilIntegral: [
+          { codigo: 'CV', nombre: 'Currículum', antes: 17.14, despues: 25 },
+          { codigo: 'EVALUACION', nombre: 'Preguntas', antes: 40, despues: 25 },
+        ],
+      }),
+    )
+    pintar()
+    await elegir('9')
+
+    const dialogo = await screen.findByRole('dialog')
+    const tabla = within(dialogo).getByRole('table')
+    const perfil = within(tabla).getByRole('rowheader', { name: /^Perfil Integral/ })
+    expect(perfil.textContent).not.toContain('Preselección')
+    const filas = within(tabla).getAllByRole('row').slice(1).map((f) =>
+      within(f).getAllByRole('cell').map((c) => c.textContent),
+    )
+    expect(filas).toEqual([
+      ['57,14', '50'],
+      ['42,86', '50'],
+    ])
+    expect(dialogo.textContent).toMatch(/Currículum 17,14 → 25 · Preguntas 40 → 25/)
   })
 })

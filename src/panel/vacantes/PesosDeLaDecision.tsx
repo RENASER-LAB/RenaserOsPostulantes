@@ -25,13 +25,20 @@ import estilos from './Vacante.module.css'
 import modal from './Vacantes.module.css'
 import propios from './PesosDeLaDecision.module.css'
 import { turnoDeLaVacante } from './turnoDeLaVacante'
+import { nombreDeEtapa } from './nombreDeEtapa'
 
 const personas = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`
 
+/**
+ * «40», «57,14»: hasta dos decimales y con coma, como «Cómo pesa en esta vacante» (los pesos
+ * llegan repartidos según el recorrido y pueden traer decimales; `es-PE` los daría con punto).
+ */
 const cifra = (valor: number | null | undefined) =>
   valor === null || valor === undefined
     ? '—'
-    : Number(valor).toLocaleString('es-PE', { maximumFractionDigits: 2 })
+    : Number(valor)
+        .toLocaleString('es-PE', { maximumFractionDigits: 2, useGrouping: false })
+        .replace('.', ',')
 
 /** «25 %»: el peso de «Qué buscar en el CV» es un porcentaje de la nota del CV. */
 const porcentaje = (valor: number | null | undefined) =>
@@ -210,6 +217,10 @@ export function ConfirmacionDePesos({
         ])}
         . No se llama a la IA y nadie cambia de etapa. Las decisiones ya tomadas se mantienen.
       </p>
+      {/*
+        Los pesos llegan ya repartidos entre las etapas del recorrido, como en «Cómo pesa en
+        esta vacante»: una vacante sin Simulación ni Validación ve 57,14 y no el 40 de la versión.
+      */}
       <table className={propios.comparacion}>
         <caption>
           Qué cambia{previsto.etiquetaAnterior ? ` desde «${previsto.etiquetaAnterior}»` : ''}
@@ -229,7 +240,7 @@ export function ConfirmacionDePesos({
           {(previsto.etapas ?? []).map((etapa: PesoAntesYDespues) => (
             <tr key={etapa.codigo}>
               <th scope="row">
-                {etapa.nombre}
+                {nombreDeEtapa(etapa)}
                 {etapa.codigo === 'PERFIL_INTEGRAL' && reparto && (
                   <span className={propios.reparto}>{reparto}</span>
                 )}
@@ -370,7 +381,7 @@ export function PesosDeLaDecision({
             <tbody>
               {vacante.pesosEnEstaVacante!.map((fila) => (
                 <tr key={fila.codigo}>
-                  <th scope="row">{fila.nombre}</th>
+                  <th scope="row">{nombreDeEtapa(fila)}</th>
                   <td className={propios.cifra}>{conDos(fila.enLaVersion)}</td>
                   {fila.enEstaVacante === null ? (
                     <td className={`${propios.cifra} ${propios.fuera}`}>—</td>
