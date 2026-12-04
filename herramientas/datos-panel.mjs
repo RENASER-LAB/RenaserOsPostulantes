@@ -19,25 +19,41 @@
  * que SI tiene prueba puesta —justo el fallo que el codigo de `Vacante.tsx` se
  * escribio para evitar—. Ahora es la 1, que existe y esta publicada.
  */
+/** Fechas a N días de hoy, para que la lista de `/admin` enseñe sus plazos de cierre vivos. */
+const LIMA = -5 * 3_600_000
+/** Las 23:59:59 en Lima del día que cae a `d` días de hoy: como guarda el backend el cierre. */
+const enDias = (d) => {
+  const dia = new Date(Date.now() + LIMA + d * 86_400_000).toISOString().slice(0, 10)
+  return new Date(`${dia}T23:59:59-05:00`).toISOString()
+}
+/** A `d` días de hoy, a esa hora de Lima: como queda el cierre común de una prueba. */
+const enDiasALas = (d, hora) => {
+  const dia = new Date(Date.now() + LIMA + d * 86_400_000).toISOString().slice(0, 10)
+  return new Date(`${dia}T${hora}:00-05:00`).toISOString()
+}
+
 export const VACANTES = [
   { id: 1, titulo: 'Desarrollador web', estado: 'PUBLICADA', tipoCierre: 'MANUAL',
     puestoId: 1, solicitudTalentoId: 7, responsableUsuarioId: 1,
-    publicadaEn: '2026-07-02T09:00:00Z', cerradaEn: null, aplicaEvaluacion: true,
+    publicadaEn: '2026-07-02T09:00:00Z', cerradaEn: null,
+    cierraEn: enDias(0), pruebaCierraEn: enDiasALas(10, '18:00'), aplicaEvaluacion: true,
     plantillaEvaluacionId: 1, versionPlantillaPruebaId: 1, versionPesosId: 2,
     puedeEditar: true, puedeArchivar: false, puedeEliminar: false },
   { id: 2, titulo: 'Líder de operaciones', estado: 'PUBLICADA', tipoCierre: 'MANUAL',
     puestoId: 2, solicitudTalentoId: 8, responsableUsuarioId: 1,
-    publicadaEn: '2026-07-19T09:00:00Z', cerradaEn: null, aplicaEvaluacion: true,
+    publicadaEn: '2026-07-19T09:00:00Z', cerradaEn: null,
+    cierraEn: enDias(12), pruebaCierraEn: null, aplicaEvaluacion: true,
     plantillaEvaluacionId: 1, versionPlantillaPruebaId: 1, versionPesosId: 2,
     puedeEditar: true, puedeArchivar: false, puedeEliminar: false },
   { id: 3, titulo: 'Analista de experiencia del cliente', estado: 'BORRADOR', tipoCierre: 'MANUAL',
     puestoId: 3, solicitudTalentoId: 9, responsableUsuarioId: 1,
-    publicadaEn: null, cerradaEn: null, aplicaEvaluacion: false,
+    publicadaEn: null, cerradaEn: null, aplicaEvaluacion: false, cierraEn: enDias(20),
     plantillaEvaluacionId: null, versionPlantillaPruebaId: null, versionPesosId: null,
     puedeEditar: true, puedeArchivar: false, puedeEliminar: true },
   { id: 4, titulo: 'Coordinador de Proyectos', estado: 'CERRADA', tipoCierre: 'MANUAL',
     puestoId: 4, solicitudTalentoId: 10, responsableUsuarioId: 1,
     publicadaEn: '2026-05-04T09:00:00Z', cerradaEn: '2026-08-01T09:00:00Z',
+    cierraEn: '2026-08-02T04:59:59Z', pruebaCierraEn: null,
     aplicaEvaluacion: true, plantillaEvaluacionId: 1, versionPlantillaPruebaId: 1,
     versionPesosId: 2, puedeEditar: false, puedeArchivar: true, puedeEliminar: false },
 ]
