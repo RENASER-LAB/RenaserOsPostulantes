@@ -447,6 +447,31 @@ function atenderPanel(ruta, metodo, res, cuerpo) {
     return responder(res, 200, v.remuneracion)
   }
 
+  /*
+   * Publicar y cerrar desde `/admin` sí cambian el estado aquí: sin eso, la lista
+   * volvería a decir «Borrador» justo después de publicar y no se podría mirar el
+   * cambio. Se rechaza lo que el backend rechaza: publicar lo que no es borrador,
+   * cerrar lo que no está publicado, o un borrador al que le falta algo.
+   */
+  const cambio = ruta.match(/^\/vacantes\/(\d+)\/(publicacion|cierre)$/)
+  if (cambio && metodo === 'POST') {
+    // Las del panel, no las del portal: `VACANTES` de aquí arriba es la otra lista.
+    const v = PANEL['/vacantes'].find((x) => String(x.id) === cambio[1])
+    if (!v) return responder(res, 404, { detail: 'No existe esa vacante' })
+    if (cambio[2] === 'publicacion') {
+      if (v.estado !== 'BORRADOR') return responder(res, 409, { detail: 'Solo se publica un borrador' })
+      if (v.faltaParaPublicar) return responder(res, 409, { detail: v.faltaParaPublicar })
+      v.estado = 'PUBLICADA'
+      v.publicadaEn = ahora().toISOString()
+    } else {
+      if (v.estado !== 'PUBLICADA') return responder(res, 409, { detail: 'Solo se cierra una vacante publicada' })
+      if (!cuerpo?.motivo?.trim()) return responder(res, 400, { detail: 'El motivo es obligatorio' })
+      v.estado = 'CERRADA'
+      v.cerradaEn = ahora().toISOString()
+    }
+    return responder(res, 200)
+  }
+
   if (metodo !== 'GET') return responder(res, 200, { ok: true })
 
   // El ranking llega con `?etapa=`; la fixtura es la misma para las cinco.
