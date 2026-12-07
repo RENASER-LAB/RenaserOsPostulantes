@@ -85,6 +85,21 @@ gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el
   `cell` y `columnheader`. Los e2e que buscan `getByRole('row')` por el título siguen valiendo,
   y el enlace conserva el nombre «Ver postulantes y gestionar».
 
+### Publicar y cerrar desde la lista (07/12)
+
+En un borrador o una publicada sin archivar, la etiqueta del estado se pulsa y abre un menú:
+«Publicar en el portal», o «Cerrar vacante…» y «Ver en el portal ↗». Las dos acciones pasan por
+un modal de un clic. Vive en `src/panel/vacantes/EstadoConAcciones.tsx`.
+
+- **Lo que le falta a un borrador no se mira en la lista**: costaría varias consultas por fila.
+  Si el backend rechaza publicar, el modal dice su motivo y lleva a la vacante a completarlo.
+- **El cierre manda un motivo fijo**, «Cerrada desde la lista de vacantes»: el backend lo exige
+  (`@NotBlank`) y se decidió no pedirlo aquí. **Reabrir no existe** en el backend.
+- **El menú y el modal van en un portal al `body`**: la lista recorta (`overflow: hidden`) y las
+  filas entran con `transform`, que encierra lo `fixed`.
+- ⚠️ El rojo del botón de cerrar lleva la clase doblada: el bloque Northstar de `piezas` le gana a
+  una clase sola. Por eso el «Eliminar» de su modal hoy sale azul.
+
 ### El ranking es por etapas (25/08)
 
 Una pestaña por etapa del recorrido de la vacante, en su orden, sobre la misma tabla: con las

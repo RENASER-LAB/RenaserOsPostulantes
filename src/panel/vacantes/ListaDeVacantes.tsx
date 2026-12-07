@@ -19,7 +19,7 @@
  * eliminar) lo pinta quien la usa, porque los modales viven allí.
  */
 
-import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ConteoEmbudo, VacantePanel } from '../api/tipos'
 import { rutas } from '@/rutas'
@@ -117,9 +117,25 @@ interface Props {
   evaluacionDe: (v: VacantePanel) => ReactNode
   /** Los botones de editar, archivar y eliminar de la fila. */
   accionesDe: (v: VacantePanel) => ReactNode
+  /**
+   * El estado de la fila cuando se puede cambiar desde aquí (publicar o cerrar),
+   * o `null` para dejar la etiqueta quieta. Sin la función, siempre quieta: la
+   * lista de archivadas no cambia el estado de nada.
+   */
+  estadoDe?: (v: VacantePanel, etiqueta: ReactNode) => ReactNode
 }
 
-export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }: Props) {
+/** El punto y el nombre del estado: la etiqueta quieta, o lo que va dentro del botón. */
+export function EtiquetaDelEstado({ estado }: { estado: string }) {
+  return (
+    <>
+      <i aria-hidden="true" />
+      {ESTADO[estado] ?? estado}
+    </>
+  )
+}
+
+export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe, estadoDe }: Props) {
   const [filtro, setFiltro] = useState<Filtro>('TODAS')
   const [busqueda, setBusqueda] = useState('')
   const idBusqueda = useId()
@@ -224,6 +240,7 @@ export function ListaDeVacantes({ vacantes, embudos, evaluacionDe, accionesDe }:
               conteo={conteos.get(v.id)!}
               evaluacion={evaluacionDe(v)}
               acciones={accionesDe(v)}
+              estado={estadoDe?.(v, <EtiquetaDelEstado estado={v.estado} />) ?? null}
             />
           ))}
         </div>
@@ -350,12 +367,15 @@ function Fila({
   conteo,
   evaluacion,
   acciones,
+  estado,
 }: {
   vacante: VacantePanel
   orden: number
   conteo: ConteoDeLaFila
   evaluacion: ReactNode
   acciones: ReactNode
+  /** El estado con su menú, o `null` para la etiqueta quieta. */
+  estado: ReactNode
 }) {
   const [resaltada, setResaltada] = useState<number | null>(null)
   const { reparto, cargando } = conteo
@@ -395,10 +415,11 @@ function Fila({
       </div>
 
       <div role="cell" className={estilos.meta} style={{ gridArea: 'meta' }}>
-        <span className={estilos.estado} data-estado={v.estado}>
-          <i aria-hidden="true" />
-          {ESTADO[v.estado] ?? v.estado}
-        </span>
+        {estado ?? (
+          <span className={estilos.estado} data-estado={v.estado}>
+            <EtiquetaDelEstado estado={v.estado} />
+          </span>
+        )}
         {v.ciudad?.nombre && <span>{v.ciudad.nombre}</span>}
         {v.publicadaEn && <span>Desde el {fechaBreve(v.publicadaEn)}</span>}
         {plazos.length > 0 && (
@@ -406,11 +427,18 @@ function Fila({
             {plazos.map((p) => (
               <span key={p.texto} className={p.urge ? estilos.urge : undefined}>
                 {/* Solo se parte en el «·»: «en 2» y «días» nunca en líneas distintas. */}
+                {/*
+                  El espacio va FUERA del trozo sin corte: dentro, no queda ningún sitio
+                  donde partir y a 390 px «en 12 días» se salía de la tarjeta.
+                */}
                 {p.texto.split(' · ').map((trozo, i) => (
-                  <span key={i} className={estilos.sinCorte}>
-                    {i > 0 && ' · '}
-                    {trozo}
-                  </span>
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    <span className={estilos.sinCorte}>
+                      {i > 0 && '· '}
+                      {trozo}
+                    </span>
+                  </Fragment>
                 ))}
               </span>
             ))}
