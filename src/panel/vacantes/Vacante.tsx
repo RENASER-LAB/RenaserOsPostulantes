@@ -69,6 +69,7 @@ import { ahora, formatearFechaCorta, formatearFechaLarga } from '@/dominio/reloj
 import tabla from '../ui/Tabla.module.css'
 import { DescargarCv } from './DescargarCv'
 import { DescartarPostulacion } from './DescartarPostulacion'
+import { ReabrirPostulacion } from './ReabrirPostulacion'
 import { ContratarDesdeLaFicha } from './ContratarDesdeLaFicha'
 import { BarraDeLaSeleccion } from './BarraDeLaSeleccion'
 import { EtiquetasDeFiltros, FiltrosDelRanking } from './FiltrosDelRanking'
@@ -2633,6 +2634,22 @@ function DetalleDelPostulante({
                 sigue viendo a esa persona en la tabla de la que la sacó.
               */
               alDescartar={() => {
+                cache.invalidateQueries({ queryKey: ['panel-ficha', fila.postulacionId] })
+                cache.invalidateQueries({ queryKey: ['panel-historial', fila.postulacionId] })
+                cache.invalidateQueries({ queryKey: ['panel-ranking'] })
+              }}
+            />
+            {/*
+              Reabrir (diciembre de 2026): solo a quien quedó fuera por no marcar
+              un requisito indispensable al postular. Si se pinta lo decide el
+              servidor con `puedeReabrir`; invalida lo mismo que descartar,
+              porque el estado cambia en los mismos tres sitios.
+            */}
+            <ReabrirPostulacion
+              postulacionId={fila.postulacionId}
+              candidato={ficha.data.candidato}
+              puedeReabrir={ficha.data.puedeReabrir ?? false}
+              alReabrir={() => {
                 cache.invalidateQueries({ queryKey: ['panel-ficha', fila.postulacionId] })
                 cache.invalidateQueries({ queryKey: ['panel-historial', fila.postulacionId] })
                 cache.invalidateQueries({ queryKey: ['panel-ranking'] })

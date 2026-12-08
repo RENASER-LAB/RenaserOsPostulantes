@@ -160,6 +160,14 @@ lee el equipo en el historial.
 pueda abrir fichas de todos y mover solo las suyas verá el botón y recibirá un 404. Está
 traducido como lo que es, un límite del alcance del rol.
 
+**Reabrir a quien no marcó un requisito (diciembre de 2026).** Si alguien quedó en «no continúa»
+por no marcar un requisito indispensable al postular, la ficha trae **«Reabrir»**, con una ventana
+de un solo campo: el motivo, obligatorio. Manda `POST /postulaciones/{id}/reapertura`; la
+postulación sigue como si hubiera marcado bien y al candidato le llega un correo. Si el botón se
+ve lo decide `puedeReabrir` de la ficha (ese cierre, la vacante publicada, el permiso
+`mover_postulacion` y su alcance), nunca el navegador. Un 409 enseña el porqué que manda el
+servidor. Componente: `ReabrirPostulacion`.
+
 **Y a varios a la vez (11/09).** Junto a «Avanzar a N personas» está «Descartar…»: las mismas
 casillas, el mismo motivo. Desde el 23/09 los dos viven en la barra que aparece abajo al marcar a
 alguien (ver «Filtrar la tanda y actuar sobre muchas a la vez»). Por eso el campo dejó de

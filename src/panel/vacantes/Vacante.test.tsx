@@ -51,6 +51,8 @@ const elegirInstrumento = vi.fn()
 const pedirExcel = vi.fn()
 const ponerNotaPrueba = vi.fn()
 const mover = vi.fn()
+/** La reapertura por requisito desde la ficha (diciembre de 2026). */
+const reabrirEnLaFicha = vi.fn()
 const avanzar = vi.fn()
 /* Si la sesión puede mover postulaciones. Apagado por defecto, como un rol que no
    puede: así «Descartar…» no sale salvo en las pruebas que lo encienden. */
@@ -435,6 +437,7 @@ vi.mock('../api/panel', () => ({
     porque hasta ahora ningún test abría una ficha.
   */
   verFicha: () => Promise.resolve(FICHA),
+  reabrirPorRequisito: (postulacionId: number, motivo: string) => reabrirEnLaFicha(postulacionId, motivo),
   transicionar: (postulacionId: number, estadoDestino: string, motivo: string) =>
     mover(postulacionId, estadoDestino, motivo),
   verHistorial: () => Promise.resolve([]),
@@ -3592,6 +3595,52 @@ describe('descartar desde la ficha', () => {
 
     expect(await screen.findByText(/ya terminó su recorrido/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Descartar' })).toBeNull()
+  })
+})
+
+/*
+ * El cableado de «Reabrir»: que salga con lo que dice la ficha y mande el motivo a
+ * esa postulación. El control en sí lo prueba `ReabrirPostulacion.test.tsx`.
+ */
+describe('reabrir desde la ficha', () => {
+  const abrirLaFichaDe = async (candidato: string) => {
+    fireEvent.click(await screen.findByRole('button', { name: candidato }))
+  }
+
+  it('sin «puedeReabrir» en la ficha no se ofrece, aunque esté en «no continúa»', async () => {
+    FICHA = { ...FICHA_PELADA, estado: 'NO_CONTINUA', puedeMoverPostulacion: true }
+    await pintar()
+    await abrirLaFichaDe(EN_PERFIL.candidato)
+    await screen.findByText(/Cómo llegó hasta aquí/)
+    expect(screen.queryByRole('button', { name: 'Reabrir' })).toBeNull()
+  })
+
+  it('con «puedeReabrir», sale y manda el motivo a esa postulación', async () => {
+    reabrirEnLaFicha.mockReset()
+    reabrirEnLaFicha.mockResolvedValue({
+      id: EN_PERFIL.postulacionId,
+      estado: 'PERFIL_TURNO_CANDIDATO',
+      estadoNombre: 'Perfil Integral · turno del candidato',
+    })
+    FICHA = {
+      ...FICHA_PELADA,
+      estado: 'NO_CONTINUA',
+      motivoCierre: 'REQUISITO_OBJETIVO',
+      puedeMoverPostulacion: true,
+      puedeReabrir: true,
+    }
+    await pintar()
+    await abrirLaFichaDe(EN_PERFIL.candidato)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }))
+    fireEvent.change(screen.getByLabelText(/Por qué se reabre/), {
+      target: { value: 'Marcó mal la secundaria.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Reabrir y avisarle' }))
+
+    await waitFor(() =>
+      expect(reabrirEnLaFicha).toHaveBeenCalledWith(EN_PERFIL.postulacionId, 'Marcó mal la secundaria.'),
+    )
   })
 })
 

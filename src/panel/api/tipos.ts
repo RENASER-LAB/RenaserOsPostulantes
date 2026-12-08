@@ -1393,6 +1393,21 @@ export interface FichaPostulacion {
    * antes no lo traía.
    */
   porQueEsperaElPase?: string | null
+  /**
+   * Si quien mira puede reabrirla (diciembre de 2026): no continúa por un
+   * requisito indispensable que el candidato no marcó al postular, su vacante
+   * sigue publicada y quien mira puede mover postulaciones de esa vacante. Es la
+   * misma regla del endpoint, escrita en el servidor: el panel no sabe sus
+   * permisos. Opcional porque una ficha de antes no lo traía.
+   */
+  puedeReabrir?: boolean
+}
+
+/** La postulación ya reabierta: el estado al que entró y su nombre. */
+export interface PostulacionReabierta {
+  id: number
+  estado: string
+  estadoNombre: string
 }
 
 export interface PasoHistorialPanel {
