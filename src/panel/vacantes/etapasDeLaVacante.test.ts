@@ -4,11 +4,14 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import type { EtapaDeLaVacante } from '../api/tipos'
+import type { EtapaCatalogo, EtapaDeLaVacante } from '../api/tipos'
 import {
   ayudaDeSinEvaluacion,
+  conLaUltimaAlFinal,
+  etapaQueVaUltima,
   etapaTrasElPerfil,
   etapasDelRanking,
+  etapasOfrecidas,
   filasDeLaLista,
   noLeFaltanEtapas,
   recorridoDe,
@@ -130,5 +133,68 @@ describe('las filas de «Etapas de esta vacante»', () => {
       'DECISION',
     ])
     expect(filasDeLaLista(CATALOGO, ['PERFIL_INTEGRAL'])).toEqual(CATALOGO)
+  })
+})
+
+describe('la Decisión, si está, va siempre la última (decision-siempre-al-final, V98)', () => {
+  /** Un catálogo en el que la Decisión no es la última por su orden: la marca manda, no el sitio. */
+  const CON_OTRA_DETRAS = ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'DECISION', 'ENTREVISTA']
+
+  it('las filas la dejan abajo del todo, encendida o apagada (AC-04)', () => {
+    expect(filasDeLaLista(CATALOGO, ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'DECISION'], 'DECISION')).toEqual(CATALOGO)
+    expect(filasDeLaLista(CATALOGO, ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO'], 'DECISION')).toEqual(CATALOGO)
+    expect(filasDeLaLista(CON_OTRA_DETRAS, ['PERFIL_INTEGRAL', 'ENTREVISTA'], 'DECISION')).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'ENTREVISTA',
+      'DECISION',
+    ])
+    expect(filasDeLaLista(CON_OTRA_DETRAS, ['PERFIL_INTEGRAL', 'DECISION'], 'DECISION')).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'ENTREVISTA',
+      'DECISION',
+    ])
+  })
+
+  it('sin etapa marcada como última, las filas son las de siempre', () => {
+    expect(filasDeLaLista(CON_OTRA_DETRAS, ['PERFIL_INTEGRAL', 'DECISION'])).toEqual(CON_OTRA_DETRAS)
+  })
+
+  it('al encender cualquier otra detrás de ella, la Decisión vuelve abajo (AC-05)', () => {
+    expect(conLaUltimaAlFinal(['PERFIL_INTEGRAL', 'DECISION', 'SIMULACION'], 'DECISION')).toEqual([
+      'PERFIL_INTEGRAL',
+      'SIMULACION',
+      'DECISION',
+    ])
+    expect(conLaUltimaAlFinal(['PERFIL_INTEGRAL', 'SIMULACION'], 'DECISION')).toEqual(['PERFIL_INTEGRAL', 'SIMULACION'])
+    expect(conLaUltimaAlFinal(['PERFIL_INTEGRAL', 'DECISION', 'SIMULACION'], null)).toEqual([
+      'PERFIL_INTEGRAL',
+      'DECISION',
+      'SIMULACION',
+    ])
+  })
+
+  it('la marca llega del catálogo y, de un backend anterior sin ella en el recorrido, se toma del catálogo', () => {
+    const catalogo: EtapaCatalogo[] = [
+      { codigo: 'PERFIL_INTEGRAL', nombre: 'Perfil Integral', descripcion: '…', fijaPrimera: true },
+      { codigo: 'PRUEBA_PUESTO', nombre: 'Prueba del puesto', descripcion: '…' },
+      { codigo: 'DECISION', nombre: 'Decisión', descripcion: '…', fijaUltima: true },
+    ]
+    const ofrecidas = etapasOfrecidas(catalogo, [etapa('PERFIL_INTEGRAL'), etapa('DECISION', 'Decisión')])
+
+    expect(ofrecidas.map((e) => [e.codigo, e.fija, e.fijaUltima])).toEqual([
+      ['PERFIL_INTEGRAL', true, false],
+      ['PRUEBA_PUESTO', false, false],
+      ['DECISION', false, true],
+    ])
+    expect(etapaQueVaUltima(ofrecidas)).toBe('DECISION')
+  })
+
+  it('sin la marca en ningún sitio (un backend anterior), ninguna va siempre la última', () => {
+    const ofrecidas = etapasOfrecidas(undefined, [etapa('PERFIL_INTEGRAL'), etapa('DECISION')])
+
+    expect(ofrecidas.every((e) => !e.fijaUltima)).toBe(true)
+    expect(etapaQueVaUltima(ofrecidas)).toBeNull()
   })
 })

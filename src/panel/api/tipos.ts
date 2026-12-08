@@ -274,6 +274,11 @@ export interface EtapaDeLaVacante {
   descripcion: string
   /** Va siempre primera y no se quita ni se mueve: el Perfil Integral. */
   fija: boolean
+  /**
+   * Si el recorrido la tiene, va siempre la última: se quita, pero no se mueve. La Decisión
+   * (V98). Ausente en un backend anterior.
+   */
+  fijaUltima?: boolean
 }
 
 /**
@@ -1789,6 +1794,8 @@ export interface EstadoCatalogo extends EntradaCatalogo {
 export interface EtapaCatalogo extends EntradaCatalogo {
   descripcion?: string
   fijaPrimera?: boolean
+  /** Si el recorrido la tiene, va siempre la última (V98): la Decisión. */
+  fijaUltima?: boolean
   enPredeterminado?: boolean
   orden?: number
 }

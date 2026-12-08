@@ -5,7 +5,9 @@
  *   - la de siempre, con el recorrido predeterminado (Perfil → Prueba → Decisión);
  *   - una que se configura en la tuerca: se apaga la Prueba, se enciende la Simulación y se sube;
  *   - una Perfil → Decisión, con banco y «Calificar y avanzar sola»: quien supera la mínima pasa
- *     sola a la Decisión, sin ninguna prueba, y en su proceso ve dos etapas.
+ *     sola a la Decisión, sin ninguna prueba, y en su proceso ve dos etapas;
+ *   - una en la que la Decisión, si está, va siempre la última (specs/Ready/decision-siempre-al-final,
+ *     V98): se apaga, se enciende, se encienden y se bajan otras, y sigue cerrando el recorrido.
  *
  * En el preview la IA está apagada: el cierre del Perfil se siembra y la nota se pone a mano,
  * como en `58-umbral-del-perfil-integral`.
@@ -44,6 +46,7 @@ let equipo = ''
 let deSiempre = 0
 let aConfigurar = 0
 let sinPrueba = 0
+let decisionAlFinal = 0
 
 /** Las etapas guardadas de una vacante, en orden. */
 const etapasGuardadas = (vacante: number): string[] =>
@@ -115,6 +118,7 @@ test.describe('Cada vacante con sus etapas', () => {
     deSiempre = await crearVacante(equipo, 'Etapas de siempre', lugar)
     aConfigurar = await crearVacante(equipo, 'Etapas a configurar', lugar)
     sinPrueba = await crearVacante(equipo, 'Etapas sin prueba', lugar)
+    decisionAlFinal = await crearVacante(equipo, 'Etapas con la Decisión al final', lugar)
   })
 
   test.afterAll(async () => {
@@ -218,8 +222,12 @@ test.describe('Cada vacante con sus etapas', () => {
     const bloque = cajon.getByRole('group', { name: 'Etapas de esta vacante' })
     await expect(bloque.getByText('Fijo desde el primer postulante')).toBeVisible()
     await expect(bloque.getByRole('checkbox', { name: 'Prueba del puesto' })).toBeDisabled()
-    // Subir la Decisión estaría permitido si no estuviera fija
-    await expect(bloque.getByRole('button', { name: 'Subir Decisión' })).toBeDisabled()
+    // Subir la Validación estaría permitido si no estuviera fija
+    await expect(bloque.getByRole('button', { name: 'Subir Validación práctica' })).toBeDisabled()
+    // La Decisión, también desactivada y sin flechas (AC-06 de decision-siempre-al-final)
+    await expect(bloque.getByRole('checkbox', { name: 'Decisión' })).toBeDisabled()
+    await expect(bloque.getByText('Siempre última')).toBeVisible()
+    await expect(bloque.getByRole('button', { name: /^(Subir|Bajar) Decisión$/ })).toHaveCount(0)
   })
 
   test('5 · el ranking solo tiene las pestañas del recorrido, y ?etapa=SIMULACION abre el Perfil (AC-15)', async ({ page }) => {
@@ -258,5 +266,88 @@ test.describe('Cada vacante con sus etapas', () => {
       await expect(page.getByText(tramo, { exact: true }).first()).toBeVisible()
     }
     await expect(page.getByText('La simulación de trabajo')).toHaveCount(0)
+  })
+
+  test('7 · la Decisión va siempre la última: sin flechas, se apaga y al encenderla cierra el recorrido (AC-04 de decision-siempre-al-final)', async ({ page }) => {
+    await entrarAlPanelCon(page, equipo)
+    const cajon = await abrirLaTuerca(page, decisionAlFinal)
+    const bloque = cajon.getByRole('group', { name: 'Etapas de esta vacante' })
+    const filas = bloque.locator('[data-etapa]')
+    const decision = bloque.getByRole('checkbox', { name: 'Decisión' })
+
+    await expect(bloque.getByText('Siempre última')).toBeVisible()
+    await expect(bloque.getByRole('button', { name: /^(Subir|Bajar) Decisión$/ })).toHaveCount(0)
+    await expect(decision).toBeChecked()
+    await expect(decision).toBeEnabled()
+    await expect(filas.last()).toHaveAttribute('data-etapa', 'DECISION')
+
+    await decision.uncheck()
+    await expect(barra(cajon)).toHaveText(['Perfil Integral', 'Prueba del puesto'])
+    await expect.poll(() => etapasGuardadas(decisionAlFinal)).toEqual(['PERFIL_INTEGRAL', 'PRUEBA_PUESTO'])
+    await expect(filas.last()).toHaveAttribute('data-etapa', 'DECISION')
+
+    await bloque.getByRole('checkbox', { name: 'Validación práctica' }).check()
+    await expect.poll(() => etapasGuardadas(decisionAlFinal)).toEqual(['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'VALIDACION'])
+
+    await decision.check()
+    await expect(barra(cajon)).toHaveText(['Perfil Integral', 'Prueba del puesto', 'Validación práctica', 'Decisión'])
+    await expect.poll(() => etapasGuardadas(decisionAlFinal)).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'VALIDACION',
+      'DECISION',
+    ])
+  })
+
+  test('8 · al encender y bajar otras etapas la Decisión sigue la última, y la de encima no la pasa (AC-05 de decision-siempre-al-final)', async ({ page }) => {
+    await entrarAlPanelCon(page, equipo)
+    const cajon = await abrirLaTuerca(page, decisionAlFinal)
+    const bloque = cajon.getByRole('group', { name: 'Etapas de esta vacante' })
+    const filas = bloque.locator('[data-etapa]')
+
+    // La Validación está justo encima de la Decisión: no baja
+    await expect(bloque.getByRole('button', { name: 'Bajar Validación práctica' })).toBeDisabled()
+
+    await bloque.getByRole('checkbox', { name: 'Simulación de trabajo' }).check()
+    await expect.poll(() => etapasGuardadas(decisionAlFinal)).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'SIMULACION',
+      'VALIDACION',
+      'DECISION',
+    ])
+
+    await bloque.getByRole('button', { name: 'Bajar Simulación de trabajo' }).click()
+    await expect(barra(cajon)).toHaveText([
+      'Perfil Integral',
+      'Prueba del puesto',
+      'Validación práctica',
+      'Simulación de trabajo',
+      'Decisión',
+    ])
+    await expect.poll(() => etapasGuardadas(decisionAlFinal)).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'VALIDACION',
+      'SIMULACION',
+      'DECISION',
+    ])
+    await expect(filas.last()).toHaveAttribute('data-etapa', 'DECISION')
+    await expect(bloque.getByRole('button', { name: 'Bajar Simulación de trabajo' })).toBeDisabled()
+    await expect(bloque.getByRole('button', { name: 'Bajar Validación práctica' })).toBeEnabled()
+
+    // Y la API no guarda la Decisión en medio: 400 con su porqué, sin tocar lo guardado (AC-01)
+    const malo = await pedir(`/panel/vacantes/${decisionAlFinal}/etapas`, equipo, 'PUT', {
+      etapas: ['PERFIL_INTEGRAL', 'DECISION', 'PRUEBA_PUESTO'],
+    })
+    expect(malo.estado).toBe(400)
+    expect(JSON.stringify(malo.cuerpo)).toContain('El recorrido tiene que terminar en Decisión: va siempre última.')
+    expect(etapasGuardadas(decisionAlFinal)).toEqual([
+      'PERFIL_INTEGRAL',
+      'PRUEBA_PUESTO',
+      'VALIDACION',
+      'SIMULACION',
+      'DECISION',
+    ])
   })
 })

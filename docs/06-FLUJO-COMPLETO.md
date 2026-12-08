@@ -104,8 +104,8 @@ Queda en `BORRADOR`: **todavía no aparece en el portal**.
 
 **Lo primero de la sección, desde el 25/11/2026 (V95), es «Etapas de esta vacante»**: qué
 etapas recorrerá quien postule y en qué orden. El Perfil Integral va siempre primero; la prueba del
-puesto, la simulación, la validación y la decisión se encienden, se apagan y se ordenan, y cada
-cambio se guarda al momento. Una vacante nueva nace con Perfil Integral → Prueba del puesto →
+puesto, la simulación, la validación y la decisión se encienden, se apagan y se ordenan, salvo la
+decisión, que si está va siempre la última (V98, 04/12/2026), y cada cambio se guarda al momento. Una vacante nueva nace con Perfil Integral → Prueba del puesto →
 Decisión. **Con el primer postulante las etapas quedan fijas.** Lo que viene después —la prueba
 técnica, el pase automático, los pesos— cambia según lo que se elija aquí, y quien postule solo
 recorre y ve esas etapas. El detalle, en [PANEL.md](PANEL.md) › «Etapas de esta vacante».

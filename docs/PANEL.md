@@ -73,11 +73,10 @@ gente que sigue en proceso. Vive en `src/panel/vacantes/ListaDeVacantes.tsx`; el
   corte «Pendiente» del ranking): el candidato ya hizo su parte y falta que alguien del equipo
   lo mueva. Contar las no vistas pide que el backend registre quién abrió qué.
 - **«En decisión» solo cuenta las vacantes que tienen Decisión** en su recorrido (V95), y si
-  ninguna de la lista la tiene, la cifra no sale. ⚠️ **Su rótulo, «llegaron a la última etapa»,
-  puede no ser exacto**, y está pendiente de que el usuario decida el texto: nada obliga a que la
-  Decisión vaya al final (en Perfil → Decisión → Prueba, quien está en la Decisión no llegó a la
-  última), y no cuenta a quien espera en el «por confirmar» de la última etapa de una vacante sin
-  Decisión.
+  ninguna de la lista la tiene, la cifra no sale. Su rótulo, «llegaron a la última etapa», es
+  exacto desde la V98 (04/12/2026): la Decisión, si está, va siempre la última (ver «Etapas de
+  esta vacante»). No cuenta a quien espera en el «por confirmar» de la última etapa de una vacante
+  sin Decisión.
 - **Lo que se pulsa va en Onest** (filtros, «Ver postulantes», «Archivadas»), como los botones
   de `piezas`; Syne queda para las etiquetas que no se pulsan. La evaluación no tiene columna:
   va bajo la fecha de cada vacante, para que las etapas quepan sin cortarse.
@@ -1865,7 +1864,7 @@ la 48, puesta al día. ⚠️ **Escriben** en el clon y retiran lo sembrado al t
 
 Cada vacante tiene **su recorrido** (V95): el Perfil Integral, fijo y primero, y las etapas que
 encienda —Prueba del puesto, Simulación de trabajo, Validación práctica y Decisión—, en el orden que
-elija. Una vacante nueva nace con Perfil Integral → Prueba del puesto → Decisión, y las de antes
+elija, salvo la Decisión, que si está va siempre la última (V98, 04/12/2026). Una vacante nueva nace con Perfil Integral → Prueba del puesto → Decisión, y las de antes
 tienen las cinco. Las reglas del lado del backend, en `docs/03-ESTADOS-POSTULACION.md`, «Cada
 vacante con sus etapas»; la API, en `09-APIS.md`, «Las etapas de la vacante».
 
@@ -1878,6 +1877,13 @@ postule» y antes de «Cómo avanza esta vacante» (`EtapasDeLaVacante.tsx`):
   desactivado, con la marca **«Siempre primera»** y sin flechas. Las apagadas salen en su sitio
   del catálogo (`filasDeLaLista`); moverlas no cambia el recorrido, solo dónde quedarían al
   encenderlas, y por eso no se guarda.
+- **La Decisión va abajo del todo, sin flechas y con la marca «Siempre última»** (V98). Su casilla
+  sigue activa: se apaga y se vuelve a encender. Al encenderla, o al encender cualquier otra etapa,
+  la Decisión queda la última (`conLaUltimaAlFinal`), y la flecha **Bajar** de la fila justo encima
+  queda desactivada. Qué etapa va siempre última lo dice `fijaUltima`, del catálogo y del recorrido
+  (`etapaQueVaUltima`); si el backend no la manda en el recorrido, el panel la toma del catálogo
+  (`etapasOfrecidas`). El backend rechaza con 400 un recorrido con la Decisión en medio: «El
+  recorrido tiene que terminar en Decisión: va siempre última.».
 - **La ⓘ** abre la explicación de la etapa al pasar el cursor, al enfocarla o al tocarla, y se
   cierra con Escape o al salir. Es `Guia`, que pasó a `src/panel/ui/` como pieza general con un
   ícono de información; los textos vienen del catálogo (`etapa.descripcion`). Es una excepción
@@ -1913,7 +1919,8 @@ postule» y antes de «Cómo avanza esta vacante» (`EtapasDeLaVacante.tsx`):
 
 Comprobarlo: `npx playwright test herramientas/e2e/73-etapas-por-vacante.spec.ts
 herramientas/e2e/73-etapas-por-vacante-qa.spec.ts` (apagar, encender, reordenar y publicar sin
-prueba; el bloqueo con postulantes; Perfil → Decisión con «Calificar y avanzar sola»; el portal con
+prueba; la Decisión siempre la última, sin flechas, y la etapa de encima sin poder pasarla; el
+bloqueo con postulantes; Perfil → Decisión con «Calificar y avanzar sola»; el portal con
 tres tramos; las pestañas del ranking según el recorrido). ⚠️ **Escriben** en el clon y retiran lo
 sembrado al terminar. Las
 unitarias, en `EtapasDeLaVacante.test.tsx`, `etapasDeLaVacante.test.ts`, `PesosDeLaDecision.test.tsx`,

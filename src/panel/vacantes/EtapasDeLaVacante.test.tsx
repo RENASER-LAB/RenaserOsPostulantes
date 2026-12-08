@@ -1,6 +1,7 @@
 /**
  * «Etapas de esta vacante» en la tuerca (V95): la barra, una fila por etapa del catálogo, el
- * Perfil fijo, los cambios guardados en el acto, el bloqueo con postulantes y la ⓘ.
+ * Perfil fijo, los cambios guardados en el acto, el bloqueo con postulantes y la ⓘ. Y la
+ * Decisión, si está, siempre la última (V98).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -39,6 +40,7 @@ const CATALOGO = {
     nombre: NOMBRE[codigo],
     descripcion: EXPLICACION[codigo],
     fijaPrimera: codigo === 'PERFIL_INTEGRAL',
+    fijaUltima: codigo === 'DECISION',
     enPredeterminado: ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'DECISION'].includes(codigo),
     orden: i + 1,
   })),
@@ -54,6 +56,7 @@ const etapa = (codigo: Codigo): EtapaDeLaVacante => ({
   nombre: NOMBRE[codigo],
   descripcion: EXPLICACION[codigo],
   fija: codigo === 'PERFIL_INTEGRAL',
+  fijaUltima: codigo === 'DECISION',
 })
 
 const VACANTE = {
@@ -85,6 +88,14 @@ const barra = () =>
     .map((li) => li.textContent)
 
 const casilla = (nombre: string) => screen.getByRole('checkbox', { name: nombre }) as HTMLInputElement
+
+const flecha = (nombre: string) => screen.getByRole('button', { name: nombre }) as HTMLButtonElement
+
+/** Las filas de la lista, de arriba abajo, por su código. */
+const filas = (contenedor: HTMLElement) =>
+  [...contenedor.querySelectorAll('[data-etapa]')].map((fila) => fila.getAttribute('data-etapa'))
+
+const recorrido = (...codigos: Codigo[]) => codigos.map(etapa)
 
 beforeEach(() => {
   cambiarEtapas.mockReset()
@@ -175,6 +186,10 @@ describe('«Etapas de esta vacante»', () => {
     for (const b of screen.getAllByRole('button', { name: /^(Subir|Bajar) / })) {
       expect((b as HTMLButtonElement).disabled).toBe(true)
     }
+    // La Decisión también, y sigue diciendo dónde va (AC-06 de decision-siempre-al-final)
+    expect(casilla('Decisión').disabled).toBe(true)
+    expect(screen.getByText('Siempre última')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Subir Decisión' })).toBeNull()
   })
 
   it('sin el permiso de configurarla se ve en lectura, sin la marca de fijo', async () => {
@@ -195,6 +210,107 @@ describe('«Etapas de esta vacante»', () => {
     await waitFor(() => expect(alFallar).toHaveBeenCalled())
     expect(barra()).toEqual(['Perfil Integral', 'Prueba del puesto', 'Decisión'])
     expect(casilla('Prueba del puesto').checked).toBe(true)
+  })
+
+  describe('la Decisión, si está, va siempre la última (decision-siempre-al-final)', () => {
+    it('va abajo del todo, sin flechas y con «Siempre última»; su casilla sigue activa (AC-04)', async () => {
+      const { container } = montar()
+      await screen.findByRole('checkbox', { name: 'Simulación de trabajo' })
+
+      expect(screen.getByText('Siempre última')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Subir Decisión' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Bajar Decisión' })).toBeNull()
+      expect(casilla('Decisión').checked).toBe(true)
+      expect(casilla('Decisión').disabled).toBe(false)
+      expect(filas(container).at(-1)).toBe('DECISION')
+    })
+
+    it('se apaga y, al volver a encenderla, queda la última (AC-04)', async () => {
+      const { container, llega } = montar()
+      await screen.findByRole('checkbox', { name: 'Simulación de trabajo' })
+
+      fireEvent.click(casilla('Decisión'))
+      expect(barra()).toEqual(['Perfil Integral', 'Prueba del puesto'])
+      await waitFor(() => expect(cambiarEtapas).toHaveBeenLastCalledWith(7, ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO']))
+      llega({ etapas: recorrido('PERFIL_INTEGRAL', 'PRUEBA_PUESTO') })
+      // Apagada, sigue abajo del todo y sin flechas
+      expect(casilla('Decisión').checked).toBe(false)
+      expect(filas(container).at(-1)).toBe('DECISION')
+      expect(screen.getByText('Siempre última')).toBeTruthy()
+
+      // Con la Simulación encendida entretanto, al volver la Decisión cierra el recorrido
+      fireEvent.click(casilla('Simulación de trabajo'))
+      await waitFor(() =>
+        expect(cambiarEtapas).toHaveBeenLastCalledWith(7, ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION']),
+      )
+      llega({ etapas: recorrido('PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION') })
+
+      fireEvent.click(casilla('Decisión'))
+      expect(barra()).toEqual(['Perfil Integral', 'Prueba del puesto', 'Simulación de trabajo', 'Decisión'])
+      await waitFor(() =>
+        expect(cambiarEtapas).toHaveBeenLastCalledWith(7, [
+          'PERFIL_INTEGRAL',
+          'PRUEBA_PUESTO',
+          'SIMULACION',
+          'DECISION',
+        ]),
+      )
+    })
+
+    it('al encender otras etapas la Decisión sigue la última, y la de encima no baja por debajo de ella (AC-05)', async () => {
+      const { container, llega } = montar()
+      await screen.findByRole('checkbox', { name: 'Validación práctica' })
+
+      // La fila justo encima de la Decisión no se puede bajar; las demás sí
+      expect(filas(container)).toEqual(['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION', 'VALIDACION', 'DECISION'])
+      expect(flecha('Bajar Validación práctica').disabled).toBe(true)
+      expect(flecha('Bajar Simulación de trabajo').disabled).toBe(false)
+
+      fireEvent.click(casilla('Validación práctica'))
+      expect(barra()).toEqual(['Perfil Integral', 'Prueba del puesto', 'Validación práctica', 'Decisión'])
+      await waitFor(() =>
+        expect(cambiarEtapas).toHaveBeenLastCalledWith(7, [
+          'PERFIL_INTEGRAL',
+          'PRUEBA_PUESTO',
+          'VALIDACION',
+          'DECISION',
+        ]),
+      )
+      llega({ etapas: recorrido('PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'VALIDACION', 'DECISION') })
+      expect(filas(container).at(-1)).toBe('DECISION')
+      expect(flecha('Bajar Validación práctica').disabled).toBe(true)
+    })
+
+    it('al reordenar, la etapa que baja hasta la Decisión ya no pasa de ahí (AC-05)', async () => {
+      const cinco = recorrido('PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION', 'VALIDACION', 'DECISION')
+      const { container, llega } = montar({ etapas: cinco })
+      await screen.findByRole('checkbox', { name: 'Simulación de trabajo' })
+      expect(flecha('Bajar Simulación de trabajo').disabled).toBe(false)
+
+      fireEvent.click(flecha('Bajar Simulación de trabajo'))
+      expect(barra()).toEqual([
+        'Perfil Integral',
+        'Prueba del puesto',
+        'Validación práctica',
+        'Simulación de trabajo',
+        'Decisión',
+      ])
+      await waitFor(() =>
+        expect(cambiarEtapas).toHaveBeenLastCalledWith(7, [
+          'PERFIL_INTEGRAL',
+          'PRUEBA_PUESTO',
+          'VALIDACION',
+          'SIMULACION',
+          'DECISION',
+        ]),
+      )
+      llega({ etapas: recorrido('PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'VALIDACION', 'SIMULACION', 'DECISION') })
+
+      expect(filas(container).at(-1)).toBe('DECISION')
+      expect(flecha('Bajar Simulación de trabajo').disabled).toBe(true)
+      expect(flecha('Subir Simulación de trabajo').disabled).toBe(false)
+      expect(flecha('Bajar Validación práctica').disabled).toBe(false)
+    })
   })
 
   it.each(Object.keys(NOMBRE) as Codigo[])(
