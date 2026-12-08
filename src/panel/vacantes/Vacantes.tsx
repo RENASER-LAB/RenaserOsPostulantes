@@ -60,6 +60,7 @@ import { ModalDeArchivo } from './ArchivarVacante'
 import { ModalDeEliminacion } from './EliminarVacante'
 import { IconoArchivo, IconoLapiz, IconoPapelera } from './IconosDeLaFila'
 import { ListaDeVacantes } from './ListaDeVacantes'
+import { EstadoConAcciones, seCambiaDesdeLaLista } from './EstadoConAcciones'
 import estilos from './Vacantes.module.css'
 import { revisarLineas } from './reglasQueBuscar'
 
@@ -416,6 +417,11 @@ export function VacantesPanel() {
           vacantes={vacantes.data}
           embudos={embudos}
           evaluacionDe={evaluacionDeLaFila}
+          estadoDe={(v, etiqueta) =>
+            seCambiaDesdeLaLista(v) ? (
+              <EstadoConAcciones vacante={v} etiqueta={etiqueta} alTerminar={setConfirmacion} />
+            ) : null
+          }
           accionesDe={(v) => (
             <>
       {/*

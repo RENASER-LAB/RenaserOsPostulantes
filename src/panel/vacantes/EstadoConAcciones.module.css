@@ -1,0 +1,127 @@
+/* El estado de la fila cuando se puede cambiar: la misma etiqueta, pulsable. */
+
+.envoltura {
+  position: relative;
+  display: inline-flex;
+}
+
+/*
+ * La etiqueta, con su punto y su color, y un borde que solo aparece al pasar:
+ * en reposo la fila se lee igual que siempre; lo que dice «esto se pulsa» es la
+ * flecha.
+ */
+.etiqueta {
+  composes: estado from './ListaDeVacantes.module.css';
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-menor);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.etiqueta:hover,
+.etiqueta[aria-expanded='true'] {
+  border-color: var(--regla2);
+  color: var(--tinta);
+}
+
+.etiqueta:active {
+  transform: scale(0.97);
+}
+
+.etiqueta:focus-visible {
+  outline: 2px solid var(--activo);
+  outline-offset: 2px;
+}
+
+.flecha {
+  flex: none;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.etiqueta[aria-expanded='true'] .flecha {
+  transform: rotate(180deg);
+}
+
+/* El menú: nace de la etiqueta, no del centro de la pantalla. */
+.menu {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: 4px;
+  border: 1px solid var(--regla2);
+  border-radius: var(--radio-menor);
+  background: var(--nube);
+  box-shadow: 0 8px 24px rgb(17 19 18 / 0.08);
+  transform-origin: top left;
+  animation: aparecer 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--t-apoyo);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.opcion:hover,
+.opcion:focus-visible {
+  background: var(--nube-honda);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+
+  .etiqueta,
+  .flecha {
+    transition: none;
+  }
+}
+
+/*
+ * Confirmar el cierre: rojo, porque hoy no se puede volver a abrir (la regla de
+ * `piezas.module.css`: rojo para lo que no se deshace).
+ *
+ * ⚠️ La clase va doblada a propósito: el bloque Northstar del final de piezas
+ * pinta `html:not(.mundo-panel) .acentoGrande` de azul con más especificidad que
+ * una clase sola, y le ganaba a `.eliminarConfirmar` (que por eso sale azul).
+ */
+:global(html:not(.mundo-panel)) .confirmarCierre.confirmarCierre {
+  background: var(--mal);
+  border-color: var(--mal);
+  color: var(--tinta-invertida);
+}
+
+:global(html:not(.mundo-panel)) .confirmarCierre.confirmarCierre:hover:not(:disabled) {
+  background: var(--mal-pulsado);
+  border-color: var(--mal-pulsado);
+}

@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:ruta((?!api/|\\.well-known/).*)",
+      "has": [{ "type": "host", "value": "renaser-os-postulantes.vercel.app" }],
+      "destination": "https://ex.renaser.pe/:ruta",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:ruta*",

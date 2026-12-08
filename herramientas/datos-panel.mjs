@@ -56,6 +56,16 @@ export const VACANTES = [
     cierraEn: '2026-08-02T04:59:59Z', pruebaCierraEn: null,
     aplicaEvaluacion: true, plantillaEvaluacionId: 1, versionPlantillaPruebaId: 1,
     versionPesosId: 2, puedeEditar: false, puedeArchivar: true, puedeEliminar: false },
+  /*
+   * Un borrador al que le falta la prueba: el simulado rechaza publicarlo como el
+   * backend, para ver en `/admin` el aviso que lleva a completarlo.
+   */
+  { id: 5, titulo: 'Asistente contable', estado: 'BORRADOR', tipoCierre: 'FECHA',
+    puestoId: 3, solicitudTalentoId: 11, responsableUsuarioId: 1,
+    publicadaEn: null, cerradaEn: null, aplicaEvaluacion: true, cierraEn: enDias(15),
+    plantillaEvaluacionId: 1, versionPlantillaPruebaId: null, versionPesosId: 2,
+    postulantesEnCarrera: 0, faltaParaPublicar: 'Antes de publicar hay que elegir la prueba del puesto',
+    puedeEditar: true, puedeArchivar: false, puedeEliminar: true },
 ]
 
 export const SESIONES = [
@@ -811,6 +821,7 @@ export const RESPUESTAS = {
     PRUEBA_POR_CONFIRMAR: 3, SIMULACION_POR_HABILITAR: 2, VALIDACION_TURNO_CANDIDATO: 2,
     DECISION_POR_CONFIRMAR: 1, NO_CONTINUA: 7 } },
   '/vacantes/3/embudo': { porEstado: {} },
+  '/vacantes/5/embudo': { porEstado: {} },
   '/vacantes/4/embudo': { porEstado: {
     PRUEBA_POR_CONFIRMAR: 1, NO_CONTINUA: 11, CONTRATADO: 1 } },
   '/postulaciones/91/evaluacion': EVALUACION,
