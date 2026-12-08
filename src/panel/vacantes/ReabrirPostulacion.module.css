@@ -1,0 +1,40 @@
+/*
+ * Reabrir desde la ficha.
+ *
+ * Las cajas son las de «Descartar», que vive al lado: el mismo aviso ámbar antes
+ * del campo, el mismo fallo en rojo y el mismo «hecho» en verde. Dos acciones
+ * vecinas con cajas distintas para decir lo mismo se leerían como cosas distintas.
+ *
+ * Los botones no son rojos: reabrir devuelve a alguien al proceso, no cierra
+ * nada. El que abre es secundario, como lo demás de la ficha, y el que confirma
+ * es el sólido de tinta, la acción de este mundo.
+ */
+
+.bloque {
+  composes: bloque from './DescartarPostulacion.module.css';
+}
+
+.reabrir {
+  composes: secundario from '../../estilos/piezas.module.css';
+  align-self: flex-start;
+}
+
+.consecuencia {
+  composes: consecuencia from './DescartarPostulacion.module.css';
+}
+
+.fallo {
+  composes: fallo from './DescartarPostulacion.module.css';
+}
+
+.hecho {
+  composes: hecho from './DescartarPostulacion.module.css';
+}
+
+.cancelar {
+  composes: secundario from '../../estilos/piezas.module.css';
+}
+
+.confirmar {
+  composes: solido from '../../estilos/piezas.module.css';
+}

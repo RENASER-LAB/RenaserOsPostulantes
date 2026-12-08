@@ -18,6 +18,7 @@ import type {
   ConteoEmbudo,
   CrearSesion,
   FichaPostulacion,
+  PostulacionReabierta,
   InscritoEnSesion,
   ActualizarRemuneracion,
   GuardarVacante,
@@ -352,6 +353,22 @@ export const transicionar = (
   pedir<void>(`/postulaciones/${postulacionId}/transiciones`, {
     metodo: 'POST',
     cuerpo: { estadoDestino, motivo, avisar },
+  })
+
+/**
+ * Reabrir a quien quedó en «no continúa» por no marcar un requisito
+ * indispensable al postular.
+ *
+ * Sigue como si lo hubiera marcado: entra al Perfil Integral y el backend le
+ * manda el correo de que su postulación sigue. El motivo es obligatorio y queda
+ * en el historial («Reabierta: …») y en la auditoría. 409 si se cerró por otro
+ * motivo, si otra persona la acaba de reabrir o si la vacante ya no está
+ * publicada.
+ */
+export const reabrirPorRequisito = (postulacionId: number, motivo: string) =>
+  pedir<PostulacionReabierta>(`/postulaciones/${postulacionId}/reapertura`, {
+    metodo: 'POST',
+    cuerpo: { motivo },
   })
 
 // ---------- Simulacion ----------
