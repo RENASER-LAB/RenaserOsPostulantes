@@ -6,6 +6,11 @@
       "has": [{ "type": "host", "value": "renaser-os-postulantes.vercel.app" }],
       "destination": "https://ex.renaser.pe/:ruta",
       "permanent": true
+    },
+    {
+      "source": "/vacantes/20",
+      "destination": "/vacantes/50",
+      "permanent": false
     }
   ],
   "rewrites": [
