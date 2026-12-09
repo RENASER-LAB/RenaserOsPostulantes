@@ -19,7 +19,6 @@ import {
   comoElBot,
   loQueRecibioElBot,
   novedadesDe,
-  NUMERO_DEL_BOT,
   ponerLaBeta,
 } from './ayuda-whatsapp'
 import { abrirLosAjustes, cerrarLosAjustes, interruptorDeWhatsapp, ventanaDeAjustes, whatsappEsta } from './ayuda-ajustes-de-avisos'
@@ -29,10 +28,10 @@ import { abrirLosAjustes, cerrarLosAjustes, interruptorDeWhatsapp, ventanaDeAjus
  * `specs/novedades-por-whatsapp.md` en EX, con el bot falso del backend del clon:
  *
  *   1. Registrarse sin celular (error) y con celular.
- *   2. Activar WhatsApp en la ventana «Ajustes de avisos» y comprobar el enlace, el mensaje y
- *      el anuncio que le llega al bot.
- *   3. Hacer de bot: la llamada firmada a `/vinculos` desde el número anunciado, y la ventana
- *      lo da por activo.
+ *   2. Activar WhatsApp en la ventana «Ajustes de avisos»: un clic, sin chat, y la vinculación
+ *      ACTIVACION que le llega al bot (desde el 09/12/2026, spec whatsapp-con-un-interruptor;
+ *      antes se abría el chat y el bot recibía un anuncio).
+ *   3. Hacer de bot: la llamada firmada a `/vinculos` desde ese número da sus procesos activos.
  *   4. Pasar la postulación a la prueba: un solo aviso para el bot.
  *   5. Apagarlo en la ventana: le llega la revocación.
  *   6. Cambiar el celular en «Mi cuenta»: le llega la revocación del anterior.
@@ -45,8 +44,8 @@ import { abrirLosAjustes, cerrarLosAjustes, interruptorDeWhatsapp, ventanaDeAjus
  * tuerca de la campana (ya no con un botón «Notificaciones» en «Mis procesos»). Lo propio de la
  * ventana —la guía de la primera vez, la BAJA, correo y campana…— vive en `73-…-qa`.
  *
- * El enlace `wa.me` no sale a internet: la pestaña que se abre se queda con una página de
- * mentira. La beta se enciende desde el panel y se deja como estaba al terminar.
+ * Activar no abre ningún chat. La beta se enciende desde el panel y se deja como estaba al
+ * terminar.
  *
  * ⚠️ **ESCRIBE** en el clon del trabajo; `afterAll` lo retira (marca QA-WA-0073).
  */
@@ -97,12 +96,15 @@ const CONSENTIMIENTO_DE_LA_CUENTA =
 const personaDe = (cuenta: Cuenta): number =>
   Number(uno(`select persona_id as p from usuario where correo = ${literal(cuenta.correo)}`).p)
 
-/** El chat no sale a internet: la pestaña que se abre se queda con una página de mentira. */
-async function chatDeMentira(page: Page) {
-  await page.context().route('https://wa.me/**', (ruta) =>
-    ruta.fulfill({ status: 200, contentType: 'text/html', body: '<p>WhatsApp de mentira</p>' }),
-  )
+/** Activar ya no abre ningún chat (09/12/2026): se apunta cualquier pestaña que se abra. */
+function pestanasAbiertas(page: Page): Page[] {
+  const abiertas: Page[] = []
+  page.context().on('page', (nueva) => abiertas.push(nueva))
+  return abiertas
 }
+
+/** La línea verde de «recién activado». */
+const CONFIRMACION_ENVIADA = 'Te mandamos un WhatsApp para confirmarlo.'
 
 /** Espera a que el bot falso haya recibido algo de ese tipo para ese número. */
 async function hastaQueLlegue(e164: string, tipo: string, cuantas = 1) {
@@ -214,11 +216,11 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     ).toBe(celular.e164)
   })
 
-  test('2-5 · activar en la ventana, el bot que vincula, el aviso de la prueba y apagarlo', async ({ page }) => {
+  test('2-5 · activar en la ventana con un clic, lo que vincula el bot, el aviso de la prueba y apagarlo', async ({ page }) => {
     const ana = await cuentaCon('Ana')
     const uuid = await postuladaYEsperando(ana)
     await entrarAlPortalCon(page, ana.token)
-    await chatDeMentira(page)
+    const pestanas = pestanasAbiertas(page)
 
     // AC-03 · ninguna tarjeta en el proceso: la ventana, con su número y el consentimiento
     await page.goto('/procesos')
@@ -229,44 +231,40 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     await expect(ventana(page).getByText(CONSENTIMIENTO_DE_LA_CUENTA)).toBeVisible()
     await expect(interruptor(page)).toHaveAttribute('aria-checked', 'false')
 
-    // AC-06 · encender: se abre el chat del bot con el mensaje ya escrito, y el bot recibe el anuncio
-    const [pestana] = await Promise.all([page.waitForEvent('popup'), interruptor(page).click()])
-    await pestana.waitForURL(/wa\.me/)
-    const enlace = new URL(pestana.url())
-    expect(enlace.pathname).toBe(`/${NUMERO_DEL_BOT}`)
-    expect(enlace.searchParams.get('text')).toBe(
-      `Hola, soy Ana Prueba. Quiero saber cómo va mi postulación a ${MARCA} ${TITULO}.`,
-    )
-    await pestana.close()
-    await whatsappEsta(page, 'esperando')
-    await expect(ventana(page).getByText(`Te abrimos WhatsApp. Envía el mensaje desde el ${ana.celular.mostrado} para terminar.`)).toBeVisible()
-    await expect.poll(async () => (await loQueRecibioElBot(ana.celular.e164)).length, { timeout: 30_000 }).toBe(1)
-    const anuncios = await loQueRecibioElBot(ana.celular.e164)
-    expect(anuncios.map((l) => l.tipo)).toEqual(['ESPERA'])
-    const referencia = anuncios[0]!.cuerpo.postulacionRef
+    // Encender: un clic, sin chat; el bot vincula su proceso vivo y le manda la confirmación
+    await interruptor(page).click()
+    await expect(ventana(page).getByText(CONFIRMACION_ENVIADA)).toBeVisible()
+    await whatsappEsta(page, 'activo')
+    await expect(ventana(page).getByText(/^Te llegan al/)).toHaveText(`Te llegan al ${ana.celular.mostrado}`)
+    expect(pestanas).toHaveLength(0)
+    const llamadas = await loQueRecibioElBot(ana.celular.e164)
+    expect(llamadas.map((l) => l.tipo)).toEqual(['VINCULACION'])
+    const vinculacion = llamadas[0]!.cuerpo
+    expect(vinculacion.motivo).toBe('ACTIVACION')
+    expect(vinculacion.nombre).toBe('Ana')
+    expect(vinculacion.postulaciones).toHaveLength(1)
+    const referencia = vinculacion.postulaciones![0]!.postulacionRef
     expect(referencia).toMatch(/^pw_/)
     expect(referencia).not.toContain(uuid)
-    // El anuncio lleva el consentimiento que acaba de aceptar: el de la cuenta viaja como el tipo
-    // WHATSAPP del contrato, con su versión, el texto exacto y la fecha.
-    expect(anuncios[0]!.cuerpo.consentimiento).toMatchObject({
-      tipo: 'WHATSAPP',
-      version: '1.0',
-      texto: CONSENTIMIENTO_DE_LA_CUENTA,
-    })
-    expect(Date.parse(anuncios[0]!.cuerpo.consentimiento!.aceptadoEn)).not.toBeNaN()
-    expect(Date.parse(anuncios[0]!.cuerpo.caducaEn!)).toBeGreaterThan(Date.now())
+    // La vinculación lleva el consentimiento que acaba de aceptar, con su versión, el texto
+    // exacto y la fecha.
+    expect(vinculacion.consentimiento).toMatchObject({ version: '1.0', texto: CONSENTIMIENTO_DE_LA_CUENTA })
+    expect(Date.parse(vinculacion.consentimiento!.aceptadoEn)).not.toBeNaN()
     const postulacion = postulacionPorUuid(uuid)
     expect(
       Number(uno(`select count(*) as n from consentimiento c join texto_consentimiento t on t.id = c.texto_consentimiento_id
                    where t.tipo = 'WHATSAPP_CUENTA' and c.persona_id = ${personaDe(ana)} and c.postulacion_id is null`).n),
     ).toBe(1)
+    expect(
+      uno(`select estado from vinculo_whatsapp where postulacion_id = ${postulacion}`).estado,
+    ).toBe('ACTIVO')
 
     // AC-14 · sin firma, el bot no entra
     const sinFirma = await comoElBot('/vinculos', 'POST', { telefono: ana.celular.e164, texto: 'hola' }, { sinFirma: true })
     expect(sinFirma.estado).toBe(401)
 
-    // AC-07 · el bot escribe desde el número anunciado, con cualquier texto: queda vinculado y
-    // la novedad dice lo mismo que el portal
+    // El bot recibe un mensaje de ese número, con cualquier texto: contesta con sus procesos
+    // activos y la novedad dice lo mismo que el portal
     const vinculo = await comoElBot('/vinculos', 'POST', {
       telefono: ana.celular.e164.replace('+', ''),
       wamid: `wamid.${Date.now()}`,
@@ -291,6 +289,7 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     await expect(page.getByText('Estamos calificando tus respuestas').first()).toBeVisible()
     await abrirLosAjustes(page)
     await whatsappEsta(page, 'activo')
+    await expect(ventana(page).getByText(CONFIRMACION_ENVIADA)).toHaveCount(0)
     await cerrarLosAjustes(page)
 
     // AC-08 · pasa a la prueba: correo, campana y UN aviso para el bot
@@ -318,7 +317,7 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     await abrirLosAjustes(page)
     await whatsappEsta(page, 'activo')
 
-    // AC-12 · apagarlo en la ventana, con la prueba abierta, y la revocación
+    // Apagarlo en la ventana, con la prueba abierta, y la revocación
     await expect(interruptor(page)).toHaveAttribute('aria-checked', 'true')
     await interruptor(page).click()
     await expect(interruptor(page)).toHaveAttribute('aria-checked', 'false')
@@ -334,21 +333,22 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     const nuevo = celularUnico()
     celulares.push(nuevo.e164)
 
+    // Activado por la API (un clic) antes de cambiarlo.
+    expect((await exigir('/portal/notificaciones/whatsapp', carla.token, 'POST')).resultado).toBe('ACTIVADO')
+    await hastaQueLlegue(carla.celular.e164, 'VINCULACION')
+
     await entrarAlPortalCon(page, carla.token)
-    // Desde la ventana, «Cámbialo en Mi cuenta» lleva al campo del celular: ya abierto con
-    // el número de ahora, a la vista y con el foco dentro, no al principio del perfil.
+    // Desde la ventana, «Cambiar número» lleva al campo del celular: ya abierto con el número
+    // de ahora, a la vista y con el foco dentro, no al principio del perfil.
     await page.goto('/procesos')
     await abrirLosAjustes(page)
-    await ventana(page).getByRole('link', { name: 'Cámbialo en Mi cuenta' }).click()
+    await ventana(page).getByRole('link', { name: 'Cambiar número' }).click()
     await expect(page).toHaveURL(/\/perfil#celular$/)
     const campo = page.getByLabel(/^Celular \(WhatsApp\)/)
     await expect(campo).toBeFocused()
     await expect(campo).toBeInViewport()
     await expect(campo).toHaveValue(carla.celular.escrito)
 
-    // Activado por la API (sin comprobar, espera su mensaje) antes de cambiarlo.
-    expect((await exigir('/portal/notificaciones/whatsapp', carla.token, 'POST')).resultado).toBe('POR_MENSAJE')
-    await hastaQueLlegue(carla.celular.e164, 'ESPERA')
     await campo.fill('54 123456')
     await page.getByRole('button', { name: 'Guardar', exact: true }).click()
     await expect(
@@ -362,9 +362,8 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     const revocacion = (await loQueRecibioElBot(carla.celular.e164)).find((l) => l.tipo === 'REVOCACION')
     expect(revocacion?.cuerpo.motivo).toBe('CAMBIO_CELULAR')
 
-    // Ya no espera ningún mensaje: la ventana enseña el número nuevo, apagado, para activarlo de
-    // nuevo. (El anterior nunca se comprobó, así que no es «Cambiaste tu número»: eso es de quien
-    // lo tenía activo, en `73-…-qa`, AC-12.)
+    // La ventana enseña el número nuevo, apagado, para activarlo de nuevo con un clic (en
+    // `73-…-qa`, AC-12).
     await page.goto('/procesos')
     await abrirLosAjustes(page)
     await whatsappEsta(page, 'apagado')
@@ -379,7 +378,7 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     // Una cuenta anterior a la V73: sin celular.
     sql(`update persona set telefono = null
           where id = (select persona_id from usuario where correo = ${literal(dora.correo)});`)
-    await chatDeMentira(page)
+    const pestanas = pestanasAbiertas(page)
 
     await entrarAlPortalCon(page, dora.token)
     // WhatsApp vive solo en «Mis procesos»: en la ventana, el campo y «Guardar».
@@ -396,13 +395,12 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
             where u.correo = ${literal(dora.correo)}`).telefono,
     ).toBe(dora.celular.e164)
 
-    // Con el número ya guardado, el interruptor abre el chat.
-    const [pestana] = await Promise.all([page.waitForEvent('popup'), interruptor(page).click()])
-    await pestana.waitForURL(/wa\.me/)
-    await pestana.close()
-    await whatsappEsta(page, 'esperando')
-    await expect.poll(async () => (await loQueRecibioElBot(dora.celular.e164)).map((l) => l.tipo), { timeout: 30_000 })
-      .toEqual(['ESPERA'])
+    // AC-17 · con el número ya guardado, el interruptor apagado; encenderlo es un clic, sin chat.
+    await expect(interruptor(page)).toHaveAttribute('aria-checked', 'false')
+    await interruptor(page).click()
+    await whatsappEsta(page, 'activo')
+    expect(pestanas).toHaveLength(0)
+    expect((await loQueRecibioElBot(dora.celular.e164)).map((l) => l.tipo)).toEqual(['VINCULACION'])
   })
 
   test('8 · AC-04 · una vacante de otra empresa no entra en WhatsApp', async ({ page }) => {
@@ -426,9 +424,13 @@ test.describe('Las novedades de la postulación por WhatsApp', () => {
     })
     expect(delProceso.status).toBe(409)
     expect(await loQueRecibioElBot(eva.celular.e164)).toEqual([])
-    // Y encender WhatsApp para la cuenta no la anuncia: solo cuentan los procesos de la beta.
-    expect((await exigir('/portal/notificaciones/whatsapp', eva.token, 'POST')).resultado).toBe('POR_MENSAJE')
+    // Y encender WhatsApp para la cuenta no la vincula: solo cuentan los procesos de la beta.
+    // Sin ninguno, queda encendido sin mandar nada (AC-10 de whatsapp-con-un-interruptor).
+    const activacion = await exigir('/portal/notificaciones/whatsapp', eva.token, 'POST')
+    expect(activacion.resultado).toBe('ACTIVADO')
+    expect(activacion.confirmacionEnviada).toBe(false)
     const postulacion = postulacionPorUuid(uuid)
     expect(Number(uno(`select count(*) as n from vinculo_whatsapp where postulacion_id = ${postulacion}`).n)).toBe(0)
+    expect(await loQueRecibioElBot(eva.celular.e164)).toEqual([])
   })
 })

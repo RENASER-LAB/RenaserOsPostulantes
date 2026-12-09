@@ -2,10 +2,10 @@
  * La guía de los avisos (25/11/2026): tres pasos sobre la campana, una vez por cuenta.
  *
  * Se monta la campana entera, que es quien la pinta, y se pide como lo hace «Mis procesos».
- * Lo que se cuida: los textos de la maqueta, las variantes del final (por activar, esperando
- * su mensaje, activo y sin WhatsApp), que cualquier salida la dé por vista en el servidor, el
- * foco (al botón principal, atrapado en la burbuja y de vuelta a la campana) y que «Activar
- * WhatsApp» y «Abrir WhatsApp» hagan lo del interruptor.
+ * Lo que se cuida: los textos de la maqueta, las variantes del final (por activar, activo y
+ * sin WhatsApp), que cualquier salida la dé por vista en el servidor, el foco (al botón
+ * principal, atrapado en la burbuja y de vuelta a la campana) y que «Activar WhatsApp» haga lo
+ * del interruptor: un clic, sin abrir ningún chat (09/12/2026; ya no hay «esperando su mensaje»).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -278,8 +278,8 @@ describe('el foco, con la burbuja ya a la vista (QA-06)', () => {
 })
 
 describe('el final de la guía', () => {
-  it('«Activar WhatsApp» la da por vista, abre los ajustes y lo enciende como el interruptor', async () => {
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
+  it('AC-25 · «Activar WhatsApp» la da por vista, abre los ajustes y lo enciende como el interruptor, sin abrir ningún chat', async () => {
+    const abrir = vi.spyOn(window, 'open')
     vi.mocked(activarWhatsapp).mockReturnValue(new Promise(() => undefined))
     const paso1 = await empezar(notificaciones())
     fireEvent.click(boton(paso1, 'Siguiente'))
@@ -289,8 +289,7 @@ describe('el final de la guía', () => {
     fireEvent.click(boton(paso3, 'Activar WhatsApp'))
 
     expect(marcarGuiaVista).toHaveBeenCalledTimes(1)
-    // Sin comprobar: la pestaña del chat se pide en el mismo clic, antes de esperar a nadie.
-    expect(abrir).toHaveBeenCalledWith('', '_blank')
+    expect(abrir).not.toHaveBeenCalled()
     expect(activarWhatsapp).toHaveBeenCalledTimes(1)
     const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
     expect(ventana.open).toBe(true)
@@ -333,7 +332,7 @@ describe('el final de la guía', () => {
   })
 
   it('con WhatsApp ACTIVO: «Todo listo» y un solo «Entendido»', async () => {
-    const paso1 = await empezar(notificaciones({ estado: 'ACTIVO', numero: '+51 9•• ••• 321', comprobado: true }))
+    const paso1 = await empezar(notificaciones({ estado: 'ACTIVO', comprobado: true }))
     fireEvent.click(boton(paso1, 'Siguiente'))
     fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
 
@@ -362,152 +361,6 @@ describe('el final de la guía', () => {
     fireEvent.click(boton(paso2, 'Entendido'))
 
     await waitFor(() => expect(guia()).toBeNull())
-    expect(marcarGuiaVista).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('el final de la guía esperando su mensaje', () => {
-  /** Hasta el paso 3 con WhatsApp activado y sin su mensaje todavía. */
-  async function alPaso3(wa: Partial<WhatsappDeLaCuenta> = {}) {
-    const paso1 = await empezar(notificaciones({ estado: 'ESPERANDO', ...wa }))
-    fireEvent.click(boton(paso1, 'Siguiente'))
-    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
-    return screen.findByRole('dialog', { name: 'Termina de activar WhatsApp' })
-  }
-
-  it('ya no dice «Todo listo»: su número enmascarado, «Abrir WhatsApp» con el foco (ya visible) y «Ahora no», que la da por vista sin activar', async () => {
-    enfocarComoElNavegador()
-    const paso3 = await alPaso3()
-
-    expect(screen.queryByRole('dialog', { name: 'Todo listo' })).toBeNull()
-    expect(within(paso3).getByText('3 de 3')).toBeTruthy()
-    // QA-09: el número enmascarado, como el de WhatsApp activo; nunca entero en la burbuja.
-    expect(within(paso3).getByText('+51 9•• ••• 321').closest('p')?.textContent).toBe(
-      'Envía el mensaje desde tu número +51 9•• ••• 321.',
-    )
-    expect(within(paso3).queryByText(/987 654 321/)).toBeNull()
-    expect(within(paso3).getAllByRole('button').map((b) => b.textContent)).toEqual(['Abrir WhatsApp', 'Ahora no'])
-    // Ya firmó al activarlo: el consentimiento no se repite.
-    expect(within(paso3).queryByText(/Al activarlo aceptas/)).toBeNull()
-    // QA-06: el foco, al botón verde y solo con la burbuja colocada.
-    await waitFor(() => expect(document.activeElement).toBe(boton(paso3, 'Abrir WhatsApp')))
-    expect(guia()?.hasAttribute('data-colocada')).toBe(true)
-
-    fireEvent.click(boton(paso3, 'Ahora no'))
-
-    await waitFor(() => expect(guia()).toBeNull())
-    expect(marcarGuiaVista).toHaveBeenCalledTimes(1)
-    expect(activarWhatsapp).not.toHaveBeenCalled()
-    // Los ajustes no se abren: «Ahora no» no toca WhatsApp.
-    expect(screen.queryByRole('dialog', { name: 'Ajustes de avisos' })).toBeNull()
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Avisos/ })))
-  })
-
-  it('«Abrir WhatsApp» la da por vista y repite la activación de la ventana: la pestaña pedida en el clic lleva al chat', async () => {
-    const pestana = { opener: {}, location: { href: '' }, close: vi.fn() }
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(pestana as unknown as Window)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    const paso3 = await alPaso3()
-
-    fireEvent.click(boton(paso3, 'Abrir WhatsApp'))
-
-    expect(marcarGuiaVista).toHaveBeenCalledTimes(1)
-    expect(abrir).toHaveBeenCalledWith('', '_blank')
-    expect(activarWhatsapp).toHaveBeenCalledTimes(1)
-    const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
-    expect(ventana.open).toBe(true)
-    await waitFor(() => expect(pestana.location.href).toBe('https://wa.me/51928439930?text=Hola'))
-    expect(pestana.opener).toBeNull()
-    expect(await within(ventana).findByText(/Te abrimos WhatsApp\. Envía el mensaje desde el/)).toBeTruthy()
-    await waitFor(() => expect(guia()).toBeNull())
-  })
-
-  it('sin chat que abrir (el navegador bloqueó la pestaña), quedan los ajustes con «Ábrelo desde aquí»', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-
-    fireEvent.click(boton(await alPaso3(), 'Abrir WhatsApp'))
-
-    const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
-    expect(ventana.open).toBe(true)
-    const enlace = await within(ventana).findByRole('link', { name: 'Ábrelo desde aquí' })
-    expect(enlace.getAttribute('href')).toBe('https://wa.me/51928439930?text=Hola')
-    await waitFor(() => expect(guia()).toBeNull())
-  })
-
-  it('QA-08 · sin pestaña, cerrar con la × los ajustes que abrió «Abrir WhatsApp» devuelve el foco a la campana, no al <body>', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    fireEvent.click(boton(await alPaso3(), 'Abrir WhatsApp'))
-    const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
-    await within(ventana).findByRole('link', { name: 'Ábrelo desde aquí' })
-    await waitFor(() => expect(guia()).toBeNull())
-
-    // El clic en la × la enfoca; cerrada la ventana, el foco sigue en ella, conectada y oculta.
-    const cruz = within(ventana).getByRole('button', { name: 'Cerrar' })
-    cruz.focus()
-    fireEvent.click(cruz)
-    expect(ventana.open).toBe(false)
-    expect(document.activeElement).toBe(cruz)
-
-    // A la campana y no a la tuerca del panel que se está yendo (sigue montado mientras sale).
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Avisos/ })))
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tus avisos' })).toBeNull())
-  })
-
-  it('QA-09 · un número de otro país también va enmascarado en la guía; la ventana de ajustes lo sigue enseñando entero', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO', numero: '+34612345678' }),
-    })
-    const paso3 = await alPaso3({ numero: '+34612345678' })
-
-    expect(within(paso3).getByText('+346•••••678').closest('p')?.textContent).toBe(
-      'Envía el mensaje desde tu número +346•••••678.',
-    )
-    expect(within(paso3).queryByText(/612345678/)).toBeNull()
-
-    fireEvent.click(boton(paso3, 'Abrir WhatsApp'))
-
-    const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
-    expect(await within(ventana).findByText(/Te abrimos WhatsApp\. Envía el mensaje desde el/)).toBeTruthy()
-    expect(within(ventana).getAllByText('+34612345678').length).toBeGreaterThan(0)
-  })
-
-  it('sin chat que abrir (el número ya estaba comprobado y se enciende con un clic), quedan los ajustes con el resultado', async () => {
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'ACTIVADO',
-      enlace: null,
-      confirmacionEnviada: true,
-      notificaciones: notificaciones({ estado: 'ACTIVO', numero: '+51 9•• ••• 321', comprobado: true }),
-    })
-
-    fireEvent.click(boton(await alPaso3({ comprobado: true }), 'Abrir WhatsApp'))
-
-    // Comprobado, el backend no contesta con el chat: no se pide pestaña.
-    expect(abrir).not.toHaveBeenCalled()
-    const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
-    expect(ventana.open).toBe(true)
-    expect(await within(ventana).findByText(/Te enviamos un mensaje para confirmarlo\./)).toBeTruthy()
     expect(marcarGuiaVista).toHaveBeenCalledTimes(1)
   })
 })

@@ -406,25 +406,31 @@ export interface EtapaDeMiRecorrido {
  *
  *   SIN_NUMERO  la cuenta no tiene celular.
  *   ACTIVO      el interruptor está encendido: recibe los avisos de todos sus procesos.
- *   ESPERANDO   se le abrió el chat y todavía no escribió desde su número.
- *   NO_LLEGO    pasaron 24 horas y el mensaje nunca llegó.
  *   APAGADO     lo demás; `porBaja` dice si fue por escribir BAJA.
+ *
+ * Desde el 09/12/2026 se enciende siempre con un clic: ya no hay mensaje que esperar, ni
+ * `ESPERANDO` ni `NO_LLEGO`.
  */
-export type EstadoWhatsapp = 'SIN_NUMERO' | 'APAGADO' | 'ESPERANDO' | 'NO_LLEGO' | 'ACTIVO'
+export type EstadoWhatsapp = 'SIN_NUMERO' | 'APAGADO' | 'ACTIVO'
 
 export interface WhatsappDeLaCuenta {
   /** Sin beta (o sin bot) no hay fila de WhatsApp, ni puntito en la tuerca, ni paso 3 en la guía. */
   disponible: boolean
   estado: EstadoWhatsapp
-  /** «+51 987 654 321»; enmascarado en `ACTIVO`; `null` sin número. */
+  /** «+51 987 654 321», entero: encendido es el de «Te llegan al…»; `null` sin número. */
   numero: string | null
-  /** Esta cuenta ya escribió desde ese número: se activa con un clic. */
+  /** Esta cuenta ya tuvo WhatsApp vinculado con ese número. No cambia cómo se activa: un clic. */
   comprobado: boolean
   porBaja: boolean
   /** El día de la BAJA en Lima, «2026-11-12». */
   bajaEn: string | null
-  /** Tuvo WhatsApp en otro número y el de ahora está sin comprobar. */
+  /** Tuvo WhatsApp en otro número y el de ahora nunca se vinculó. */
   cambioDeNumero: boolean
+  /**
+   * El chat del bot (`wa.me`) con «Hola, tengo una duda sobre mi postulación» ya escrito: el de
+   * «¿Tienes dudas?». Solo viene en `ACTIVO`; puede faltar contra un backend anterior.
+   */
+  chatDeDudas?: string | null
 }
 
 /**
@@ -449,13 +455,12 @@ export interface Notificaciones {
 }
 
 /**
- * Lo que contesta encender WhatsApp: `ACTIVADO` (con un clic, ya recibe) o
- * `POR_MENSAJE` (tiene que escribir desde su número, y `enlace` es el chat).
+ * Lo que contesta encender WhatsApp: siempre `ACTIVADO`, con un clic; ya recibe. No trae
+ * ningún chat que abrir.
  */
 export interface ActivacionWhatsapp {
-  resultado: 'ACTIVADO' | 'POR_MENSAJE'
-  enlace: string | null
-  /** El bot le manda un mensaje para confirmarlo. */
+  resultado: 'ACTIVADO'
+  /** El bot le manda un WhatsApp para confirmarlo; sin procesos vivos, no se le manda nada. */
   confirmacionEnviada: boolean
   notificaciones: Notificaciones
 }

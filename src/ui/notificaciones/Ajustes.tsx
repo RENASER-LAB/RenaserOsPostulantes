@@ -11,19 +11,23 @@
  * Lo que se pinta lo decide el backend (`GET /notificaciones`); aquí solo vive lo que dura
  * un clic: «Activando…», el fallo del bot y la confirmación recién llegada.
  *
- * WhatsApp se enciende por dos caminos, y el backend elige cuál:
+ * WhatsApp se enciende **siempre con un clic** (09/12/2026, spec whatsapp-con-un-interruptor),
+ * haya escrito o no alguna vez al bot desde ese número: queda encendido y, si el bot lo
+ * confirma, le llega un WhatsApp. **Activar no abre ningún chat**: el camino por mensaje
+ * («Envía el mensaje…», «No nos llegó tu mensaje») desapareció. Los seis estados de la fila:
  *
- *   - **con un clic**, si esta cuenta ya escribió desde ese número: queda activo y al
- *     candidato le llega un mensaje para confirmarlo;
- *   - **con mensaje**, si el número está sin comprobar: se le abre el chat del bot con el
- *     mensaje ya escrito y queda activo cuando lo envía.
+ *   - apagado: el interruptor gris y el texto del consentimiento (o el de la BAJA);
+ *   - activando: encendido, atenuado y quieto, con «Activando…»;
+ *   - recién activado: verde, «Te mandamos un WhatsApp para confirmarlo.» y el recuadro
+ *     «Te llegan al +51 … · Cambiar número»;
+ *   - encendido: lo mismo sin la línea de la confirmación;
+ *   - error del bot: apagado y «No pudimos activarlo…» en rojo;
+ *   - sin celular: el campo y «Guardar», sin interruptor.
  *
- * ⚠️ **La pestaña del chat se abre ANTES del `await`** cuando se espera el camino con
- * mensaje: después, el navegador ya no la cuenta como parte del clic y la bloquea —Safari
- * siempre—. Por eso `abrirYActivar` (el «Activar WhatsApp» de la guía) es síncrono hasta
- * pedir la pestaña. Si el bot no conocía un número que creíamos comprobado, el chat se abre
- * igual desde un enlace a la vista. En la aplicación de Android se navega y el sistema se lo
- * da a WhatsApp.
+ * «¿Tienes dudas?» es un bloque aparte, bajo los tres canales, y solo sale con WhatsApp
+ * encendido: abre el chat del bot con «Hola, tengo una duda sobre mi postulación» ya escrito.
+ * Escribir ahí no cambia el interruptor. En la aplicación de Android se navega y el sistema se
+ * lo da a WhatsApp.
  *
  * En el teléfono la ventana se pinta como la hoja inferior de la campana, con una flecha
  * «Volver a tus avisos» en vez de la ×: es la misma hoja que cambia de contenido.
@@ -71,13 +75,15 @@ export function useNotificaciones(activa = true) {
   return useQuery({ queryKey: CLAVE_NOTIFICACIONES, queryFn: misNotificaciones, enabled: activa })
 }
 
+export const CONFIRMACION_ENVIADA = 'Te mandamos un WhatsApp para confirmarlo.'
+
 /**
- * El puntito verde de la tuerca: WhatsApp se puede activar y no está encendido ni esperando
- * su mensaje (apagado, sin número, no llegó, por BAJA o con un número nuevo). Nunca un texto.
+ * El puntito verde de la tuerca: WhatsApp se puede activar y no está encendido (apagado, sin
+ * número, por BAJA o con un número nuevo). Nunca un texto.
  */
 export function whatsappPorActivar(datos: Notificaciones | undefined): boolean {
   if (!datos?.whatsapp.disponible) return false
-  return datos.whatsapp.estado !== 'ACTIVO' && datos.whatsapp.estado !== 'ESPERANDO'
+  return datos.whatsapp.estado !== 'ACTIVO'
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic']
@@ -100,8 +106,11 @@ function codigoDe(causa: unknown): string | undefined {
     : undefined
 }
 
-/** Lo que dura un clic en la fila de WhatsApp. */
-type Fase = 'reposo' | 'activando' | 'fallo' | 'confirmado'
+/**
+ * Lo que dura un clic en la fila de WhatsApp. `fallo` es el de activar (el interruptor vuelve
+ * a apagado); `falloAlApagar`, el de apagar (sigue encendido).
+ */
+type Fase = 'reposo' | 'activando' | 'apagando' | 'fallo' | 'falloAlApagar' | 'confirmado'
 
 /** Lo que la campana y la guía le piden a la ventana. */
 export interface ManejoDeAjustes {
@@ -129,29 +138,13 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
   const campoNumero = useRef<HTMLInputElement>(null)
   const idTitulo = useId()
   const [fase, setFase] = useState<Fase>('reposo')
-  const [enlaceSinAbrir, setEnlaceSinAbrir] = useState<string | null>(null)
   const [alNumero, setAlNumero] = useState(false)
   const { key: laRuta } = useLocation()
 
   /*
-    Esperando su mensaje: al volver a esta pestaña —lo normal después de escribir en
-    WhatsApp— se pregunta otra vez, para que «WhatsApp activo» salga sin recargar. Vale
-    también con la ventana cerrada: el puntito de la tuerca se apaga solo.
-  */
-  const esperando = datos?.whatsapp.estado === 'ESPERANDO'
-  useEffect(() => {
-    if (!esperando) return undefined
-    const alVolver = () => {
-      if (document.visibilityState === 'visible') void cache.invalidateQueries({ queryKey: CLAVE_NOTIFICACIONES })
-    }
-    document.addEventListener('visibilitychange', alVolver)
-    return () => document.removeEventListener('visibilitychange', alVolver)
-  }, [esperando, cache])
-
-  /*
     La ventana vive en la cabecera y no se va con la pantalla: si se cambia de ruta con ella
     abierta, se cierra. Si no, se quedaría encima del destino con todo lo de debajo inerte, y
-    «Cámbialo en Mi cuenta» llegaría al celular sin poder ponerle el foco.
+    «Cambiar número» llegaría al celular sin poder ponerle el foco.
   */
   useEffect(() => {
     if (ventana.current?.open) ventana.current.close()
@@ -184,40 +177,15 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
     ventana.current?.close()
   }
 
-  /** Lleva al chat: la pestaña ya pedida, la aplicación, o el enlace a la vista. */
-  function abrirChat(enlace: string, pestana: Window | null) {
-    if (esLaAplicacion()) {
-      window.location.href = enlace
-      return
-    }
-    if (pestana) {
-      pestana.opener = null
-      pestana.location.href = enlace
-      return
-    }
-    setEnlaceSinAbrir(enlace)
-  }
-
+  /** Un clic, sin abrir ningún chat: lo enciende y dice si el bot le mandó la confirmación. */
   async function activar() {
-    if (fase === 'activando') return
-    // Lo último que se sabe, y no lo del último pintado: la guía llama aquí en el mismo clic.
-    const ahora = cache.getQueryData<Notificaciones>(CLAVE_NOTIFICACIONES) ?? datos
-    setEnlaceSinAbrir(null)
-    // Sin comprobar, el backend contestará con el enlace al chat: la pestaña se pide ya.
-    const pestana = ahora && !ahora.whatsapp.comprobado && !esLaAplicacion() ? window.open('', '_blank') : null
+    if (fase === 'activando' || fase === 'apagando') return
     setFase('activando')
     try {
       const hecho = await activarWhatsapp()
       await guardar(hecho.notificaciones)
-      if (hecho.resultado === 'POR_MENSAJE' && hecho.enlace) {
-        abrirChat(hecho.enlace, pestana)
-        setFase('reposo')
-      } else {
-        pestana?.close()
-        setFase(hecho.confirmacionEnviada ? 'confirmado' : 'reposo')
-      }
+      setFase(hecho.confirmacionEnviada ? 'confirmado' : 'reposo')
     } catch (causa) {
-      pestana?.close()
       const codigo = codigoDe(causa)
       if (codigo === 'SIN_CELULAR' || codigo === 'NO_DISPONIBLE') {
         // El servidor sabe algo que esta pantalla no: se vuelve a pedir y la fila cambia sola.
@@ -230,13 +198,13 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
   }
 
   async function apagar() {
-    setFase('activando')
-    setEnlaceSinAbrir(null)
+    if (fase === 'activando' || fase === 'apagando') return
+    setFase('apagando')
     try {
       await guardar(await apagarWhatsapp())
       setFase('reposo')
     } catch {
-      setFase('fallo')
+      setFase('falloAlApagar')
     }
   }
 
@@ -260,7 +228,7 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
       onClose={() => {
         setAbierta(false)
         setAlNumero(false)
-        if (fase !== 'activando') setFase('reposo')
+        if (fase !== 'activando' && fase !== 'apagando') setFase('reposo')
         alCerrar?.()
       }}
       onClick={(e) => {
@@ -320,7 +288,6 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
               <FilaWhatsapp
                 whatsapp={datos.whatsapp}
                 fase={fase}
-                enlaceSinAbrir={enlaceSinAbrir}
                 campoNumero={campoNumero}
                 alActivar={() => void activar()}
                 alApagar={() => void apagar()}
@@ -347,9 +314,7 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
             />
           </div>
 
-          <p className={estilos.pie}>
-            Te avisamos cuando cambia tu proceso o cuando te toca hacer algo. Nunca publicidad.
-          </p>
+          {datos.whatsapp.disponible && <TienesDudas whatsapp={datos.whatsapp} fase={fase} />}
         </>
       )}
     </dialog>
@@ -361,7 +326,6 @@ export function VentanaDeAjustes({ ref, alVolverALosAvisos, alCerrar }: PropsVen
 interface PropsFilaWhatsapp {
   whatsapp: WhatsappDeLaCuenta
   fase: Fase
-  enlaceSinAbrir: string | null
   /** El campo del celular, para llevarle el foco cuando la guía abre la ventana sin número. */
   campoNumero: RefObject<HTMLInputElement | null>
   alActivar: () => void
@@ -369,18 +333,14 @@ interface PropsFilaWhatsapp {
   alGuardarNumero: () => void
 }
 
-function FilaWhatsapp({
-  whatsapp,
-  fase,
-  enlaceSinAbrir,
-  campoNumero,
-  alActivar,
-  alApagar,
-  alGuardarNumero,
-}: PropsFilaWhatsapp) {
+function FilaWhatsapp({ whatsapp, fase, campoNumero, alActivar, alApagar, alGuardarNumero }: PropsFilaWhatsapp) {
   const { estado, numero } = whatsapp
-  const encendido = estado === 'ACTIVO' || estado === 'ESPERANDO'
   const sinNumero = estado === 'SIN_NUMERO'
+  const ocupado = fase === 'activando' || fase === 'apagando'
+  // Mientras se activa, el interruptor ya se ve encendido; mientras se apaga, ya apagado.
+  const encendido = fase === 'activando' || (estado === 'ACTIVO' && fase !== 'apagando')
+  // Encendido de verdad: lo que dice el servidor, no lo que se está pidiendo.
+  const activo = estado === 'ACTIVO' && !ocupado
 
   let nota: ReactNode
   if (fase === 'activando') {
@@ -391,46 +351,32 @@ function FilaWhatsapp({
         {NO_SE_PUDO_ACTIVAR}
       </p>
     )
+  } else if (fase === 'apagando') {
+    nota = null
   } else if (sinNumero) {
     nota = <AltaDeNumero campo={campoNumero} alGuardar={alGuardarNumero} />
-  } else if (estado === 'ESPERANDO') {
+  } else if (activo) {
     nota = (
-      <p className={`${estilos.nota} ${estilos.notaAviso}`}>
-        Te abrimos WhatsApp. Envía el mensaje desde el <span className={estilos.numero}>{numero}</span> para
-        terminar.
-        {enlaceSinAbrir && (
-          <>
-            {' '}
-            Tu navegador no abrió WhatsApp.{' '}
-            <a href={enlaceSinAbrir} target="_blank" rel="noreferrer">
-              Ábrelo desde aquí
-            </a>
-            .
-          </>
+      <>
+        {fase === 'confirmado' && (
+          <p className={`${estilos.nota} ${estilos.notaBien}`} role="status">
+            {CONFIRMACION_ENVIADA}
+          </p>
         )}
-      </p>
-    )
-  } else if (estado === 'NO_LLEGO') {
-    nota = (
-      <p className={`${estilos.nota} ${estilos.notaFallo}`} role="alert">
-        No nos llegó tu mensaje desde el <span className={estilos.numero}>{numero}</span>.{' '}
-        <button type="button" className={estilos.enlace} onClick={alActivar}>
-          Reintentar
-        </button>
-      </p>
-    )
-  } else if (estado === 'ACTIVO') {
-    nota = (
-      <p className={estilos.nota}>
-        {fase === 'confirmado' && 'Te enviamos un mensaje para confirmarlo. '}
-        Te avisamos de todos tus procesos y puedes escribirnos tus dudas.
-      </p>
-    )
-  } else if (whatsapp.cambioDeNumero && !whatsapp.comprobado) {
-    nota = (
-      <p className={`${estilos.nota} ${estilos.notaAviso}`}>
-        Cambiaste tu número. Actívalo y envía un mensaje desde el nuevo para comprobarlo.
-      </p>
+        {fase === 'falloAlApagar' && (
+          <p className={`${estilos.nota} ${estilos.notaFallo}`} role="alert">
+            No pudimos apagarlo. Vuelve a intentarlo en un momento.
+          </p>
+        )}
+        <p className={estilos.destino}>
+          <span>
+            Te llegan al <strong className={estilos.numero}>{numero}</strong>
+          </span>
+          <Link to={rutas.celularDeLaCuenta()} className={estilos.cambiarNumero}>
+            Cambiar número
+          </Link>
+        </p>
+      </>
     )
   } else if (whatsapp.porBaja) {
     const dia = diaCorto(whatsapp.bajaEn)
@@ -441,21 +387,11 @@ function FilaWhatsapp({
       </p>
     )
   } else {
-    nota = (
-      <p className={estilos.nota}>
-        {CONSENTIMIENTO_WHATSAPP_CUENTA}
-        {!whatsapp.comprobado && (
-          <>
-            {' '}
-            ¿No es tu número? <Link to={rutas.celularDeLaCuenta()}>Cámbialo en Mi cuenta</Link>.
-          </>
-        )}
-      </p>
-    )
+    nota = <p className={estilos.nota}>{CONSENTIMIENTO_WHATSAPP_CUENTA}</p>
   }
 
   return (
-    <div className={`${estilos.canal} ${estilos.canalWhatsapp}`} data-encendido={estado === 'ACTIVO' || undefined}>
+    <div className={`${estilos.canal} ${estilos.canalWhatsapp}`} data-encendido={activo || undefined}>
       <span className={estilos.sello}>
         <IconoWhatsapp tamano={18} />
       </span>
@@ -463,7 +399,8 @@ function FilaWhatsapp({
         <p className={estilos.nombre}>
           WhatsApp <span className={estilos.recomendado}>Recomendado</span>
         </p>
-        <p className={`${estilos.detalle} ${estilos.numero}`}>{sinNumero ? 'Sin número' : numero}</p>
+        {/* Encendido, el número va en su recuadro («Te llegan al…»): aquí no se repite. */}
+        {!activo && <p className={`${estilos.detalle} ${estilos.numero}`}>{sinNumero ? 'Sin número' : numero}</p>}
       </div>
       {sinNumero ? (
         <span />
@@ -474,13 +411,48 @@ function FilaWhatsapp({
           className={`${estilos.interruptor} ${estilos.interruptorVerde}`}
           aria-checked={encendido}
           aria-label="Notificaciones por WhatsApp"
-          aria-busy={fase === 'activando' || undefined}
-          disabled={fase === 'activando'}
-          onClick={encendido ? alApagar : alActivar}
+          aria-busy={ocupado || undefined}
+          disabled={ocupado}
+          onClick={estado === 'ACTIVO' ? alApagar : alActivar}
         />
       )}
       {nota}
     </div>
+  )
+}
+
+/**
+ * «¿Tienes dudas?»: aparte del interruptor y solo con WhatsApp encendido —ni apagado, ni
+ * activando, ni con el error, ni sin celular—. Abre el chat del bot con el mensaje ya escrito;
+ * escribir ahí no enciende ni apaga nada.
+ */
+function TienesDudas({ whatsapp, fase }: { whatsapp: WhatsappDeLaCuenta; fase: Fase }) {
+  const idTitulo = useId()
+  const chat = whatsapp.chatDeDudas
+  if (whatsapp.estado !== 'ACTIVO' || !chat || fase === 'activando' || fase === 'apagando') return null
+  return (
+    <section className={estilos.dudas} aria-labelledby={idTitulo}>
+      <div>
+        <h3 id={idTitulo} className={estilos.dudasTitulo}>
+          ¿Tienes dudas?
+        </h3>
+        <p className={estilos.dudasTexto}>Escríbenos por WhatsApp.</p>
+      </div>
+      <a
+        className={estilos.abrirChat}
+        href={chat}
+        target="_blank"
+        rel="noreferrer"
+        onClick={(evento) => {
+          // En la aplicación de Android se navega y el sistema se lo da a WhatsApp.
+          if (!esLaAplicacion()) return
+          evento.preventDefault()
+          window.location.href = chat
+        }}
+      >
+        Abrir chat <span aria-hidden="true">↗</span>
+      </a>
+    </section>
   )
 }
 

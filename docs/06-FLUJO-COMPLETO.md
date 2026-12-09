@@ -528,9 +528,12 @@ aviso llega también a la campana. **Si no la empieza, se le recuerda**: a las
 **Y por WhatsApp, si lo encendió** (beta solo de RENASER y apagada). Desde el
 24/11/2026 (V92) se enciende una vez para toda la cuenta en «Ajustes de avisos» —la
 tuerca del panel de la campana— y vale para todos sus procesos, también los que
-vengan: postular con WhatsApp encendido vincula la postulación sola. Con el
-número ya comprobado se activa con un clic —también tras escribir BAJA—; si no,
-se le abre el chat y queda activo cuando escribe desde él. Cuando le toca algo
+vengan: postular con WhatsApp encendido vincula la postulación sola. Desde el
+09/12/2026 (V100) se activa siempre con un clic, sin escribir antes al bot
+—también tras escribir BAJA—: el bot le manda un WhatsApp para confirmarlo y,
+con WhatsApp encendido, «¿Tienes dudas?» le abre el chat del bot. Hasta ese
+día, con un número que nunca había escrito, se le abría el chat y quedaba activo
+solo cuando escribía desde él. Cuando le toca algo
 —la prueba disponible, elegir fecha, empezar la validación— se lo dice también
 por ahí, además del correo y la campana. Nunca recordatorios ni cierres.
 

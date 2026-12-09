@@ -136,7 +136,7 @@ export function Campana() {
   const enGuia = guiaPedida && paso !== null && datos !== undefined
 
   /*
-    Al cambiar de ruta, el panel se cierra: vale para un aviso, para «Cámbialo en Mi cuenta»
+    Al cambiar de ruta, el panel se cierra: vale para un aviso, para «Cambiar número»
     de los ajustes y para cualquier otro camino. La guía no: ella decide cuándo se abre.
   */
   const { key: laRuta } = useLocation()
@@ -220,7 +220,7 @@ export function Campana() {
     setAbierta(siguiente >= 2)
   }
 
-  /** Saltada, «Ahora no», «Entendido», Esc, «Activar WhatsApp» o «Abrir WhatsApp»: vista, aquí y en el servidor. */
+  /** Saltada, «Ahora no», «Entendido», Esc o «Activar WhatsApp»: vista, aquí y en el servidor. */
   function darLaGuiaPorVista() {
     // Que no se guarde no es para tanto: saldría otra vez en la próxima visita.
     marcarGuiaVista().catch(() => undefined)
@@ -238,10 +238,8 @@ export function Campana() {
 
   /*
     «Activar WhatsApp» del paso 3: abre los ajustes y lo enciende como el
-    interruptor, en el mismo clic (la pestaña del chat se pide antes de esperar a
-    nadie). Sin celular, los ajustes se abren en su campo. Esperando su mensaje,
-    «Abrir WhatsApp» pasa por aquí igual: el backend renueva la espera y vuelve a
-    dar el chat; si no hay chat que abrir, quedan los ajustes a la vista.
+    interruptor, con un clic y sin abrir ningún chat (09/12/2026). Sin celular,
+    los ajustes se abren en su campo.
   */
   function activarDesdeLaGuia() {
     const sinNumero = datos?.whatsapp.estado === 'SIN_NUMERO'

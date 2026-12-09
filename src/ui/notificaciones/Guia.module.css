@@ -151,11 +151,6 @@
   color: var(--tinta2);
 }
 
-.numero {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -241,11 +236,6 @@
   font-size: var(--t-micro);
   line-height: 1.5;
   color: var(--tinta3);
-}
-
-/* «Abrir WhatsApp», esperando su mensaje: sin consentimiento debajo, «Ahora no» se aparta un poco. */
-.activar + .botones {
-  margin-top: var(--e2);
 }
 
 @media (max-width: 30rem) {

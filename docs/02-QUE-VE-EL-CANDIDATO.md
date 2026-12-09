@@ -213,8 +213,8 @@ Lleva la cabecera y el pie del portal también sin cuenta. Un backend anterior a
 
 **El celular (13/10/2026).** «Celular (WhatsApp)» va justo después del correo, con el **+51
 dibujado dentro de la caja**: nueve cifras que empiezan por 9, o el número entero con su prefijo
-si es de otro país («+34 612 345 678» o «0034…»). Es el número desde el que escribirá al bot de
-WhatsApp (2.6b), y por eso lo dice la etiqueta. **Desde la V92 es de una sola cuenta**: si ya lo usa
+si es de otro país («+34 612 345 678» o «0034…»). Es el número al que le llegarán los avisos por
+WhatsApp si los enciende (2.6b), y por eso lo dice la etiqueta. **Desde la V92 es de una sola cuenta**: si ya lo usa
 otra, «Ese número ya está en otra cuenta. Usa otro o entra con esa cuenta.» junto al campo.
 
 **El campo no deja escribirlo mal** (12/11/2026, `src/ui/campos/CampoCelular.tsx`, el mismo en
@@ -520,38 +520,54 @@ mensaje flotante**, aunque la spec y su maqueta los dibujan: se cambiaron tras l
 invitación es el paso 3 de la guía de la primera vez (abajo). El porqué, en
 [BITACORA-2026-11](BITACORA-2026-11.md).
 
-**El puntito verde de la tuerca** sale cuando WhatsApp está disponible y se puede activar —apagado,
-sin número, no llegó, por BAJA o con un número nuevo— y nunca con WhatsApp activo o esperando su
-mensaje. No lleva texto: el nombre de la tuerca no cambia.
+**El puntito verde de la tuerca** sale cuando WhatsApp está disponible y no está encendido
+—apagado, sin número, por BAJA o con un número nuevo— y nunca con WhatsApp activo. No lleva texto:
+el nombre de la tuerca no cambia.
+
+**Desde el 09/12/2026 (V100) la fila de WhatsApp solo enciende o apaga** (spec
+`whatsapp-con-un-interruptor`, en `specs/` del backend). Ya no existen «Te abrimos
+WhatsApp. Envía el mensaje…» ni «No nos llegó tu mensaje»: quien se quedó esperando su mensaje
+antes de ese día lo ve apagado, con el texto normal, y lo enciende con un clic como cualquiera.
 
 | `whatsapp.estado` | Tuerca | Fila de WhatsApp en la ventana |
 |---|---|---|
-| `SIN_NUMERO` | Con puntito | Sin interruptor: «Agrega tu celular para recibir avisos por WhatsApp.», el campo y «Guardar» (el mismo guardado que «Mi cuenta») |
-| `APAGADO` | Con puntito | Interruptor apagado y el consentimiento: «Al activarlo aceptas recibir por WhatsApp las novedades de tus procesos. Escribe BAJA cuando quieras dejarlo.» (con el número sin comprobar, también «¿No es tu número? Cámbialo en Mi cuenta.»). Por BAJA: «Lo apagaste escribiendo BAJA el 12 nov. Actívalo y vuelves a recibir…». Tras cambiar el número: «Cambiaste tu número. Actívalo y envía un mensaje desde el nuevo para comprobarlo.» |
-| `ESPERANDO` | Limpia | Interruptor encendido y «Te abrimos WhatsApp. Envía el mensaje desde el +51 … para terminar.» |
-| `NO_LLEGO` | Con puntito | Interruptor apagado y «No nos llegó tu mensaje desde el +51 …. Reintentar» |
-| `ACTIVO` | Limpia | Interruptor verde, el número enmascarado y «Te avisamos de todos tus procesos y puedes escribirnos tus dudas.» (recién activado con un clic, antes: «Te enviamos un mensaje para confirmarlo.») |
+| `SIN_NUMERO` | Con puntito | Sin interruptor: «Agrega tu celular para recibir avisos por WhatsApp.», el campo y «Guardar» (el mismo guardado que «Mi cuenta»); al guardarlo aparece el interruptor apagado |
+| `APAGADO` | Con puntito | Interruptor gris, su número debajo del nombre y el consentimiento: «Al activarlo aceptas recibir por WhatsApp las novedades de tus procesos. Escribe BAJA cuando quieras dejarlo.» (también tras cambiar el número). Por BAJA: «Lo apagaste escribiendo BAJA el 12 nov. Actívalo y vuelves a recibir…» |
+| `ACTIVO` | Limpia | Interruptor verde y un recuadro «Te llegan al **+51 987 654 321**» —el número entero, el que recibe los avisos— con «Cambiar número», que lleva al celular de «Mi cuenta». Recién activado, y solo si el bot dice que le mandó la confirmación, encima en verde: «Te mandamos un WhatsApp para confirmarlo.» |
+
+**«¿Tienes dudas?»** es un bloque aparte, bajo los tres canales, con la bruma del azul de acción
+de fondo: el título, «Escríbenos por WhatsApp.» y el botón con contorno «Abrir chat ↗», que abre
+el chat del bot en otra pestaña con «Hola, tengo una duda sobre mi postulación» ya escrito (en la aplicación de Android se navega y el
+sistema se lo da a WhatsApp). **Solo sale con WhatsApp encendido**: ni apagado, ni mientras se
+activa, ni con el error, ni sin celular. Escribir ahí no cambia el interruptor; como su número ya
+está vinculado, el bot le atiende como postulante.
 
 **En el teléfono** (≤ 30rem) la campana abre una hoja inferior a todo el ancho, con su asa y un
 velo detrás; la tuerca mide 44 px. Los ajustes se pintan como la misma hoja, con una flecha
 «Volver a tus avisos» en lugar de la ×, que devuelve a la hoja de avisos con el foco en la tuerca.
 
 **Al cerrar** la ventana, el foco vuelve a la tuerca si el panel sigue abierto, o a la campana.
-**Al cambiar de ruta** —un aviso, «Cámbialo en Mi cuenta» o el «atrás» del navegador— el panel y
+**Al cambiar de ruta** —un aviso, «Cambiar número» o el «atrás» del navegador— el panel y
 la ventana se cierran: si no, se quedarían encima del destino con todo lo de debajo inerte.
 
-**Encenderlo** tiene dos caminos, y los elige el backend:
+**Encenderlo es siempre un clic** (desde el 09/12/2026), haya escrito o no alguna vez al bot desde
+ese número, también tras escribir BAJA: el interruptor se ve encendido, atenuado y quieto con
+«Activando…», y queda activo **sin abrir ningún chat**. Lo que pasa detrás: el backend firma su
+consentimiento y le pide al bot que vincule sus procesos vivos; el bot le manda un WhatsApp de
+confirmación, como mucho uno cada 24 horas por número, y por eso «Te mandamos un WhatsApp para
+confirmarlo» solo sale cuando el bot dice que lo mandó: apagar y volver a encender antes de que
+pasen 24 horas no lo repite. **Sin procesos vivos** queda encendido sin mandar nada; su próxima postulación se vincula
+sola y, si el bot nunca habló con ese número, lo primero que le llega es esa confirmación. Hasta el
+09/12/2026, con un número que nunca había escrito, se abría el chat del bot y quedaba activo solo
+cuando enviaba el mensaje.
 
-- **Con un clic**, si esta cuenta ya escribió alguna vez desde ese número (también tras escribir
-  BAJA): «Activando…» y queda activo sin abrir nada; al candidato le llega un mensaje de
-  confirmación.
-- **Con mensaje**, si el número está sin comprobar: se abre el chat del bot con el mensaje ya
-  escrito y queda activo cuando lo envía. ⚠️ La pestaña se pide antes de esperar al servidor —si
-  no, el navegador la bloquea—; si no la dio, «Tu navegador no abrió WhatsApp. Ábrelo desde aquí.».
-  En la aplicación de Android se navega. Al volver a la pestaña se vuelve a pedir el estado.
+Si el bot falla, no contesta o no conoce el número: el interruptor vuelve a apagado con «No pudimos
+activarlo. Vuelve a intentarlo en un momento.» en rojo, y no cambia nada. **Apagarlo** cierra todos
+sus vínculos; volver a encenderlo es con un clic.
 
-Si el bot falla: «No pudimos activarlo. Vuelve a intentarlo en un momento.», y no cambia nada.
-**Apagarlo** cierra todos sus vínculos; volver a encenderlo es con un clic.
+⚠️ Nadie comprueba que el número tenga WhatsApp o sea de esa persona: si no lo tiene, queda encendido
+y no le llega nada; si es de otra, le llega a ella. Por eso el número va entero con el interruptor
+encendido. Detectarlo desde los estados de entrega de Meta quedó para después.
 
 **Correo y En el portal** vienen encendidos. Al apagarlos se dice debajo qué deja de llegar: «No te
 llegarán por correo los plazos de tus pruebas. Los verás aquí, en el portal.» y «La campana dejará
@@ -570,21 +586,17 @@ y un anillo azul claro alrededor de lo señalado, y una burbuja con su pico):
    [Siguiente].
 3. «Recibe tus avisos por WhatsApp» / «Y pregúntanos tus dudas. Correo y portal ya están
    encendidos.», el botón verde «Activar WhatsApp» con el consentimiento debajo, y [Atrás]
-   [Ahora no]. «Activar WhatsApp» abre los ajustes y lo enciende como el interruptor (sin número,
-   abre los ajustes con el foco en el campo del celular).
+   [Ahora no]. «Activar WhatsApp» abre los ajustes y lo enciende como el interruptor: un clic, sin
+   abrir ningún chat (sin número, abre los ajustes con el foco en el campo del celular).
 
 Variantes: con WhatsApp ya activo, el paso 3 es «Todo listo» / «Te avisamos de todos tus procesos y
-puedes escribirnos tus dudas.» con un solo «Entendido». **Esperando su mensaje** (lo activó y aún
-no escribió), el paso 3 es «Termina de activar WhatsApp» / «Envía el mensaje desde tu número +51 9•• ••• 434.»
-(enmascarado como el de WhatsApp activo; la ventana lo sigue enseñando entero), el botón verde «Abrir WhatsApp» y [Ahora no], sin
-consentimiento (ya firmó). «Abrir WhatsApp» repite la activación de la ventana: abre los ajustes,
-el backend renueva la espera y vuelve a dar el chat, que se abre en la pestaña pedida en el mismo
-clic; si no hay chat que abrir (el navegador bloqueó la pestaña, o el número ya estaba comprobado y
-se enciende con un clic), quedan los ajustes a la vista con «Ábrelo desde aquí» o el resultado. Sin
-WhatsApp disponible hay solo dos pasos y el segundo termina en «Entendido».
+puedes escribirnos tus dudas.» con un solo «Entendido». Sin WhatsApp disponible hay solo dos pasos
+y el segundo termina en «Entendido». Hasta el 09/12/2026 había una tercera variante, «Termina de
+activar WhatsApp» con «Abrir WhatsApp», para quien esperaba enviar su mensaje: se fue con ese
+camino.
 
 **Sale una vez por cuenta**, en cualquier dispositivo: «Saltar guía», «Ahora no», «Activar
-WhatsApp», «Abrir WhatsApp», «Entendido» o Esc la dan por vista (`POST /portal/notificaciones/guia-vista`, y
+WhatsApp», «Entendido» o Esc la dan por vista (`POST /portal/notificaciones/guia-vista`, y
 `guiaVista` en el GET). Es un diálogo modal: el foco empieza en el botón principal de cada paso, no
 sale de la burbuja y al terminar vuelve a la campana. En el teléfono la burbuja va a todo el ancho
 bajo la cabecera y, en los pasos 2 y 3, encima de la hoja. Con movimiento reducido el foco cambia de

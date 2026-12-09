@@ -423,14 +423,15 @@ describe('la tuerca de los ajustes', () => {
     expect(tuerca.querySelector('[data-puntito]')).toBeNull()
   })
 
-  it('QA-05 · «Cámbialo en Mi cuenta» cierra los ajustes y el panel antes de que «Mi cuenta» se pinte', async () => {
+  it('QA-05 · AC-18 · «Cambiar número» cierra los ajustes y el panel antes de que «Mi cuenta» se pinte', async () => {
     ventanaAbiertaAlLlegar = null
+    estadoDeWhatsapp = 'ACTIVO'
     montarConRutas()
     fireEvent.click(await screen.findByRole('button', { name: 'Avisos' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Ajustes de avisos' }))
     const ventana = await screen.findByRole('dialog', { name: 'Ajustes de avisos' })
 
-    fireEvent.click(await within(ventana).findByRole('link', { name: 'Cámbialo en Mi cuenta' }))
+    fireEvent.click(await within(ventana).findByRole('link', { name: 'Cambiar número' }))
 
     await screen.findByText('Mi cuenta')
     expect(screen.getByLabelText('Dónde estoy').textContent).toBe('/perfil#celular')
