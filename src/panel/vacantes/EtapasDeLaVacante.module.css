@@ -72,8 +72,15 @@
 
 /*
  * La guía de la ⓘ se abre en su propia línea, debajo de la fila (`Guia.tsx` la mete a lo
- * ancho): por eso la fila envuelve.
+ * ancho): por eso la fila envuelve. En el DOM va justo tras la ⓘ, así que sin `order` partía
+ * la fila y empujaba las flechas a una tercera línea; con `order` baja al final y la casilla,
+ * la ⓘ y las flechas siguen en su línea.
  */
+.fila > [role='tooltip'] {
+  order: 1;
+  margin-bottom: var(--e3);
+}
+
 .fila {
   display: flex;
   flex-wrap: wrap;

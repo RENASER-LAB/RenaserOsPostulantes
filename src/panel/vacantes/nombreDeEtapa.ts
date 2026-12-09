@@ -2,9 +2,8 @@
  * Cómo se nombra una etapa en la configuración de la vacante, si no vale el nombre largo del
  * catálogo: «Perfil Integral» y no «Perfil Integral de Preselección».
  *
- * Es la regla de la tuerca de «Etapas de esta vacante» (`NOMBRE_EN_LA_TUERCA` en
- * `EtapasDeLaVacante.tsx`); la usan también las tablas de pesos para que las dos digan lo
- * mismo. ⚠️ Si cambia aquí, cambia allí: la tuerca todavía lleva su copia.
+ * La usan la tuerca de «Etapas de esta vacante» y las tablas de pesos: una sola lista, para
+ * que las dos digan siempre lo mismo.
  */
 export const NOMBRE_CORTO_DE_ETAPA: Readonly<Record<string, string>> = {
   PERFIL_INTEGRAL: 'Perfil Integral',
