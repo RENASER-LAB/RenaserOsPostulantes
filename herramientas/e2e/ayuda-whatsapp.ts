@@ -109,12 +109,21 @@ export interface CuerpoAlBot {
   nombre?: string
   vacante?: string
   texto?: string
-  /** Revocaciones: DEJAR_DE_RECIBIR, CAMBIO_CELULAR, PROCESO_TERMINADO o BORRADO_DATOS. */
+  /**
+   * Revocaciones: DEJAR_DE_RECIBIR, CAMBIO_CELULAR, PROCESO_TERMINADO o BORRADO_DATOS.
+   * Vinculaciones: ACTIVACION (encender en el portal) o NUEVA_POSTULACION.
+   */
   motivo?: string
+  /** Vinculaciones: las postulaciones que el bot vincula de una vez. */
+  postulaciones?: { postulacionRef: string; vacante?: string }[]
 }
 
+/**
+ * Lo que apunta el bot falso. Desde el 09/12/2026 encender en el portal es una `VINCULACION`
+ * con motivo ACTIVACION: ya no sale ninguna `ESPERA` al activar.
+ */
 export interface Llamada {
-  tipo: 'ESPERA' | 'AVISO' | 'REVOCACION'
+  tipo: 'ESPERA' | 'AVISO' | 'REVOCACION' | 'VINCULACION' | 'EVENTO' | 'RECORDATORIO'
   recibidaEn: string
   cuerpo: CuerpoAlBot
 }

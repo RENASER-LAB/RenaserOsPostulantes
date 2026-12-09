@@ -9,12 +9,9 @@
  *   1. «Aquí te avisamos de todo», con el foco en la campana.
  *   2. La campana se abre y el foco pasa a la tuerca: «Con la tuerca eliges por dónde».
  *   3. «Recibe tus avisos por WhatsApp», con el botón verde que abre los ajustes y lo enciende
- *      como el interruptor, con el mismo consentimiento debajo. Con WhatsApp esperando su
- *      mensaje, «Termina de activar WhatsApp»: el número al que le toca escribir (enmascarado), el botón
- *      verde «Abrir WhatsApp» —el mismo flujo que «Activar WhatsApp», que vuelve a dar el
- *      chat; si no hay chat que abrir, quedan los ajustes a la vista— y «Ahora no». Con
- *      WhatsApp ya activo, «Todo listo» y un solo «Entendido». Sin WhatsApp (la beta apagada)
- *      no hay paso 3, y el 2 termina en «Entendido».
+ *      como el interruptor —un clic, sin abrir ningún chat (09/12/2026)—, con el mismo
+ *      consentimiento debajo. Con WhatsApp ya activo, «Todo listo» y un solo «Entendido». Sin
+ *      WhatsApp (la beta apagada) no hay paso 3, y el 2 termina en «Entendido».
  *
  * Quién la pinta y quién decide cuándo: la campana (dueña del botón, la tuerca y la
  * ventana) lleva el paso; esto solo dibuja el foco y la burbuja, y avisa.
@@ -30,7 +27,6 @@
 
 import { useCallback, useId, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 import type { Notificaciones } from '@/api/tipos'
-import { enmascarado } from '@/dominio/celular'
 import { IconoPantalla, IconoSobre, IconoWhatsapp } from '@/ui/Iconos'
 import { useCorte } from '@/ui/useCorte'
 import { CONSENTIMIENTO_WHATSAPP_CUENTA } from './Ajustes'
@@ -50,7 +46,7 @@ interface PropsGuia {
   alIrA: (paso: PasoDeLaGuia) => void
   /** «Saltar guía», «Ahora no», «Entendido» o Esc: queda vista. */
   alTerminar: () => void
-  /** «Activar WhatsApp» o, esperando su mensaje, «Abrir WhatsApp»: queda vista y se abren los ajustes. */
+  /** «Activar WhatsApp»: queda vista, se abren los ajustes y se enciende como el interruptor. */
   alActivar: () => void
 }
 
@@ -175,7 +171,7 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
 
   const conWhatsapp = datos.whatsapp.disponible
   const total = conWhatsapp ? 3 : 2
-  const { estado, numero } = datos.whatsapp
+  const { estado } = datos.whatsapp
   const sobreLaTuerca = paso >= 2
 
   /*
@@ -350,43 +346,6 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
         <div className={`${estilos.botones} ${estilos.botonesAlFinal}`}>
           <button ref={principal} type="button" className={estilos.principal} onClick={alTerminar}>
             Entendido
-          </button>
-        </div>
-      </>
-    )
-  } else if (estado === 'ESPERANDO') {
-    /*
-      Ya lo activó y falta su mensaje. «Abrir WhatsApp» es el mismo «Activar WhatsApp» (la
-      campana abre los ajustes y lo enciende como el interruptor): el backend renueva la espera
-      y vuelve a dar el chat, que se abre en la pestaña pedida en este clic. Si no hay chat que
-      abrir —el navegador la bloqueó o el número ya estaba comprobado—, quedan a la vista los
-      ajustes, con su «Ábrelo desde aquí» o lo que haya cambiado. El número va enmascarado como
-      el de WhatsApp activo («+51 9•• ••• 434»): la burbuja sale sobre «Mis procesos», a la vista
-      de quien mire por encima del hombro. La ventana de ajustes lo sigue enseñando entero.
-    */
-    const suNumero = enmascarado(numero)
-    contenido = (
-      <>
-        <h2 id={idTitulo} className={estilos.titulo}>
-          Termina de activar WhatsApp
-        </h2>
-        <p className={estilos.texto}>
-          Envía el mensaje desde tu número
-          {suNumero ? (
-            <>
-              {' '}
-              <span className={estilos.numero}>{suNumero}</span>
-            </>
-          ) : null}
-          .
-        </p>
-        <button ref={principal} type="button" className={estilos.activar} onClick={alActivar}>
-          <IconoWhatsapp tamano={16} />
-          Abrir WhatsApp
-        </button>
-        <div className={`${estilos.botones} ${estilos.botonesAlFinal}`}>
-          <button type="button" className={estilos.secundario} onClick={alTerminar}>
-            Ahora no
           </button>
         </div>
       </>

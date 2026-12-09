@@ -23,6 +23,8 @@ import { ponerLaBeta } from './ayuda-whatsapp'
  *     se pintan como la misma hoja, con «Volver a tus avisos», que devuelve a la hoja de avisos.
  *   - Sin número: el celular de nueve cifras se ve entero en el campo (regresión de QA: comparte
  *     fila con «Guardar» y «955 111 222» se cortaba en «955 111»).
+ *   - Encendido (09/12/2026, spec whatsapp-con-un-interruptor): «Te llegan al…» con el número en
+ *     una línea, «Cambiar número» y «¿Tienes dudas?» dentro de la hoja, sin desplazamiento lateral.
  *   - La guía de la primera vez: la burbuja a todo el ancho bajo la cabecera y, en el paso 2,
  *     encima de la hoja.
  *
@@ -132,6 +134,30 @@ for (const ancho of [390, 375]) {
     await expect(panelDeAvisos(page)).toBeVisible()
     await expect(tuerca(page)).toBeFocused()
     // Y sin desplazamiento lateral.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho)
+  })
+
+  test(`encendido, a ${ancho} px: el número en una línea; «Cambiar número» y «¿Tienes dudas?» caben en la hoja`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 844 })
+    const token = await cuenta('Tina')
+    // Sin procesos vivos: queda encendido sin mandar nada al bot.
+    expect((await exigir('/portal/notificaciones/whatsapp', token, 'POST')).resultado).toBe('ACTIVADO')
+    await entrarAlPortalCon(page, token)
+    await page.goto('/procesos')
+    const ventana = await abrirLosAjustes(page)
+    const caja = await quieta(ventana)
+
+    const destino = ventana.getByText(/^Te llegan al \+/)
+    await expect(destino).toBeVisible()
+    expect(await destino.locator('strong').evaluate((e) => e.getClientRects().length), 'líneas del número').toBe(1)
+    const abrirChat = ventana.getByRole('region', { name: '¿Tienes dudas?' }).getByRole('link', { name: /Abrir chat/ })
+    for (const dentro of [ventana.getByRole('link', { name: 'Cambiar número' }), abrirChat]) {
+      await dentro.scrollIntoViewIfNeeded()
+      const medida = (await dentro.boundingBox())!
+      expect(medida.x).toBeGreaterThanOrEqual(caja.x)
+      expect(medida.x + medida.width).toBeLessThanOrEqual(caja.x + caja.width)
+    }
+    expect(Math.round((await abrirChat.boundingBox())!.height)).toBeGreaterThanOrEqual(44)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho)
   })
 

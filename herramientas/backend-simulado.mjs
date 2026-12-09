@@ -160,6 +160,7 @@ const NOTIFICACIONES = {
     porBaja: true,
     bajaEn: '2026-11-12',
     cambioDeNumero: false,
+    chatDeDudas: null,
   },
   correo: { activo: true, destino: 'nando.perez@correo.com' },
   portal: { activo: true },
@@ -566,9 +567,9 @@ const servidor = createServer(async (req, res) => {
     ]
     return responder(res, 200, { resumen, historial })
   }
-  // Notificaciones (V92): los ajustes de la tuerca de la campana. WhatsApp apagado por BAJA y
-  // con el número comprobado, para ver el puntito de la tuerca y la activación con un clic; y
-  // la guía de la primera vez (V93), que sale una vez por arranque del simulador.
+  // Notificaciones (V92): los ajustes de la tuerca de la campana. WhatsApp apagado por BAJA,
+  // para ver el puntito de la tuerca y la activación con un clic (siempre, desde el 09/12/2026);
+  // y la guía de la primera vez (V93), que sale una vez por arranque del simulador.
   if (ruta === '/notificaciones' && metodo === 'GET') return responder(res, 200, NOTIFICACIONES)
   if (ruta === '/notificaciones' && metodo === 'PATCH') {
     const cambios = cuerpo && typeof cuerpo === 'object' ? cuerpo : {}
@@ -577,17 +578,20 @@ const servidor = createServer(async (req, res) => {
     return responder(res, 200, NOTIFICACIONES)
   }
   if (ruta === '/notificaciones/whatsapp' && metodo === 'POST') {
-    Object.assign(NOTIFICACIONES.whatsapp, { estado: 'ACTIVO', porBaja: false, numero: '+51 9•• ••• 321' })
+    Object.assign(NOTIFICACIONES.whatsapp, {
+      estado: 'ACTIVO',
+      porBaja: false,
+      chatDeDudas: 'https://wa.me/51928439930?text=Hola%2C%20tengo%20una%20duda%20sobre%20mi%20postulaci%C3%B3n',
+    })
     NOTIFICACIONES.mensaje.mostrar = false
     return responder(res, 200, {
       resultado: 'ACTIVADO',
-      enlace: null,
       confirmacionEnviada: true,
       notificaciones: NOTIFICACIONES,
     })
   }
   if (ruta === '/notificaciones/whatsapp' && metodo === 'DELETE') {
-    Object.assign(NOTIFICACIONES.whatsapp, { estado: 'APAGADO', numero: '+51 987 654 321' })
+    Object.assign(NOTIFICACIONES.whatsapp, { estado: 'APAGADO', chatDeDudas: null })
     return responder(res, 200, NOTIFICACIONES)
   }
   if (ruta === '/notificaciones/mensaje-visto' && metodo === 'POST') return responder(res, 204)

@@ -5,7 +5,9 @@
  *
  * Northstar: papel, tinta, el filete negro al 10 % y esquinas de 4–8 px. El verde es solo de
  * WhatsApp —su interruptor encendido—, como en la tarjeta que sustituyó (ver «La excepción de
- * WhatsApp» en DESIGN.md). El resto de interruptores, en tinta.
+ * WhatsApp» en DESIGN.md), y la línea de la confirmación recién llegada. El resto de
+ * interruptores, en tinta. «¿Tienes dudas?» (09/12/2026) es el único bloque en el azul de
+ * acción: bruma de fondo y el botón con su contorno.
  *
  * En el teléfono (≤ 30rem, el mismo corte que la hoja de la campana) la ventana es una hoja
  * inferior con su asa y la flecha «Volver a tus avisos» en lugar de la ×.
@@ -198,21 +200,108 @@
   color: var(--mal);
 }
 
-.nota a {
+/* «Te mandamos un WhatsApp para confirmarlo.»: lo confirmado, en verde. */
+.notaBien {
+  color: var(--bien);
+  font-weight: 500;
+}
+
+/*
+ * Encendido: el número que recibe los avisos, en su recuadro, con «Cambiar número» al lado
+ * (lleva al celular de «Mi cuenta»). Entero, para que un número mal escrito salte a la vista.
+ */
+.destino {
+  grid-column: 2 / -1;
+  margin: var(--e2) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e1) var(--e3);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-menor);
+  background: var(--cielo-hundido);
+  font-size: var(--t-menor);
+  line-height: 1.5;
+  color: var(--tinta2);
+  animation: entraLaNota 220ms var(--salida);
+}
+
+.destino strong {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.cambiarNumero {
+  flex: none;
+  font-weight: 550;
+  color: var(--activo);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.cambiarNumero:hover {
+  color: var(--activo-pulsado);
+}
+
+/*
+ * «¿Tienes dudas?»: su propio bloque bajo los tres canales, aparte del interruptor. Bruma del
+ * azul de acción y el botón con su contorno, que abre el chat del bot en otra pestaña.
+ */
+.dudas {
+  margin: 0 var(--e5) var(--e5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding: var(--e4);
+  border-radius: var(--radio-menor);
+  background: var(--activo-bruma);
+  animation: entraLaNota 220ms var(--salida);
+}
+
+.dudasTitulo {
+  margin: 0;
+  font-size: var(--t-prosa);
+  font-weight: 550;
+  color: var(--tinta);
+}
+
+.dudasTexto {
+  margin: 2px 0 0;
+  font-size: var(--t-menor);
   color: var(--tinta2);
 }
 
-/* «Reintentar»: un botón que se lee como un enlace dentro de la frase. */
-.enlace {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 550;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  cursor: pointer;
+.abrirChat {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  min-height: 44px;
+  padding: 0 var(--e4);
+  border: 1px solid var(--activo);
+  border-radius: var(--radio-control);
+  background: var(--nube);
+  font-family: var(--fuente-ui);
+  font-size: var(--t-menor);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--activo);
+  transition: background-color 150ms var(--curva-control), transform 160ms var(--salida);
+}
+
+.abrirChat:hover {
+  background: var(--cielo-hundido);
+  color: var(--activo-pulsado);
+}
+
+.abrirChat:active {
+  transform: scale(0.97);
 }
 
 .altaNumero {
@@ -313,23 +402,16 @@
   animation: latido 1s ease-in-out infinite;
 }
 
+/* Mientras se guarda, quieto y atenuado: «Activando…» se lee con el interruptor ya encendido. */
 .interruptor:disabled {
   cursor: default;
+  opacity: 0.55;
 }
 
 @keyframes latido {
   50% {
     opacity: 0.55;
   }
-}
-
-.pie {
-  margin: 0;
-  padding: var(--e3) var(--e5) var(--e5);
-  border-top: 1px solid var(--regla);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--tinta3);
 }
 
 /*
@@ -392,8 +474,8 @@
     padding: 0 var(--e4) var(--e2);
   }
 
-  .pie {
-    padding: var(--e3) var(--e4) var(--e5);
+  .dudas {
+    margin: 0 var(--e4) var(--e5);
   }
 
   /* Interruptores de 48 × 28: el pulgar acierta sin mirar. */
@@ -432,11 +514,14 @@
     animation: soloOpacidad 160ms ease;
   }
 
-  .nota {
+  .nota,
+  .destino,
+  .dudas {
     animation: soloOpacidad 160ms ease;
   }
 
-  .cerrar:active {
+  .cerrar:active,
+  .abrirChat:active {
     transform: none;
   }
 

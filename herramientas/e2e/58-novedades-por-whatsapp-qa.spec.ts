@@ -39,7 +39,8 @@ import { abrirLosAjustes, interruptorDeWhatsapp, ventanaDeAjustes, whatsappEsta 
  *   - AC-13 · la baja del bot (204, también repetida) deja la ventana en «Lo apagaste escribiendo
  *     BAJA…», y el botón por proceso ya no anuncia ese número.
  *   - AC-17 · «Estamos revisando tu postulación» dice «No tienes que hacer nada.» una vez.
- *   - Doble clic en el interruptor: un solo anuncio vivo, una sola firma y una pestaña.
+ *   - Doble clic en el interruptor: una sola activación, una sola firma y ninguna pestaña
+ *     (desde el 09/12/2026 encender es un clic y no abre el chat).
  *   - Dueño: la postulación de otra persona es 404.
  *   - Proceso terminado entre el botón y el mensaje: 409 PROCESO_TERMINADO y revocación.
  *   - Un número, una cuenta: /vinculos devuelve todas las activas del número, también las ya
@@ -302,27 +303,29 @@ test.describe('Novedades por WhatsApp · bordes de QA', () => {
     }
   })
 
-  test('doble clic en el interruptor de WhatsApp: un anuncio vivo, una firma, una pestaña', async ({ page }) => {
+  test('AC-06 · doble clic en el interruptor de WhatsApp: una activación, una firma, ninguna pestaña', async ({ page }) => {
     const juan = await cuentaCon('Juan')
     const uuid = await postuladaYEsperando(juan)
     await entrarAlPortalCon(page, juan.token)
-    await page.context().route('https://wa.me/**', (r) =>
-      r.fulfill({ status: 200, contentType: 'text/html', body: '<p>WhatsApp de mentira</p>' }),
-    )
     const pestanas: Page[] = []
     page.context().on('page', (p) => pestanas.push(p))
     await page.goto('/procesos')
     await abrirLosAjustes(page)
     await interruptor(page).dblclick()
-    await whatsappEsta(page, 'esperando')
-    await expect.poll(() => pestanas.length).toBe(1)
+    await whatsappEsta(page, 'activo')
+    expect(pestanas).toHaveLength(0)
     const postulacion = postulacionPorUuid(uuid)
     expect(vivos(postulacion)).toBe(1)
     expect(firmasDeLaCuenta(juan)).toBe(1)
-    // Volver a activarlo renueva el mismo anuncio: ni otro vínculo ni otra firma.
-    expect((await exigir('/portal/notificaciones/whatsapp', juan.token, 'POST')).resultado).toBe('POR_MENSAJE')
+    const vinculaciones = () => loQueRecibioElBot(juan.celular.e164).then((l) => l.filter((x) => x.tipo === 'VINCULACION'))
+    expect(await vinculaciones()).toHaveLength(1)
+    // Volver a activarlo ya encendido no hace nada: ni otro vínculo, ni otra firma, ni otra confirmación.
+    const otraVez = await exigir('/portal/notificaciones/whatsapp', juan.token, 'POST')
+    expect(otraVez.resultado).toBe('ACTIVADO')
+    expect(otraVez.confirmacionEnviada).toBe(false)
     expect(vivos(postulacion)).toBe(1)
     expect(firmasDeLaCuenta(juan)).toBe(1)
+    expect(await vinculaciones()).toHaveLength(1)
   })
 
   test('dueño · la postulación de otra persona es 404, y sin token 401', async () => {

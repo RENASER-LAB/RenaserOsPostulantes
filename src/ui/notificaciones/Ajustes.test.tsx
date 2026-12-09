@@ -1,7 +1,9 @@
 /**
  * «Ajustes de avisos» (V92; la tuerca de la campana desde el 25/11/2026): la ventana con los
  * tres canales, lo que la guía le pide (abrir y activar, abrir en el número) y el puntito de
- * la tuerca. Los textos son los de la spec y la maqueta.
+ * la tuerca. Desde el 09/12/2026 WhatsApp se enciende siempre con un clic y sin abrir ningún
+ * chat (spec whatsapp-con-un-interruptor): los seis estados de su «Referencia visual» y
+ * «¿Tienes dudas?», con sus textos.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +15,10 @@ import { ErrorApi } from '@/api/cliente'
 import type { Notificaciones, WhatsappDeLaCuenta } from '@/api/tipos'
 import {
   CLAVE_NOTIFICACIONES,
+  CONFIRMACION_ENVIADA,
+  CONSENTIMIENTO_WHATSAPP_CUENTA,
   diaCorto,
+  NO_SE_PUDO_ACTIVAR,
   VentanaDeAjustes,
   whatsappPorActivar,
   type ManejoDeAjustes,
@@ -98,9 +103,15 @@ const dialogo = () => document.querySelector('dialog') as HTMLDialogElement
 async function abrirLaVentana() {
   fireEvent.click(screen.getByRole('button', { name: 'Tuerca' }))
   const ventana = within(dialogo())
-  await ventana.findByText('Te avisamos cuando cambia tu proceso o cuando te toca hacer algo. Nunca publicidad.')
+  await ventana.findByRole('switch', { name: 'Notificaciones por correo' })
   return ventana
 }
+
+const CHAT_DE_DUDAS = 'https://wa.me/51928439930?text=Hola%2C%20tengo%20una%20duda%20sobre%20mi%20postulaci%C3%B3n'
+
+/** Encendido, como lo devuelve el backend: el número entero y el chat de «¿Tienes dudas?». */
+const encendido = (cambios: Partial<WhatsappDeLaCuenta> = {}) =>
+  notificaciones({ estado: 'ACTIVO', comprobado: true, chatDeDudas: CHAT_DE_DUDAS, ...cambios })
 
 beforeEach(() => {
   // jsdom todavía no implementa `showModal` ni `close` de `<dialog>`.
@@ -118,17 +129,15 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('el puntito de la tuerca', () => {
-  it('sale cuando WhatsApp se puede activar: apagado, sin número, no llegó, por BAJA o con número nuevo', () => {
+  it('sale cuando WhatsApp se puede activar: apagado, sin número, por BAJA o con número nuevo', () => {
     expect(whatsappPorActivar(notificaciones())).toBe(true)
     expect(whatsappPorActivar(notificaciones({ estado: 'SIN_NUMERO', numero: null }))).toBe(true)
-    expect(whatsappPorActivar(notificaciones({ estado: 'NO_LLEGO' }))).toBe(true)
     expect(whatsappPorActivar(notificaciones({ porBaja: true, comprobado: true }))).toBe(true)
     expect(whatsappPorActivar(notificaciones({ cambioDeNumero: true }))).toBe(true)
   })
 
-  it('no sale con WhatsApp activo o esperando su mensaje, sin la beta, ni sin datos', () => {
-    expect(whatsappPorActivar(notificaciones({ estado: 'ACTIVO', comprobado: true }))).toBe(false)
-    expect(whatsappPorActivar(notificaciones({ estado: 'ESPERANDO' }))).toBe(false)
+  it('no sale con WhatsApp encendido, sin la beta, ni sin datos', () => {
+    expect(whatsappPorActivar(encendido())).toBe(false)
     expect(whatsappPorActivar(notificaciones({ disponible: false }))).toBe(false)
     expect(whatsappPorActivar(undefined)).toBe(false)
   })
@@ -153,6 +162,14 @@ describe('la ventana', () => {
     expect(misNotificaciones).toHaveBeenCalledTimes(1)
   })
 
+  it('ya no lleva la línea final «Te avisamos cuando cambia tu proceso…»', async () => {
+    montar(encendido())
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.queryByText(/Te avisamos cuando cambia tu proceso/)).toBeNull()
+    expect(ventana.queryByText(/Nunca publicidad/)).toBeNull()
+  })
+
   it('la × la cierra; en el teléfono, la flecha la cierra y vuelve a los avisos', async () => {
     const { alVolver } = montar(notificaciones())
     let ventana = await abrirLaVentana()
@@ -165,96 +182,211 @@ describe('la ventana', () => {
     expect(dialogo().open).toBe(false)
     expect(alVolver).toHaveBeenCalledTimes(1)
   })
+})
 
-  it('QA-05 · «Cámbialo en Mi cuenta» la cierra en el mismo clic: no se queda encima de «Mi cuenta»', async () => {
+describe('los seis estados de la fila de WhatsApp', () => {
+  it('apagado: interruptor gris, su número y el texto del consentimiento, sin «¿Tienes dudas?»', async () => {
     montar(notificaciones())
     const ventana = await abrirLaVentana()
 
-    fireEvent.click(ventana.getByRole('link', { name: 'Cámbialo en Mi cuenta' }))
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'false',
+    )
+    expect(ventana.getByText(NUMERO)).toBeTruthy()
+    expect(ventana.getByText(CONSENTIMIENTO_WHATSAPP_CUENTA)).toBeTruthy()
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+    expect(ventana.queryByText(/Te llegan al/)).toBeNull()
+  })
+
+  it('AC-01 · activando y recién activado: encendido y quieto con «Activando…», luego la confirmación, su número y «¿Tienes dudas?»; ningún chat', async () => {
+    const abrir = vi.spyOn(window, 'open')
+    let terminar: (n: Awaited<ReturnType<typeof activarWhatsapp>>) => void = () => undefined
+    vi.mocked(activarWhatsapp).mockReturnValue(new Promise((r) => (terminar = r)))
+    montar(notificaciones())
+    const ventana = await abrirLaVentana()
+
+    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
+
+    expect(await ventana.findByText('Activando…')).toBeTruthy()
+    const activando = ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }) as HTMLButtonElement
+    expect(activando.getAttribute('aria-checked')).toBe('true')
+    expect(activando.disabled).toBe(true)
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+
+    terminar({ resultado: 'ACTIVADO', confirmacionEnviada: true, notificaciones: encendido() })
+
+    expect(await ventana.findByText(CONFIRMACION_ENVIADA)).toBeTruthy()
+    const interruptor = ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }) as HTMLButtonElement
+    expect(interruptor.getAttribute('aria-checked')).toBe('true')
+    expect(interruptor.disabled).toBe(false)
+    expect(ventana.getByText(/Te llegan al/).textContent).toBe(`Te llegan al ${NUMERO}`)
+    expect(ventana.getByRole('link', { name: 'Cambiar número' }).getAttribute('href')).toBe('/perfil#celular')
+    expect(ventana.getByRole('heading', { name: '¿Tienes dudas?' })).toBeTruthy()
+    expect(abrir).not.toHaveBeenCalled()
+    expect(activarWhatsapp).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC-10 · encendido sin confirmación (sin procesos vivos u otro día): su número sin «Te mandamos…»', async () => {
+    vi.mocked(activarWhatsapp).mockResolvedValue({
+      resultado: 'ACTIVADO',
+      confirmacionEnviada: false,
+      notificaciones: encendido(),
+    })
+    montar(notificaciones())
+    const ventana = await abrirLaVentana()
+
+    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
+
+    expect(await ventana.findByText(/Te llegan al/)).toBeTruthy()
+    expect(ventana.queryByText(CONFIRMACION_ENVIADA)).toBeNull()
+    expect(ventana.getByRole('heading', { name: '¿Tienes dudas?' })).toBeTruthy()
+  })
+
+  it('encendido al abrir: su número una sola vez, en el recuadro, y «¿Tienes dudas?»', async () => {
+    montar(encendido())
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'true',
+    )
+    expect(ventana.getAllByText(NUMERO)).toHaveLength(1)
+    expect(ventana.queryByText(CONFIRMACION_ENVIADA)).toBeNull()
+    expect(ventana.queryByText(CONSENTIMIENTO_WHATSAPP_CUENTA)).toBeNull()
+  })
+
+  it('AC-16 · error del bot: vuelve a apagado con «No pudimos activarlo…» en rojo y sin «¿Tienes dudas?»', async () => {
+    vi.mocked(activarWhatsapp).mockRejectedValue(
+      new ErrorApi(503, 'No pudimos activarlo. Vuelve a intentarlo en un momento.', { codigo: 'NO_SE_PUDO_ACTIVAR' }),
+    )
+    montar(notificaciones())
+    const ventana = await abrirLaVentana()
+
+    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
+
+    expect((await ventana.findByRole('alert')).textContent).toBe(NO_SE_PUDO_ACTIVAR)
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'false',
+    )
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+  })
+
+  it('AC-17 · sin celular: sin interruptor, el campo y «Guardar»; un número de otra cuenta se dice junto al campo', async () => {
+    vi.mocked(cambiarCelular).mockRejectedValue(
+      new ErrorApi(409, 'Ese número ya está en otra cuenta. Usa otro o entra con esa cuenta.', {
+        codigo: 'TELEFONO_EN_USO',
+      }),
+    )
+    montar(notificaciones({ estado: 'SIN_NUMERO', numero: null }))
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.queryByRole('switch', { name: 'Notificaciones por WhatsApp' })).toBeNull()
+    expect(ventana.getByText('Sin número')).toBeTruthy()
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+    fireEvent.change(ventana.getByLabelText(/Agrega tu celular para recibir avisos por WhatsApp/), {
+      target: { value: '987654321' },
+    })
+    fireEvent.click(ventana.getByRole('button', { name: 'Guardar' }))
+
+    expect(await ventana.findByText('Ese número ya está en otra cuenta. Usa otro o entra con esa cuenta.')).toBeTruthy()
+    expect(cambiarCelular).toHaveBeenCalledTimes(1)
+  })
+
+  it('AC-17 · al guardar el celular aparece el interruptor apagado', async () => {
+    vi.mocked(cambiarCelular).mockResolvedValue(undefined as never)
+    vi.mocked(misNotificaciones)
+      .mockResolvedValueOnce(notificaciones({ estado: 'SIN_NUMERO', numero: null }))
+      .mockResolvedValue(notificaciones())
+    const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={cache}>
+        <MemoryRouter>
+          <Mandos alVolver={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const ventana = await abrirLaVentana()
+    fireEvent.change(ventana.getByLabelText(/Agrega tu celular para recibir avisos por WhatsApp/), {
+      target: { value: '987654321' },
+    })
+    fireEvent.click(ventana.getByRole('button', { name: 'Guardar' }))
+
+    const interruptor = await ventana.findByRole('switch', { name: 'Notificaciones por WhatsApp' })
+    expect(interruptor.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('AC-09 · por BAJA: apagado con «Lo apagaste escribiendo BAJA», como hoy', async () => {
+    montar(notificaciones({ porBaja: true, comprobado: true, bajaEn: '2026-11-12' }))
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.getByText(/Lo apagaste escribiendo BAJA el 12 nov/)).toBeTruthy()
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'false',
+    )
+  })
+
+  it('con un número nuevo, apagado con el texto de siempre: ya no se pide escribir desde él', async () => {
+    montar(notificaciones({ cambioDeNumero: true, numero: '+51 912 345 678' }))
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.getByText(CONSENTIMIENTO_WHATSAPP_CUENTA)).toBeTruthy()
+    expect(ventana.queryByText(/envía un mensaje/i)).toBeNull()
+  })
+})
+
+describe('«Cambiar número» y «¿Tienes dudas?»', () => {
+  it('AC-18 · «Cambiar número» lleva al celular de «Mi cuenta» y cierra la ventana en el mismo clic', async () => {
+    montar(encendido())
+    const ventana = await abrirLaVentana()
+
+    const enlace = ventana.getByRole('link', { name: 'Cambiar número' })
+    expect(enlace.getAttribute('href')).toBe('/perfil#celular')
+    fireEvent.click(enlace)
 
     expect(dialogo().open).toBe(false)
   })
 
-  it('QA-05 · el enlace al chat de WhatsApp, que abre otra pestaña, la deja abierta', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    montar(notificaciones())
+  it('AC-20 · «Abrir chat» abre el chat del bot en otra pestaña, deja la ventana abierta y no toca el interruptor', async () => {
+    montar(encendido())
     const ventana = await abrirLaVentana()
-    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
-    const alChat = await ventana.findByRole('link', { name: 'Ábrelo desde aquí' })
+
+    expect(ventana.getByText('Escríbenos por WhatsApp.')).toBeTruthy()
+    const chat = ventana.getByRole('link', { name: /Abrir chat/ })
+    expect(chat.getAttribute('href')).toBe(CHAT_DE_DUDAS)
+    expect(decodeURIComponent(chat.getAttribute('href')!.split('text=')[1]!)).toBe(
+      'Hola, tengo una duda sobre mi postulación',
+    )
+    expect(chat.getAttribute('target')).toBe('_blank')
     // jsdom no sabe abrir pestañas: el clic se queda en la página.
     const sinIrse = (evento: Event) => evento.preventDefault()
     document.addEventListener('click', sinIrse, true)
     try {
-      fireEvent.click(alChat)
+      fireEvent.click(chat)
     } finally {
       document.removeEventListener('click', sinIrse, true)
     }
 
     expect(dialogo().open).toBe(true)
+    expect(activarWhatsapp).not.toHaveBeenCalled()
+    expect(apagarWhatsapp).not.toHaveBeenCalled()
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'true',
+    )
+  })
+
+  it('AC-21 · sin la beta no hay fila de WhatsApp ni «¿Tienes dudas?»; correo y portal siguen', async () => {
+    montar(notificaciones({ disponible: false, estado: 'ACTIVO', chatDeDudas: CHAT_DE_DUDAS }))
+    const ventana = await abrirLaVentana()
+
+    expect(ventana.queryByRole('switch', { name: 'Notificaciones por WhatsApp' })).toBeNull()
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por correo' })).toBeTruthy()
+    expect(ventana.getByRole('switch', { name: 'Notificaciones en el portal' })).toBeTruthy()
   })
 })
 
-describe('encender WhatsApp', () => {
-  it('AC-05 · con el número comprobado: «Activando…» y luego activo con un clic, sin abrir el chat', async () => {
+describe('desde la guía', () => {
+  it('AC-25 · abre la ventana y activa en el mismo clic, sin pedir ninguna pestaña', async () => {
     const abrir = vi.spyOn(window, 'open')
-    let terminar: (n: Awaited<ReturnType<typeof activarWhatsapp>>) => void = () => undefined
-    vi.mocked(activarWhatsapp).mockReturnValue(new Promise((r) => (terminar = r)))
-    montar(notificaciones({ porBaja: true, comprobado: true, bajaEn: '2026-11-12' }))
-    const ventana = await abrirLaVentana()
-    expect(ventana.getByText(/Lo apagaste escribiendo BAJA el 12 nov/)).toBeTruthy()
-
-    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
-    expect(await ventana.findByText('Activando…')).toBeTruthy()
-    expect(abrir).not.toHaveBeenCalled()
-
-    terminar({
-      resultado: 'ACTIVADO',
-      enlace: null,
-      confirmacionEnviada: true,
-      notificaciones: notificaciones({ estado: 'ACTIVO', comprobado: true, numero: '+51 9•• ••• 321' }),
-    })
-    expect(
-      await ventana.findByText(
-        'Te enviamos un mensaje para confirmarlo. Te avisamos de todos tus procesos y puedes escribirnos tus dudas.',
-      ),
-    ).toBeTruthy()
-    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
-      'true',
-    )
-  })
-
-  it('AC-02 · sin comprobar: la pestaña se pide antes de esperar y se lleva al chat; queda esperando su mensaje', async () => {
-    const pestana = { opener: {}, location: { href: '' }, close: vi.fn() }
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(pestana as unknown as Window)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    montar(notificaciones())
-    const ventana = await abrirLaVentana()
-    expect(ventana.getByText(/Al activarlo aceptas recibir por WhatsApp las novedades de tus procesos/)).toBeTruthy()
-
-    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
-
-    expect(abrir).toHaveBeenCalledWith('', '_blank')
-    await waitFor(() => expect(pestana.location.href).toBe('https://wa.me/51928439930?text=Hola'))
-    expect(pestana.opener).toBeNull()
-    expect(await ventana.findByText(/Te abrimos WhatsApp\. Envía el mensaje desde el/)).toBeTruthy()
-    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
-      'true',
-    )
-  })
-
-  it('desde la guía: abre la ventana y activa en el mismo clic, con la pestaña pedida antes de esperar', async () => {
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
     let terminar: (n: Awaited<ReturnType<typeof activarWhatsapp>>) => void = () => undefined
     vi.mocked(activarWhatsapp).mockReturnValue(new Promise((r) => (terminar = r)))
     montar(notificaciones(), { yaCargados: true })
@@ -262,23 +394,18 @@ describe('encender WhatsApp', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Activar desde la guía' }))
 
     expect(dialogo().open).toBe(true)
-    expect(abrir).toHaveBeenCalledWith('', '_blank')
     expect(activarWhatsapp).toHaveBeenCalledTimes(1)
     // Al abrirse la ventana vuelve a pedir el estado; esa lectura, anterior al cambio, no pisa
     // lo que contesta la activación aunque llegue después.
     await waitFor(() => expect(misNotificaciones).toHaveBeenCalled())
-    terminar({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    // El navegador no dio la pestaña: el enlace queda a la vista.
-    expect(await within(dialogo()).findByRole('link', { name: 'Ábrelo desde aquí' })).toBeTruthy()
-    expect(within(dialogo()).getByText(/Te abrimos WhatsApp\. Envía el mensaje desde el/)).toBeTruthy()
+    terminar({ resultado: 'ACTIVADO', confirmacionEnviada: true, notificaciones: encendido() })
+
+    expect(await within(dialogo()).findByText(CONFIRMACION_ENVIADA)).toBeTruthy()
+    expect(within(dialogo()).getByRole('heading', { name: '¿Tienes dudas?' })).toBeTruthy()
+    expect(abrir).not.toHaveBeenCalled()
   })
 
-  it('desde la guía, sin número: abre la ventana con el foco en el campo del celular y no activa nada', async () => {
+  it('sin número: abre la ventana con el foco en el campo del celular y no activa nada', async () => {
     montar(notificaciones({ estado: 'SIN_NUMERO', numero: null }), { yaCargados: true })
 
     fireEvent.click(screen.getByRole('button', { name: 'Al número desde la guía' }))
@@ -287,51 +414,12 @@ describe('encender WhatsApp', () => {
     await waitFor(() => expect(document.activeElement).toBe(campo))
     expect(activarWhatsapp).not.toHaveBeenCalled()
   })
-
-  it('AC-13 · si el bot falla: «No pudimos activarlo. Vuelve a intentarlo en un momento.»', async () => {
-    vi.mocked(activarWhatsapp).mockRejectedValue(
-      new ErrorApi(503, 'No pudimos activarlo. Vuelve a intentarlo en un momento.', { codigo: 'NO_SE_PUDO_ACTIVAR' }),
-    )
-    montar(notificaciones({ comprobado: true }))
-    const ventana = await abrirLaVentana()
-
-    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
-
-    expect((await ventana.findByRole('alert')).textContent).toBe(
-      'No pudimos activarlo. Vuelve a intentarlo en un momento.',
-    )
-  })
-
-  it('AC-04 · no llegó su mensaje: lo dice y «Reintentar» vuelve a activarlo', async () => {
-    vi.spyOn(window, 'open').mockReturnValue(null)
-    vi.mocked(activarWhatsapp).mockResolvedValue({
-      resultado: 'POR_MENSAJE',
-      enlace: 'https://wa.me/51928439930?text=Hola',
-      confirmacionEnviada: false,
-      notificaciones: notificaciones({ estado: 'ESPERANDO' }),
-    })
-    montar(notificaciones({ estado: 'NO_LLEGO' }))
-    const ventana = await abrirLaVentana()
-
-    expect(ventana.getByRole('alert').textContent).toContain(`No nos llegó tu mensaje desde el ${NUMERO}.`)
-    fireEvent.click(ventana.getByRole('button', { name: 'Reintentar' }))
-    expect(activarWhatsapp).toHaveBeenCalledTimes(1)
-  })
-
-  it('AC-12 · cambió de número: se le dice que lo active y lo compruebe con un mensaje', async () => {
-    montar(notificaciones({ cambioDeNumero: true, numero: '+51 912 345 678' }))
-    const ventana = await abrirLaVentana()
-
-    expect(
-      ventana.getByText('Cambiaste tu número. Actívalo y envía un mensaje desde el nuevo para comprobarlo.'),
-    ).toBeTruthy()
-  })
 })
 
 describe('apagar y los otros canales', () => {
-  it('AC-07 · apagar WhatsApp lo cierra para todos sus procesos', async () => {
+  it('AC-08 · apagar WhatsApp lo cierra para todos sus procesos y se va «¿Tienes dudas?»', async () => {
     vi.mocked(apagarWhatsapp).mockResolvedValue(notificaciones({ comprobado: true }))
-    montar(notificaciones({ estado: 'ACTIVO', comprobado: true }))
+    montar(encendido())
     const ventana = await abrirLaVentana()
     const interruptor = ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' })
     expect(interruptor.getAttribute('aria-checked')).toBe('true')
@@ -339,12 +427,30 @@ describe('apagar y los otros canales', () => {
     fireEvent.click(interruptor)
 
     await waitFor(() => expect(apagarWhatsapp).toHaveBeenCalledTimes(1))
+    expect(ventana.queryByText('Activando…')).toBeNull()
     await waitFor(() =>
       expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
         'false',
       ),
     )
-    expect(ventana.getByText(/Al activarlo aceptas recibir por WhatsApp/)).toBeTruthy()
+    expect(ventana.getByText(CONSENTIMIENTO_WHATSAPP_CUENTA)).toBeTruthy()
+    expect(ventana.queryByRole('heading', { name: '¿Tienes dudas?' })).toBeNull()
+    expect(activarWhatsapp).not.toHaveBeenCalled()
+  })
+
+  it('si apagar falla, sigue encendido y lo dice, sin hablar de activarlo', async () => {
+    vi.mocked(apagarWhatsapp).mockRejectedValue(new ErrorApi(500, 'Falló', {}))
+    montar(encendido())
+    const ventana = await abrirLaVentana()
+
+    fireEvent.click(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }))
+
+    expect((await ventana.findByRole('alert')).textContent).toBe(
+      'No pudimos apagarlo. Vuelve a intentarlo en un momento.',
+    )
+    expect(ventana.getByRole('switch', { name: 'Notificaciones por WhatsApp' }).getAttribute('aria-checked')).toBe(
+      'true',
+    )
   })
 
   it('AC-08 · apagar el correo lo guarda y dice qué deja de llegar', async () => {
@@ -363,43 +469,12 @@ describe('apagar y los otros canales', () => {
     ).toBeTruthy()
   })
 
-  it('AC-09 · con la campana apagada, lo dice', async () => {
+  it('con la campana apagada, lo dice', async () => {
     montar(notificaciones({}, { portal: { activo: false } }))
     const ventana = await abrirLaVentana()
 
     expect(
       ventana.getByText('La campana dejará de marcar novedades. Tus procesos siguen mostrando su estado.'),
     ).toBeTruthy()
-  })
-
-  it('sin la beta no hay fila de WhatsApp; correo y portal siguen', async () => {
-    montar(notificaciones({ disponible: false }))
-    const ventana = await abrirLaVentana()
-
-    expect(ventana.queryByRole('switch', { name: 'Notificaciones por WhatsApp' })).toBeNull()
-    expect(ventana.getByRole('switch', { name: 'Notificaciones por correo' })).toBeTruthy()
-    expect(ventana.getByRole('switch', { name: 'Notificaciones en el portal' })).toBeTruthy()
-  })
-})
-
-describe('sin número', () => {
-  it('AC-11 · sin interruptor: el campo y «Guardar»; un número de otra cuenta se dice junto al campo', async () => {
-    vi.mocked(cambiarCelular).mockRejectedValue(
-      new ErrorApi(409, 'Ese número ya está en otra cuenta. Usa otro o entra con esa cuenta.', {
-        codigo: 'TELEFONO_EN_USO',
-      }),
-    )
-    montar(notificaciones({ estado: 'SIN_NUMERO', numero: null }))
-    const ventana = await abrirLaVentana()
-
-    expect(ventana.queryByRole('switch', { name: 'Notificaciones por WhatsApp' })).toBeNull()
-    expect(ventana.getByText('Sin número')).toBeTruthy()
-    fireEvent.change(ventana.getByLabelText(/Agrega tu celular para recibir avisos por WhatsApp/), {
-      target: { value: '987654321' },
-    })
-    fireEvent.click(ventana.getByRole('button', { name: 'Guardar' }))
-
-    expect(await ventana.findByText('Ese número ya está en otra cuenta. Usa otro o entra con esa cuenta.')).toBeTruthy()
-    expect(cambiarCelular).toHaveBeenCalledTimes(1)
   })
 })
