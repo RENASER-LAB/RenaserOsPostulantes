@@ -34,15 +34,9 @@ import {
   recorridoDe,
   type FilaDeEtapa,
 } from './etapasDeLaVacante'
+import { nombreDeEtapa } from './nombreDeEtapa'
 import { turnoDeLaVacante } from './turnoDeLaVacante'
 import estilos from './EtapasDeLaVacante.module.css'
-
-/** Cómo se nombra cada etapa en la tuerca, si no vale el nombre largo del catálogo. */
-const NOMBRE_EN_LA_TUERCA: Record<string, string> = {
-  PERFIL_INTEGRAL: 'Perfil Integral',
-}
-
-const nombreDe = (etapa: FilaDeEtapa) => NOMBRE_EN_LA_TUERCA[etapa.codigo] ?? etapa.nombre
 
 /** El rótulo de una etapa con sitio fijo, en lugar de sus flechas; `null` si se puede mover. */
 function rotuloDelSitioFijo(etapa: FilaDeEtapa): string | null {
@@ -165,7 +159,7 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
           return (
             <li key={codigo} className={estilos.tramo}>
               <span className={estilos.franja} aria-hidden="true" />
-              <span className={estilos.nombreTramo}>{etapa ? nombreDe(etapa) : codigo}</span>
+              <span className={estilos.nombreTramo}>{etapa ? nombreDeEtapa(etapa) : codigo}</span>
             </li>
           )
         })}
@@ -175,7 +169,7 @@ export function EtapasDeLaVacante({ vacante, alGuardar, alFallar }: Props) {
         {lista.orden.map((codigo, indice) => {
           const etapa = porCodigo.get(codigo)
           if (!etapa) return null
-          const nombre = nombreDe(etapa)
+          const nombre = nombreDeEtapa(etapa)
           const encendida = lista.encendidas.includes(codigo)
           const anterior = indice > 0 ? porCodigo.get(lista.orden[indice - 1]!) : undefined
           const siguiente =
