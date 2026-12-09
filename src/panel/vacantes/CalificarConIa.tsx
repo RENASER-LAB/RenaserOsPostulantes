@@ -356,6 +356,10 @@ export function CalificarLaTanda({
   // Cuanta gente dijo el servidor que entraba en la pasada. Es su numero, no
   // uno calculado aqui: por eso solo existe despues de la respuesta.
   const [encolados, setEncolados] = useState<number | null>(null)
+  // Lo que el servidor cuenta de la pasada: cuantos entraron y, sobre todo,
+  // quien se quedo fuera porque sigue respondiendo su evaluacion o la tiene
+  // vencida. Ese recuento solo lo sabe el, asi que se pinta tal cual.
+  const [delServidor, setDelServidor] = useState('')
   const [noSeEncolo, setNoSeEncolo] = useState<NoSeEncolo | null>(null)
   const sondeo = useSondeoAcotado(PASOS_TANDA, alTerminar)
 
@@ -364,6 +368,7 @@ export function CalificarLaTanda({
     setFase('pidiendo')
     setFallo(null)
     setEncolados(null)
+    setDelServidor('')
     setNoSeEncolo(null)
     try {
       const respuesta = await calificarTanda(vacanteId)
@@ -378,6 +383,9 @@ export function CalificarLaTanda({
         return
       }
       setEncolados(respuesta.candidatos)
+      setDelServidor(
+        typeof respuesta.mensaje === 'string' ? respuesta.mensaje.trim() : '',
+      )
       setFase('encolado')
       // Una pasada que no alcanzo a nadie no tiene nota que esperar: sondearla
       // seria refrescar seis veces un ranking que no va a cambiar, y enseñar
@@ -448,29 +456,59 @@ export function CalificarLaTanda({
 
       {/* Aceptada y vacia. Sin esta rama se leia «Se pidio para 0 personas.
           Estan en cola», con el sondeo mirando una cola que no existe. Que el
-          servidor acepte no quiere decir que hubiera trabajo. */}
+          servidor acepte no quiere decir que hubiera trabajo. ⚠️ Y el porque
+          lo dice el servidor: «nadie sin nota» era mentira cuando la tanda
+          tenia gente respondiendo su evaluacion, que no se califica hasta
+          entregarla. La frase propia solo queda de cinturon. */}
       {fase === 'encolado' && encolados === 0 && (
         <p className={estilos.esperando} role="status">
-          <b>No alcanzó a nadie.</b> El servidor aceptó la petición y dice que en esta tanda
-          no queda ahora mismo nadie sin nota. No hay nada esperando y el ranking no va a
-          cambiar por esto.
+          <b>No alcanzó a nadie.</b>{' '}
+          {delServidor ||
+            'El servidor aceptó la petición y dice que en esta tanda no queda ahora mismo ' +
+              'nadie sin nota. No hay nada en cola y el ranking no va a cambiar por esto.'}
         </p>
       )}
 
-      {fase === 'encolado' && sondeo.mirando && (
-        <p className={estilos.esperando} role="status">
-          <b>
-            Se pidió la nota de{' '}
-            {encolados === 1 ? '1 persona' : `${encolados ?? 0} personas`}.
-          </b>{' '}
-          Están en cola: la IA tarda alrededor de minuto y medio por cada diez currículums.
-          Refrescamos el ranking por ti: {sondeo.vueltas} de {sondeo.total} veces. Las notas
-          que aparezcan en la tabla salen del servidor.
+      {/* Con gente en cola el mensaje del servidor se queda despues del sondeo:
+          lleva quien se quedo fuera de la pasada, y eso no caduca al dejar de
+          refrescar. Ya trae la cifra, asi que la negrita no la repite.
+          ⚠️ Solo el mensaje es region viva: el contador de vueltas cambia cada
+          refresco y, dentro del `status`, el lector de pantalla releeria el
+          parrafo entero en cada vuelta. */}
+      {fase === 'encolado' && !!encolados && (
+        <p className={estilos.esperando}>
+          <span role="status">
+            {delServidor ? (
+              <>
+                <b>Pedido enviado.</b> {delServidor}
+              </>
+            ) : (
+              <>
+                <b>
+                  Se pidió la nota de{' '}
+                  {encolados === 1 ? '1 persona' : `${encolados} personas`}.
+                </b>{' '}
+                Están en cola: la IA tarda alrededor de minuto y medio por cada diez
+                currículums.
+              </>
+            )}
+          </span>
+          {sondeo.mirando && (
+            <>
+              {' '}
+              Refrescamos el ranking por ti: {sondeo.vueltas} de {sondeo.total} veces. Las
+              notas que aparezcan en la tabla salen del servidor.
+            </>
+          )}
         </p>
       )}
 
       {fase === 'encolado' && sondeo.agotado && (
-        <SeguimosEsperando total={sondeo.total} alMirar={alTerminar} />
+        <SeguimosEsperando
+          total={sondeo.total}
+          alMirar={alTerminar}
+          yaDiceVolver={/vuelve a mirar/i.test(delServidor)}
+        />
       )}
     </div>
   )
@@ -484,12 +522,21 @@ export function CalificarLaTanda({
  * lo que dice. Decir «no se pudo calificar» seria inventarse un resultado que
  * nadie ha visto: la peticion sigue viva en el servidor.
  */
-function SeguimosEsperando({ total, alMirar }: { total: number; alMirar: () => void }) {
+function SeguimosEsperando({
+  total,
+  alMirar,
+  yaDiceVolver = false,
+}: {
+  total: number
+  alMirar: () => void
+  /** El mensaje del servidor, que sigue a la vista, ya dice que se vuelva a mirar. */
+  yaDiceVolver?: boolean
+}) {
   return (
     <p className={estilos.agotado} role="status">
       Dejamos de refrescar después de {total} intentos. <b>No quiere decir que fallara</b>:
-      la petición sigue su curso en el servidor y puede tardar más que eso. Vuelve a mirar
-      dentro de un rato.{' '}
+      la petición sigue su curso en el servidor y puede tardar más que eso.
+      {yaDiceVolver ? '' : ' Vuelve a mirar dentro de un rato.'}{' '}
       <button className={estilos.mirarOtraVez} type="button" onClick={() => alMirar()}>
         Mirar otra vez
       </button>

@@ -248,6 +248,75 @@ describe('calificar la tanda entera', () => {
     expect(loQueSeLee()).not.toContain('Refrescamos el ranking')
   })
 
+  it('sin nadie en cola pinta el porqué del servidor, no «nadie sin nota»', async () => {
+    const porque =
+      'No se encoló a nadie en «Cajero». 3 personas siguen respondiendo su evaluación: ' +
+      'se calificarán al entregarla. 1 persona tiene la evaluación vencida sin entregar: ' +
+      'no se le califica sin sus respuestas.'
+    tanda.mockResolvedValue({ estado: 'ENCOLADA', candidatos: 0, mensaje: porque })
+    render(<CalificarLaTanda vacanteId={7} total={4} alTerminar={() => {}} />)
+    fireEvent.click(elBoton())
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, calificar' }))
+
+    await waitFor(() => expect(loQueSeLee()).toContain('No alcanzó a nadie'))
+    expect(loQueSeLee()).toContain(porque)
+    // Con gente respondiendo, decir que no queda nadie sin nota es falso.
+    expect(loQueSeLee()).not.toContain('nadie sin nota')
+    // El servidor ya lo explica: sin coletilla propia detrás.
+    expect(loQueSeLee()).not.toContain('No hay nada en cola')
+    expect(loQueSeLee()).not.toContain('Refrescamos el ranking')
+  })
+
+  it('sin mensaje y sin nadie en cola queda la frase propia', async () => {
+    tanda.mockResolvedValue({ estado: 'ENCOLADA', candidatos: 0, mensaje: '   ' })
+    render(<CalificarLaTanda vacanteId={7} total={2} alTerminar={() => {}} />)
+    fireEvent.click(elBoton())
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, calificar' }))
+
+    await waitFor(() => expect(loQueSeLee()).toContain('nadie sin nota'))
+  })
+
+  it('con gente en cola también pinta el mensaje del servidor, y sigue tras el sondeo', async () => {
+    vi.useFakeTimers()
+    const mensaje =
+      '5 currículums en cola. Tarda alrededor de un minuto y medio por cada diez: vuelve a ' +
+      'mirar el ranking en un rato. 2 personas siguen respondiendo su evaluación: se ' +
+      'calificarán al entregarla.'
+    tanda.mockResolvedValue({ estado: 'ENCOLADA', candidatos: 5, mensaje })
+    render(<CalificarLaTanda vacanteId={7} total={9} alTerminar={() => {}} />)
+    fireEvent.click(elBoton())
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, calificar' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(loQueSeLee()).toContain('Pedido enviado.')
+    expect(loQueSeLee()).toContain(mensaje)
+    // La cifra la dice el servidor; la negrita no la repite.
+    expect(loQueSeLee()).not.toContain('Se pidió la nota de 5')
+    expect(loQueSeLee()).toContain('Refrescamos el ranking')
+    // La frase fija ya no se repite al lado de la del servidor.
+    expect(loQueSeLee()).not.toContain('Están en cola')
+    // El contador cambia cada vuelta y no va en la región viva.
+    const viva = screen.getByRole('status')
+    expect(viva.textContent).toContain(mensaje)
+    expect(viva.textContent).not.toContain('Refrescamos')
+
+    // Quien se quedó fuera no deja de ser cierto al dejar de refrescar.
+    // Vuelta a vuelta, como en el sondeo de una persona: cada refresco
+    // programa el siguiente al volver a pintar.
+    for (let vuelta = 0; vuelta < 9; vuelta += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120_000)
+      })
+    }
+    expect(loQueSeLee()).not.toContain('Refrescamos el ranking')
+    expect(loQueSeLee()).toContain('2 personas siguen respondiendo su evaluación')
+    expect(loQueSeLee()).toMatch(/dejamos de refrescar/i)
+    // Un solo «vuelve a mirar»: el del servidor, que sigue a la vista.
+    expect(loQueSeLee().match(/vuelve a mirar/gi)).toHaveLength(1)
+  })
+
   it('mientras se espera no se puede volver a pedir', async () => {
     tanda.mockResolvedValue({ estado: 'ENCOLADA', candidatos: 3, mensaje: '' })
     render(<CalificarLaTanda vacanteId={7} total={9} alTerminar={() => {}} />)
