@@ -14,7 +14,7 @@ import {
   type EntregableDelAnexo,
   type Informe,
 } from '@/panel/api/informes'
-import { descargarArchivo, enlaceDeArchivo, verVacante } from '@/panel/api/panel'
+import { descargarArchivo, enlaceDeArchivo, verCatalogos, verFicha, verRanking, verVacante } from '@/panel/api/panel'
 import type { VacantePanel } from '@/panel/api/tipos'
 
 vi.mock('@/panel/api/informes', async (original) => ({
@@ -32,6 +32,10 @@ vi.mock('@/panel/api/panel', async (original) => ({
   enlaceDeArchivo: vi.fn(),
   descargarArchivo: vi.fn(),
   verVacante: vi.fn(),
+  // Descartar tiene sus pruebas en `VisorDescartar.test.tsx`; aquí, sin datos, el visor solo lee.
+  verFicha: vi.fn(),
+  verRanking: vi.fn(),
+  verCatalogos: vi.fn(),
 }))
 
 afterEach(() => {
@@ -80,6 +84,9 @@ function montar(
   leerVacante?: () => Promise<VacantePanel>,
 ) {
   const conPrueba = recorrido === undefined || recorrido.includes('PRUEBA_PUESTO')
+  for (const sinDatos of [verFicha, verRanking, verCatalogos]) {
+    vi.mocked(sinDatos).mockRejectedValue(new Error('Sin datos en esta prueba'))
+  }
   vi.mocked(verVacante).mockImplementation(
     leerVacante ??
       (async () =>

@@ -252,7 +252,7 @@ test.describe('QA · filtros y selección en lote, con la tanda de 32', () => {
     await expect(barra(page).getByRole('button', { name: 'Avanzar a 4 personas' })).toBeVisible()
 
     // AC-19: la ventana nombra a las cuatro que se ven y a nadie más; cancelar no descarta.
-    await barra(page).getByLabel('Motivo (obligatorio)').fill('E2E QA 43ca: solo mirar la ventana')
+    await barra(page).getByLabel(/^Motivo \(/).fill('E2E QA 43ca: solo mirar la ventana')
     await barra(page).getByRole('button', { name: 'Descartar…' }).click()
     const ventana = page.getByRole('dialog', { name: 'Descartar a 4 personas' })
     await expect(ventana).toBeVisible()
@@ -578,7 +578,7 @@ test.describe('QA · sin permiso de mover postulaciones', () => {
     await expect(barra(page).getByRole('button', { name: 'Avanzar a 2 personas' })).toBeVisible()
     await expect(barra(page).getByRole('button', { name: /^Descartar/ })).toHaveCount(0)
 
-    await barra(page).getByLabel('Motivo (obligatorio)').fill('E2E QA 43ca: sin permiso')
+    await barra(page).getByLabel(/^Motivo \(/).fill('E2E QA 43ca: sin permiso')
     await barra(page).getByRole('button', { name: 'Avanzar a 2 personas' }).click()
     const resultado = page.locator('[role="status"]').filter({ hasText: /No avanzaron:/ })
     await expect(resultado).toBeVisible({ timeout: 20_000 })
@@ -621,7 +621,7 @@ test.describe('QA · avance real desde la barra', () => {
     expect(cinco).toHaveLength(5)
     await expect(barra(page)).toContainText('5 personas marcadas · 1 fuera de vista')
 
-    await barra(page).getByLabel('Motivo (obligatorio)').fill('E2E QA 43ca: avanzan solo las cinco que se ven')
+    await barra(page).getByLabel(/^Motivo \(/).fill('E2E QA 43ca: avanzan solo las cinco que se ven')
     // Doble clic: el segundo no puede mandar a nadie dos veces.
     await barra(page).getByRole('button', { name: 'Avanzar a 5 personas' }).dblclick()
     const resultado = page.locator('[role="status"]').filter({ hasText: /^Avanzaron:/ })
@@ -639,6 +639,6 @@ test.describe('QA · avance real desde la barra', () => {
     // La tanda se refrescó: en «Pendiente» con Cusco solo queda la sexta; y el motivo está limpio.
     await expect(filasDelRanking(page)).toHaveCount(1)
     await casilla(page, sexta.nombre).check()
-    await expect(barra(page).getByLabel('Motivo (obligatorio)')).toHaveValue('')
+    await expect(barra(page).getByLabel(/^Motivo \(/)).toHaveValue('')
   })
 })

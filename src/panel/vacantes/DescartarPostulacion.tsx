@@ -31,12 +31,11 @@
 
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { z } from 'zod'
 import { ErrorApi } from '../api/cliente'
 import { transicionar } from '../api/panel'
 import { Modal } from '@/ui/Modal'
 import { AreaTexto } from '@/ui/campos/Campo'
-import { enfocarSinTapar } from '@/ui/campos/enfocarSinTapar'
+import { motivoDelDescarte } from './motivoDelDescarte'
 import estilos from './DescartarPostulacion.module.css'
 
 /**
@@ -49,30 +48,6 @@ import estilos from './DescartarPostulacion.module.css'
  * corresponde lo pone el backend solo.
  */
 const NO_CONTINUA = 'NO_CONTINUA'
-
-const Motivo = z
-  .string()
-  .trim()
-  .min(1, 'Escribe por qué no continúa. Queda en el historial de la postulación.')
-
-/**
- * El bloque de `safeParse` que se copia en todo el proyecto: el error del campo
- * y el foco puesto en el.
- *
- * El `requestAnimationFrame` no sobra: sin el, el `aria-invalid` todavia no
- * esta en el DOM cuando se busca y el foco no se mueve de sitio.
- */
-function enfocarElError() {
-  requestAnimationFrame(() => {
-    // ⚠️ **Acotado al modal, no a todo el documento.** El patron copiado del
-    // proyecto busca en la pagina entera, y esta ficha monta ademas los campos
-    // de nota y de plazo, que usan la misma pieza: un `aria-invalid` suyo que
-    // hubiera quedado de antes se lleva el foco FUERA de un modal que ademas
-    // atrapa el tabulador. Hoy gana el textarea por orden del DOM, que es
-    // casualidad y no diseno.
-    enfocarSinTapar(document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]'))
-  })
-}
 
 /** Un 403 no se explica como un 500: uno es el reparto de permisos, otro un fallo. */
 function explicarFallo(causa: unknown): string {
@@ -122,13 +97,24 @@ interface Props {
   yaTermino: boolean | undefined
   /** Si quien mira tiene `mover_postulacion`. */
   puedeMover: boolean
-  /** Refrescar la ficha, el historial y el ranking: el estado cambia en los tres. */
-  alDescartar: () => void
+  /**
+   * Refrescar la ficha, el historial y el ranking: el estado cambia en los tres. Recibe si se
+   * avisó por correo, para quien cuenta lo que pasó fuera de este bloque (el visor, que pasa
+   * a la persona siguiente en cuanto se descarta).
+   */
+  alDescartar: (avisado: boolean) => void
   /**
    * El texto del botón. «Descartar» por defecto; en la lista «No completaron la
    * prueba» (V67) es «Cerrar su proceso», que es lo mismo dicho donde se lee.
    */
   textoDelBoton?: string
+  /**
+   * Pintar la ventana al final de `<body>` (`Modal enElCuerpo`): para quien monta esto dentro
+   * de algo que hace de techo, como la barra pegada del visor de informes.
+   */
+  modalEnElCuerpo?: boolean
+  /** Quien lo monta ya cuenta el resultado (el visor, arriba): aquí no se repite. */
+  resultadoFuera?: boolean
 }
 
 export function DescartarPostulacion({
@@ -138,10 +124,11 @@ export function DescartarPostulacion({
   puedeMover,
   alDescartar,
   textoDelBoton = 'Descartar',
+  modalEnElCuerpo,
+  resultadoFuera = false,
 }: Props) {
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
-  const [error, setError] = useState<string | undefined>()
   const [fallo, setFallo] = useState<string | null>(null)
   const [hecho, setHecho] = useState(false)
   /*
@@ -155,8 +142,8 @@ export function DescartarPostulacion({
     onMutate: () => setFallo(null),
     onSuccess: () => {
       cerrar()
-      setHecho(true)
-      alDescartar()
+      setHecho(!resultadoFuera)
+      alDescartar(avisar)
     },
     onError: (causa) => setFallo(explicarFallo(causa)),
   })
@@ -164,7 +151,6 @@ export function DescartarPostulacion({
   function cerrar() {
     setAbierto(false)
     setMotivo('')
-    setError(undefined)
     setFallo(null)
   }
 
@@ -189,23 +175,11 @@ export function DescartarPostulacion({
   /** Abrir siempre en limpio: un fallo de un intento anterior no es el de este. */
   function abrir() {
     setFallo(null)
-    setError(undefined)
     setHecho(false)
     // El aviso vuelve a encenderse en cada apertura: haberlo apagado para una
     // persona no puede arrastrarse a la siguiente sin que nadie lo mire.
     setAvisar(true)
     setAbierto(true)
-  }
-
-  function intentarDescartar() {
-    const revision = Motivo.safeParse(motivo)
-    if (!revision.success) {
-      setError(revision.error.issues[0]?.message)
-      enfocarElError()
-      return
-    }
-    setError(undefined)
-    descartar.mutate(revision.data)
   }
 
   // Sin el permiso no hay nada que ensenar: el boton no se puede pulsar y
@@ -278,6 +252,7 @@ export function DescartarPostulacion({
         abierto={abierto}
         titulo={`Descartar a ${candidato}`}
         onCerrar={cerrarSiSePuede}
+        enElCuerpo={modalEnElCuerpo}
         pie={
           /* Sin contenedor propio: el pie del `Modal` ya es un flex alineado a
              la derecha con su separacion. Meter otro `div` dentro anidaba dos
@@ -294,7 +269,7 @@ export function DescartarPostulacion({
             <button
               type="button"
               className={estilos.confirmar}
-              onClick={intentarDescartar}
+              onClick={() => descartar.mutate(motivoDelDescarte(motivo))}
               disabled={descartar.isPending}
               aria-busy={descartar.isPending}
             >
@@ -355,17 +330,10 @@ export function DescartarPostulacion({
         </label>
 
         <AreaTexto
-          etiqueta="Por qué no continúa"
+          etiqueta="Por qué no continúa (opcional)"
           ayuda="Lo lee el equipo en el historial de la postulación, no el candidato: el correo que le llega es siempre el mismo."
           value={motivo}
-          /* El error se va al empezar a corregirlo, no al volver a pulsar: un
-             campo que sigue en rojo mientras se escribe la respuesta buena dice
-             que lo escrito tampoco vale. */
-          onChange={(e) => {
-            setMotivo(e.target.value)
-            if (error) setError(undefined)
-          }}
-          error={error}
+          onChange={(e) => setMotivo(e.target.value)}
           rows={4}
         />
 

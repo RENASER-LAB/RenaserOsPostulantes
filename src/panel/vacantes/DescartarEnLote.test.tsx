@@ -63,9 +63,13 @@ describe('el botón de la mesa', () => {
     expect((boton as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('sin motivo escrito tampoco: el backend lo exige y la pantalla lo evita', () => {
+  it('sin motivo escrito también se puede: va el texto fijo que el backend exige', async () => {
     montar({ motivo: '   ' })
-    expect((botonDeLaMesa() as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(botonDeLaMesa())
+    expect(screen.getByText('Sin motivo escrito.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar y avisar a 3' }))
+    await waitFor(() => expect(mover).toHaveBeenCalledTimes(3))
+    expect(mover).toHaveBeenCalledWith(expect.any(Number), 'NO_CONTINUA', 'Sin motivo escrito', true)
   })
 
   it('dice «Descartar…»: los puntos avisan de que abre algo antes de actuar', () => {

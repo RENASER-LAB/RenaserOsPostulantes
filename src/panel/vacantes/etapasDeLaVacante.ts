@@ -9,7 +9,7 @@
  * Ver specs/Ready/etapas-por-vacante/spec.md.
  */
 
-import type { EtapaCatalogo, EtapaDeLaVacante, VacantePanel } from '../api/tipos'
+import type { Catalogos, EtapaCatalogo, EtapaDeLaVacante, VacantePanel } from '../api/tipos'
 import { ETAPAS_PANEL } from './ranking'
 
 /** La etapa que va siempre primera y no se quita ni se mueve. */
@@ -119,6 +119,21 @@ export function sinEtapaSiguiente(recorrido: readonly string[], estado: string):
  */
 export function noLeFaltanEtapas(recorrido: readonly string[], estado: string): boolean {
   return etapaDelEstado(estado) === 'DECISION' || sinEtapaSiguiente(recorrido, estado)
+}
+
+/**
+ * Si la postulación ya terminó su recorrido, de `esFinal` del catálogo.
+ *
+ * ⚠️ **Sin catálogo devuelve `undefined`, no `false`**: «todavía no se sabe» no es «sigue
+ * abierta». Dándolo por abierta se ofrece descartar a alguien ya cerrado —se lee que le va a
+ * salir un correo, se escribe el motivo y el backend contesta 409—. Ver `DescartarPostulacion`.
+ */
+export function terminoSuRecorrido(
+  estado: string,
+  catalogos: Pick<Catalogos, 'estados'> | undefined,
+): boolean | undefined {
+  if (!catalogos) return undefined
+  return catalogos.estados.find((e) => e.codigo === estado)?.esFinal ?? false
 }
 
 /**

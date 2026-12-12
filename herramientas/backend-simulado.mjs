@@ -11,7 +11,7 @@
  */
 
 import { createServer } from 'node:http'
-import { RESPUESTAS as PANEL } from './datos-panel.mjs'
+import { RESPUESTAS as PANEL, rankingDeLaEtapa } from './datos-panel.mjs'
 import { UBIGEO } from './ubigeo-simulado.mjs'
 
 /*
@@ -387,8 +387,9 @@ async function leerCuerpo(req) {
  * El panel del equipo.
  *
  * Sirve las mismas fixturas que usan las capturas, para poder recorrer `/admin`
- * en el navegador sin levantar el Spring ni tocar `renaser-postgres`. Solo lee:
- * lo que muta responde 200 y no guarda nada, porque este simulado existe para
+ * en el navegador sin levantar el Spring ni tocar `renaser-postgres`. Casi solo lee
+ * —salvo publicar y cerrar, y decidir sobre la vacante 1 (`atenderDecisiones`)—: lo
+ * demás que muta responde 200 y no guarda nada, porque este simulado existe para
  * MIRAR el panel, no para probar su lógica de escritura — eso es el trabajo de
  * `verificar-panel.mjs`, que sí va contra el backend de verdad.
  *
@@ -473,6 +474,8 @@ function atenderPanel(ruta, metodo, res, cuerpo) {
     return responder(res, 200)
   }
 
+  if (atenderDecisiones(ruta, metodo, res, cuerpo)) return
+
   if (metodo !== 'GET') return responder(res, 200, { ok: true })
 
   // El ranking llega con `?etapa=`; la fixtura es la misma para las cinco.
@@ -485,6 +488,174 @@ function atenderPanel(ruta, metodo, res, cuerpo) {
   }
 
   return responder(res, 404, { mensaje: `El simulado no tiene ${metodo} /panel${sinConsulta}` })
+}
+
+/*
+ * Decidir desde el panel sobre la vacante 1: avanzar, descartar y contratar, con su visor de
+ * informes. Esto SÍ guarda en memoria —hasta que se apaga el simulado— porque el visor pasa a
+ * la persona siguiente y vuelve a pedir la lista: sin estado, quien acaba de descartarse
+ * volvería a salir igual y no se podría mirar nada.
+ *
+ * Reglas, las del backend en lo que el panel enseña: de un estado final no se sale (409);
+ * `confirmacion-avance` solo desde un «por confirmar», a la etapa que sigue en el recorrido de
+ * siempre; desde la Decisión no hay a dónde (409); contratar es la decisión en verde.
+ */
+const ESTADO_DE = new Map()
+const HISTORIAL_DE = new Map()
+const NOMBRE_DEL_ESTADO = Object.fromEntries(
+  PANEL['/catalogos'].estados.map((e) => [e.codigo, e.nombre]),
+)
+const FINALES = new Set(PANEL['/catalogos'].estados.filter((e) => e.esFinal).map((e) => e.codigo))
+/** Del «por confirmar» de cada etapa, a la entrada de la siguiente (el recorrido de siempre). */
+const SIGUIENTE = {
+  PERFIL_POR_CONFIRMAR: 'PRUEBA_TURNO_CANDIDATO',
+  PRUEBA_POR_CONFIRMAR: 'SIMULACION_POR_HABILITAR',
+  SIMULACION_POR_CONFIRMAR: 'VALIDACION_POR_HABILITAR',
+  VALIDACION_POR_CONFIRMAR: 'DECISION_POR_CONFIRMAR',
+}
+/** Quién sale en el visor: las ocho escritas a mano y doce del relleno. */
+const EN_EL_VISOR = 20
+
+function filasDeLaVacante1(etapa) {
+  return rankingDeLaEtapa(etapa).filas.map((f) => {
+    const estado = ESTADO_DE.get(f.postulacionId) ?? f.estado
+    return { ...f, estado, estadoNombre: NOMBRE_DEL_ESTADO[estado] ?? estado }
+  })
+}
+const laFila = (id) => filasDeLaVacante1().find((f) => f.postulacionId === id)
+
+function mover(id, estado, motivo) {
+  const antes = laFila(id).estado
+  ESTADO_DE.set(id, estado)
+  const pasos = HISTORIAL_DE.get(id) ?? []
+  pasos.unshift({
+    estadoOrigen: antes, estadoDestino: estado, motivo, ocurridaEn: ahora().toISOString(),
+    actor: 'Talento (simulado)',
+  })
+  HISTORIAL_DE.set(id, pasos)
+}
+
+function informeSimulado(fila, etapa) {
+  const nota = etapa === 'cv' ? fila.notaCurriculum : etapa === 'prueba' ? 88 : 72
+  return {
+    etapa: etapa === 'cv' ? 'CV' : etapa === 'prueba' ? 'PRUEBA' : 'EVALUACION',
+    titulo: etapa === 'cv' ? 'Informe del currículum' : etapa === 'prueba' ? 'Informe de la prueba del puesto' : 'Informe de la evaluación',
+    empresa: 'Renaser', vacante: 'Ingeniero/a de Infraestructura', postulacionId: fila.postulacionId,
+    candidato: fila.candidato, correo: fila.correo, generadoEn: ahora().toISOString(),
+    nota: { valor: nota, texto: String(nota ?? '—'), sobre: 'de 100', base: 'Lo que dejó escrito la IA.' },
+    grupo: null, datosClave: [], recuentos: [], experiencia: null,
+    resumen: { titulo: 'En resumen', texto: fila.resumen ?? 'Sin resumen todavía.' },
+    evaluado: null,
+    bloques: [{ codigo: 'DEMUESTRA', titulo: 'Lo que demuestra', tono: 'BIEN', vacio: 'Nada todavía',
+      puntos: [{ texto: fila.resumen ?? 'Perfil leído por el agente.', detalle: null, origen: 'CV', etiqueta: null, grupo: null }] }],
+    enlaces: fila.archivoNombre ? [{ rotulo: 'Currículum', url: 'https://example.com/cv.pdf', tipo: 'CV' }] : [],
+    detalleTitulo: null, detalle: [], detallePie: null, anexo: null, aviso: null,
+    textosEnCamino: false, nombreArchivo: `Informe - ${fila.candidato}.pdf`,
+  }
+}
+
+function atenderDecisiones(ruta, metodo, res, cuerpo) {
+  const [sinConsulta, consulta = ''] = ruta.split('?')
+  if (sinConsulta === '/vacantes/1/ranking' && metodo === 'GET') {
+    const etapa = new URLSearchParams(consulta).get('etapa') ?? undefined
+    responder(res, 200, { ...rankingDeLaEtapa(etapa), puedeMoverPostulacion: true, filas: filasDeLaVacante1(etapa) })
+    return true
+  }
+  if (sinConsulta === '/vacantes/1/informes' && metodo === 'GET') {
+    responder(res, 200, {
+      vacanteId: 1, vacante: 'Ingeniero/a de Infraestructura', puesto: 'Ingeniero de Infraestructura',
+      etapas: ['CV', 'EVALUACION', 'PRUEBA'],
+      postulantes: filasDeLaVacante1().slice(0, EN_EL_VISOR).map((f, i) => ({
+        postulacionId: f.postulacionId, puesto: i + 1, candidato: f.candidato, grupo: null,
+        notaCv: f.notaCurriculum, notaEvaluacion: f.notaCurriculum == null ? null : 72,
+        notaPrueba: f.postulacionId === 91 ? 88 : null, ponderado: f.postulacionId === 91 ? 80.4 : null,
+        celular: f.postulacionId === 91
+          ? { texto: '987 654 321', llamar: 'tel:+51987654321', whatsapp: 'https://wa.me/51987654321' }
+          : null,
+      })),
+    })
+    return true
+  }
+  const m = sinConsulta.match(/^\/postulaciones\/(\d+)(\/.*)?$/)
+  if (!m) return false
+  const id = Number(m[1])
+  const resto = m[2] ?? ''
+  const fila = laFila(id)
+  if (!fila) return false
+
+  if (resto === '' && metodo === 'GET') {
+    const fijo = PANEL[sinConsulta] ?? {}
+    const final = FINALES.has(fila.estado)
+    responder(res, 200, {
+      id, uuid: fila.uuid, candidato: fila.candidato, correo: fila.correo,
+      vacante: 'Ingeniero/a de Infraestructura', grupoPrioridad: fila.grupoPrioridad, motivoCierre: null,
+      resultadoOrgulloso: null, enlaces: [], archivoCvId: null,
+      creadoEn: '2026-08-12T11:02:00Z', movidoEn: null,
+      ...fijo,
+      estado: fila.estado, estadoNombre: fila.estadoNombre,
+      puedeMoverPostulacion: true,
+      puedeContratar: !final,
+      puedeDarDeAlta: fila.estado === 'CONTRATADO',
+      pretensionDeclarada: id % 2 === 1 ? 'S/ 3 800' : null,
+      porQueSinPretension: id % 2 === 1 ? null : 'La vacante no publicaba su sueldo, así que no se le pidió.',
+      porQueEsperaElPase: fila.estado === 'PERFIL_POR_CONFIRMAR'
+        ? 'Espera tu decisión: su nota del perfil quedó por debajo de la nota mínima del pase.'
+        : null,
+    })
+    return true
+  }
+  if (resto === '/historial' && metodo === 'GET') {
+    responder(res, 200, HISTORIAL_DE.get(id) ?? [])
+    return true
+  }
+  if (resto === '/informes' && metodo === 'GET') {
+    const sinNota = fila.notaCurriculum == null
+    responder(res, 200, {
+      postulacionId: id, candidato: fila.candidato,
+      informes: [
+        { etapa: 'CV', disponible: !sinNota, motivo: sinNota ? 'Todavía no tiene calificación' : null, nota: fila.notaCurriculum },
+        { etapa: 'EVALUACION', disponible: !sinNota, motivo: sinNota ? 'Todavía no tiene calificación' : null, nota: sinNota ? null : 72 },
+        { etapa: 'PRUEBA', disponible: id === 91, motivo: id === 91 ? null : 'Todavía no tiene calificación', nota: id === 91 ? 88 : null },
+      ],
+    })
+    return true
+  }
+  const unInforme = resto.match(/^\/informes\/(cv|evaluacion|prueba)$/)
+  if (unInforme && metodo === 'GET') {
+    responder(res, 200, informeSimulado(fila, unInforme[1]))
+    return true
+  }
+  if (metodo !== 'POST') return false
+
+  const yaTermino = () => {
+    responder(res, 409, { detail: 'La postulación ya terminó su recorrido.' })
+    return true
+  }
+  if (resto === '/transiciones') {
+    if (FINALES.has(fila.estado)) return yaTermino()
+    if (!cuerpo?.motivo?.trim()) return responder(res, 400, { detail: 'El motivo es obligatorio' }), true
+    mover(id, cuerpo.estadoDestino, cuerpo.avisar === false ? `${cuerpo.motivo} (sin avisar)` : cuerpo.motivo)
+    responder(res, 204)
+    return true
+  }
+  if (resto === '/confirmacion-avance') {
+    if (FINALES.has(fila.estado)) return yaTermino()
+    const siguiente = SIGUIENTE[fila.estado]
+    if (!siguiente) {
+      responder(res, 409, { detail: `Desde «${fila.estadoNombre}» no hay avance que confirmar.` })
+      return true
+    }
+    mover(id, siguiente, cuerpo?.motivo ?? '')
+    responder(res, 204)
+    return true
+  }
+  if (resto === '/decision') {
+    if (FINALES.has(fila.estado)) return yaTermino()
+    mover(id, 'CONTRATADO', cuerpo?.motivo ?? '')
+    responder(res, 204)
+    return true
+  }
+  return false
 }
 
 const servidor = createServer(async (req, res) => {

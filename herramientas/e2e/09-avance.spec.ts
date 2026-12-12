@@ -184,7 +184,7 @@ test.describe('Regresión · avanzar de etapa', () => {
     const avanzar = page.getByRole('button', { name: /^Avanzar a/ })
     // Sin nadie marcado no hay barra: ni botón que pulsar, ni motivo que escribir.
     await expect(avanzar).toHaveCount(0)
-    await expect(page.getByLabel('Motivo (obligatorio)')).toHaveCount(0)
+    await expect(page.getByLabel(/^Motivo \(/)).toHaveCount(0)
 
     await suya().locator('input[type="checkbox"]').check()
     // Marcado pero sin motivo: la barra sale y el botón sigue apagado.
@@ -193,7 +193,7 @@ test.describe('Regresión · avanzar de etapa', () => {
 
     // ⚠️ El motivo vive en la barra de lo marcado, con su rótulo «Motivo
     // (obligatorio)»; se busca por el rótulo y no por el texto de ayuda del campo.
-    await page.getByLabel('Motivo (obligatorio)').fill('Verificación QA de la rama')
+    await page.getByLabel(/^Motivo \(/).fill('Verificación QA de la rama')
     await expect(avanzar).toBeEnabled()
     await avanzar.click()
 

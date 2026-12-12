@@ -962,7 +962,7 @@ describe('la celda de la prueba del puesto dice en qué punto está', () => {
     ])
     fireEvent.click(screen.getByRole('checkbox', { name: 'Avanza Beto Gil' }))
     fireEvent.click(screen.getByRole('checkbox', { name: 'Avanza Ana Calificada' }))
-    fireEvent.change(screen.getByLabelText('Motivo (obligatorio)'), { target: { value: 'Pasan' } })
+    fireEvent.change(screen.getByLabelText(/^Motivo \(/), { target: { value: 'Pasan' } })
     fireEvent.click(screen.getByRole('button', { name: 'Avanzar a 2 personas' }))
 
     await waitFor(() =>
@@ -4473,7 +4473,7 @@ describe('la barra de lo marcado', () => {
   it('sin marcadas no existe', async () => {
     await conFechas()
     expect(screen.queryByRole('group', { name: 'Lo marcado' })).toBeNull()
-    expect(screen.queryByLabelText('Motivo (obligatorio)')).toBeNull()
+    expect(screen.queryByLabelText(/^Motivo \(/)).toBeNull()
   })
 
   // AC-16 (la parte que se ve sin navegador: aparece con la primera marca)
@@ -4482,7 +4482,7 @@ describe('la barra de lo marcado', () => {
     marcar('Ana Pérez')
     const barra = screen.getByRole('group', { name: 'Lo marcado' })
     expect(within(barra).getByText('1 persona marcada')).toBeTruthy()
-    expect(within(barra).getByLabelText('Motivo (obligatorio)')).toBeTruthy()
+    expect(within(barra).getByLabelText(/^Motivo \(/)).toBeTruthy()
     expect(within(barra).getByRole('button', { name: 'Avanzar a 1 persona' })).toBeTruthy()
     expect(within(barra).getByRole('button', { name: 'Soltar selección' })).toBeTruthy()
   })
@@ -4497,7 +4497,7 @@ describe('la barra de lo marcado', () => {
     const avanzarA5 = within(barra).getByRole('button', { name: 'Avanzar a 5 personas' })
     // Sin motivo no se puede: el backend lo exige y la pantalla lo evita.
     expect((avanzarA5 as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.change(within(barra).getByLabelText('Motivo (obligatorio)'), {
+    fireEvent.change(within(barra).getByLabelText(/^Motivo \(/), {
       target: { value: 'Pasan a la prueba' },
     })
     const llamadasAntes = verRanking.mock.calls.length
@@ -4519,7 +4519,7 @@ describe('la barra de lo marcado', () => {
     await conFechas()
     marcar('Ana Pérez')
     marcar('Beto Salas')
-    fireEvent.change(screen.getByLabelText('Motivo (obligatorio)'), { target: { value: 'x' } })
+    fireEvent.change(screen.getByLabelText(/^Motivo \(/), { target: { value: 'x' } })
     fireEvent.click(screen.getByRole('button', { name: 'Avanzar a 2 personas' }))
     await waitFor(() =>
       expect(screen.getByText(/No avanzaron: Beto Salas \(No tienes permiso\)/)).toBeTruthy(),
@@ -4533,7 +4533,7 @@ describe('la barra de lo marcado', () => {
     await conFechas()
     marcar('Ana Pérez')
     marcar('Cira Núñez')
-    fireEvent.change(screen.getByLabelText('Motivo (obligatorio)'), {
+    fireEvent.change(screen.getByLabelText(/^Motivo \(/), {
       target: { value: 'No encaja' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Descartar…' }))
@@ -4555,7 +4555,7 @@ describe('la barra de lo marcado', () => {
     const barra = screen.getByRole('group', { name: 'Lo marcado' })
     expect(within(barra).getByText(/4 personas marcadas · 2 fuera de vista/)).toBeTruthy()
     const avanzarA4 = within(barra).getByRole('button', { name: 'Avanzar a 4 personas' })
-    fireEvent.change(within(barra).getByLabelText('Motivo (obligatorio)'), { target: { value: 'x' } })
+    fireEvent.change(within(barra).getByLabelText(/^Motivo \(/), { target: { value: 'x' } })
     fireEvent.click(avanzarA4)
     await waitFor(() => expect(avanzar).toHaveBeenCalledTimes(4))
     expect(avanzar.mock.calls.map((c) => c[0])).not.toContain(101)

@@ -269,7 +269,7 @@ test.describe('Volver a Validación: los cuatro estados del periodo, carreras y 
       await expect(fila).toHaveCount(1)
       await fila.locator('input[type="checkbox"]').check()
     }
-    await page.getByLabel('Motivo (obligatorio)').fill(MOTIVO)
+    await page.getByLabel(/^Motivo \(/).fill(MOTIVO)
     const avanzar = page.getByRole('button', { name: /^Avanzar a/ })
     await expect(avanzar).toBeEnabled()
     await avanzar.click()

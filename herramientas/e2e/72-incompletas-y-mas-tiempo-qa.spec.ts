@@ -288,7 +288,7 @@ test.describe('QA V89 · las incompletas en el ranking y «Darle más tiempo»',
       await page.getByRole('checkbox', { name: `Avanza ${nombre(c)}`, exact: true }).check()
     }
     const barra = page.getByRole('group', { name: 'Lo marcado' })
-    await barra.getByLabel('Motivo (obligatorio)').fill('QA-MT-0089: avanzar en lote')
+    await barra.getByLabel(/^Motivo \(/).fill('QA-MT-0089: avanzar en lote')
     await barra.getByRole('button', { name: 'Avanzar a 2 personas' }).click()
     const resultado = page.locator('[role="status"]').filter({ hasText: /No avanzaron:/ })
     await expect(resultado).toBeVisible({ timeout: 20_000 })
@@ -546,7 +546,7 @@ test.describe('QA V89 · las incompletas en el ranking y «Darle más tiempo»',
     const transicionesDeGabi = contar(`select 1 from transicion_estado where postulacion_id = ${quien.gabi.postulacion}`)
     await pagina.getByRole('checkbox', { name: 'Marcar todas las que se ven' }).check()
     const barra = pagina.getByRole('group', { name: 'Lo marcado' })
-    await barra.getByLabel('Motivo (obligatorio)').fill('QA-MT-0089: no completó la prueba')
+    await barra.getByLabel(/^Motivo \(/).fill('QA-MT-0089: no completó la prueba')
     await barra.getByRole('button', { name: 'Descartar…' }).click()
     const ventana = pagina.getByRole('dialog', { name: /^Descartar a \d+ persona/ })
     await expect(ventana).toContainText(nombre(carla))

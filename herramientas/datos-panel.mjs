@@ -783,7 +783,7 @@ export const RESPUESTAS = {
    * un fallo del panel: es que la fixtura venia coja.
    */
   '/catalogos': {
-    areas: [], puestos: [],
+    areas: [], puestos: [], etapas: [],
     // Los tres del backend, no dos inventados: son los que reparten el banco.
     nivelesPuesto: [
       { codigo: 'DIRECCION', nombre: 'Dirección' },
@@ -807,6 +807,15 @@ export const RESPUESTAS = {
         etapaCodigo: 'DECISION', esperaA: 'EQUIPO', orden: 6, esFinal: false },
       { codigo: 'NO_CONTINUA', nombre: 'No continúa',
         etapaCodigo: null, esperaA: 'NADIE', orden: 20, esFinal: true },
+      // Los que alcanza a pisar el visor al avanzar y contratar en el simulado.
+      { codigo: 'PRUEBA_CALIFICANDO', nombre: 'Prueba · calificando',
+        etapaCodigo: 'PRUEBA', esperaA: 'SISTEMA', orden: 4, esFinal: false },
+      { codigo: 'SIMULACION_POR_HABILITAR', nombre: 'Simulación por habilitar',
+        etapaCodigo: 'SIMULACION', esperaA: 'EQUIPO', orden: 5, esFinal: false },
+      { codigo: 'VALIDACION_POR_HABILITAR', nombre: 'Validación por habilitar',
+        etapaCodigo: 'VALIDACION', esperaA: 'EQUIPO', orden: 6, esFinal: false },
+      { codigo: 'CONTRATADO', nombre: 'Contratado',
+        etapaCodigo: null, esperaA: 'NADIE', orden: 21, esFinal: true },
     ],
   },
   '/vacantes/1': VACANTES[0],

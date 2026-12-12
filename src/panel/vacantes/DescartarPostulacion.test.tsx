@@ -1,11 +1,8 @@
 /**
  * Lo que compila perfectamente estando mal al descartar a un candidato.
  *
- *   0. **Descartar sin motivo.** Es el fallo que este archivo persigue primero,
- *      porque no se ve: el backend lo rechaza con un 400 y la pantalla no lo
- *      habia evitado, asi que quien descarta cree que lo hizo y la persona
- *      sigue en el proceso. El motivo es ademas lo unico que explica dentro de
- *      seis meses por que se cerro una postulacion.
+ *   0. **Mandar el motivo vacio.** Es opcional en la pantalla, pero el backend
+ *      lo exige: sin el texto fijo contesta 400 y la persona sigue en el proceso.
  *   1. **Ensenar el boton a quien no tiene `mover_postulacion`.** El panel no
  *      sabe que permisos trae la sesion por ningun otro medio; sin el booleano
  *      de la ficha, el boton sale para todo el mundo y la mitad del equipo
@@ -121,27 +118,10 @@ describe('quien puede ver el botón', () => {
 })
 
 describe('el motivo', () => {
-  it('sin motivo no se llama al servidor, y se dice por qué', async () => {
-    // ⚠️ El fallo que este test persigue: el backend lo rechaza con un 400 y,
-    // sin esta comprobación, quien descarta se queda creyendo que lo hizo.
-    montar()
-    abrir()
-    fireEvent.click(screen.getByRole('button', { name: 'Descartar y avisarle' }))
-
-    expect(await screen.findByText(/Escribe por qué no continúa/)).toBeTruthy()
-    expect(mover).not.toHaveBeenCalled()
-  })
-
-  it('en blancos tampoco cuenta como motivo', async () => {
-    // El `@NotBlank` del backend y el `CHECK` de la base miran lo mismo: una
-    // cadena de espacios pasa un `required` del navegador y no pasa allí.
-    montar()
-    abrir()
-    fireEvent.change(screen.getByLabelText(/Por qué no continúa/), { target: { value: '   ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Descartar y avisarle' }))
-
-    expect(await screen.findByText(/Escribe por qué no continúa/)).toBeTruthy()
-    expect(mover).not.toHaveBeenCalled()
+  it.each(['', '   '])('es opcional: con «%s» se descarta y al backend le va el texto fijo', async (escrito) => {
+    // El backend sigue exigiendo uno (`@NotBlank`): mandarlo vacío sería un 400.
+    await descartarCon(escrito)
+    await waitFor(() => expect(mover).toHaveBeenCalledWith(31, 'NO_CONTINUA', 'Sin motivo escrito', true))
   })
 
   it('se manda recortado, a NO_CONTINUA, y solo entonces se refresca la ficha', async () => {
@@ -289,18 +269,6 @@ describe('lo que no se puede perder por el camino', () => {
 
     expect(screen.queryByText(/no le llegó nada/)).toBeNull()
     expect((screen.getByLabelText(/Por qué no continúa/) as HTMLTextAreaElement).value).toBe('')
-  })
-
-  it('el error de validación se va al empezar a escribir, no al volver a pulsar', async () => {
-    // Un campo en rojo mientras se escribe la respuesta buena dice que lo que se
-    // está escribiendo tampoco vale.
-    montar()
-    abrir()
-    fireEvent.click(screen.getByRole('button', { name: 'Descartar y avisarle' }))
-    expect(await screen.findByText(/Escribe por qué no continúa/)).toBeTruthy()
-
-    fireEvent.change(screen.getByLabelText(/Por qué no continúa/), { target: { value: 'N' } })
-    expect(screen.queryByText(/Escribe por qué no continúa/)).toBeNull()
   })
 })
 
