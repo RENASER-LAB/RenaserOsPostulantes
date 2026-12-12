@@ -126,7 +126,7 @@ test('2 · entrar al panel sin datos: el correo queda entero bajo la cabecera', 
   }
 })
 
-test('3 · descartar sin motivo: el motivo queda entero dentro de la ventana y no se descarta nada', async ({ page }) => {
+test('3 · descartar: el motivo, opcional, se ve entero dentro de la ventana, y cancelar no descarta', async ({ page }) => {
   await entrarAlPanel(page)
   for (const tamano of TAMANOS) {
     await page.setViewportSize(tamano)
@@ -135,8 +135,7 @@ test('3 · descartar sin motivo: el motivo queda entero dentro de la ventana y n
     await page.getByRole('button', { name: /^Vista Campo/i }).click()
     await page.getByRole('button', { name: 'Descartar', exact: true }).click()
     const ventana = page.getByRole('dialog')
-    await ventana.getByRole('button', { name: /^Descartar / }).click()
-    await expect(ventana.getByLabel('Por qué no continúa')).toBeFocused()
+    await ventana.getByLabel('Por qué no continúa (opcional)').focus()
     await loEnfocadoSeVeEntero(page, `descartar a ${tamano.width} px`)
     await ventana.getByRole('button', { name: 'Cancelar' }).click()
     await expect(ventana).toBeHidden()

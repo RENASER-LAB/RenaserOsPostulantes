@@ -27,13 +27,27 @@
 }
 
 .estado {
+  margin: 0 0 var(--e4);
+  /* Al subir hasta el aviso, que no quede debajo de la barra fija del panel. */
+  scroll-margin-top: calc(var(--alto-cabecera-panel, 69px) + var(--e4));
   font-size: 13px;
   color: #0b7a63;
 }
 
 .estadoFallo {
+  margin: 0 0 var(--e4);
   font-size: 13px;
   color: #c22a3f;
+}
+
+.reintentar {
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--activo);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* ---------- La lista lateral ---------- */
@@ -129,7 +143,6 @@
   column-gap: 6px;
   align-items: center;
   padding: 10px 16px;
-  border-top: 1px solid rgb(0 0 0 / 0.06);
   cursor: pointer;
 }
 
@@ -139,8 +152,29 @@
   grid-template-columns: 22px minmax(0, 1fr) 30px 30px;
 }
 
-.fila:hover {
+/*
+ * El renglón: la casilla de marcar (si quien mira puede mover postulaciones) y la fila, que es
+ * un botón. La casilla va FUERA del botón —una casilla dentro de un botón no es marcado
+ * válido—, así que el filete, el fondo al pasar y el de la persona abierta son del renglón.
+ */
+.renglon {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid rgb(0 0 0 / 0.06);
+}
+
+.renglon:hover {
   background: var(--cielo-hundido);
+}
+
+.renglonActual {
+  composes: renglon;
+  background: var(--activo-bruma);
+  box-shadow: inset 3px 0 0 var(--activo);
+}
+
+.renglonActual:hover {
+  background: var(--activo-bruma);
 }
 
 .fila:focus-visible {
@@ -148,10 +182,52 @@
   outline-offset: -2px;
 }
 
-.filaActual {
-  composes: fila;
-  background: var(--activo-bruma);
-  box-shadow: inset 3px 0 0 var(--activo);
+/* Con casillas: la casilla a 12 px del borde y la fila pegada a ella. La cabecera de las
+   columnas se corre lo mismo para que «#» siga encima del número. */
+.listaConCasillas .renglon,
+.listaConCasillas .renglonActual {
+  gap: 8px;
+  padding-left: 12px;
+}
+
+.listaConCasillas .fila {
+  padding-left: 0;
+}
+
+.listaConCasillas .columnas {
+  padding-left: 24px;
+}
+
+/* 18 px, como la casilla del aviso del descarte, y con el azul de acción. */
+.casilla {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--activo);
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.casilla:active {
+  transform: scale(0.97);
+}
+
+/* Quien ya terminó, o a quien no se sabe si se puede mover, no se marca: su hueco se guarda
+   para que los nombres no bailen de una fila a otra. */
+.casillaVacia {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* «No continúa», «Contratado»: el estado de quien ya terminó, en la línea del grupo. */
+.terminado {
+  font-family: var(--fuente-ui);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--tinta3);
+  white-space: nowrap;
 }
 
 .puesto {
@@ -317,6 +393,92 @@
   flex-wrap: wrap;
   gap: var(--e2);
   justify-content: flex-end;
+}
+
+/* ---------- Decidir sobre la persona abierta ---------- */
+
+/* Lo que pidió y por qué espera: debajo de los enlaces, en la tinta de la línea de enlaces. */
+.pretension {
+  margin: 0;
+  font-size: var(--t-apoyo);
+  line-height: 1.5;
+  color: var(--tinta);
+}
+
+.notaDeLaPersona {
+  margin: 0;
+  max-width: var(--medida);
+  font-size: var(--t-apoyo);
+  line-height: 1.5;
+  color: var(--tinta2);
+}
+
+/*
+ * La franja de la decisión: a la izquierda en qué estado está, a la derecha qué se puede hacer.
+ * Va bajo un filete, separada de las descargas: leer y decidir son dos trabajos.
+ */
+.decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3) var(--e4);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--regla);
+}
+
+.situacion {
+  /* El texto largo parte en líneas en vez de empujar los botones abajo. */
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.estadoPersona {
+  font-family: var(--fuente-ui);
+  font-size: 11px;
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--tinta2);
+}
+
+/*
+ * Descartar va en contorno con tinta roja: el rojo pleno espera dentro de su ventana. Su bloque
+ * trae el margen de arriba de la ficha, donde va apilado; aquí va en fila.
+ */
+.botonesDecision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--e2);
+}
+
+.botonesDecision > * {
+  margin-top: 0;
+}
+
+/* El alto y la letra de los botones de arriba, los de `piezas`. */
+.botonesDecision button {
+  min-height: 47px;
+  font-size: var(--t-apoyo);
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.botonesDecision button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/*
+ * La barra del lote: `display: contents` para que la barra pegada (sticky) tenga por techo la
+ * página y no un envoltorio de su mismo alto, en el que no tendría por dónde moverse.
+ */
+.barraDelLote {
+  display: contents;
 }
 
 .pestanasInforme {
@@ -934,6 +1096,15 @@
     display: none;
   }
 
+  /* En el teléfono no hay casillas (la lista es un selector): tampoco barra del lote. */
+  .barraDelLote {
+    display: none;
+  }
+
+  .decision {
+    align-items: flex-start;
+  }
+
   .barraMovil {
     display: flex;
   }
@@ -976,5 +1147,17 @@
 
   .respuesta {
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casilla,
+  .botonesDecision button {
+    transition: none;
+  }
+
+  .casilla:active,
+  .botonesDecision button:active:not(:disabled) {
+    transform: none;
   }
 }

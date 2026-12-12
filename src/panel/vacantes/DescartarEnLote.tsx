@@ -29,6 +29,7 @@
 import { useState } from 'react'
 import { transicionar } from '../api/panel'
 import { Modal } from '@/ui/Modal'
+import { motivoDelDescarte } from './motivoDelDescarte'
 import estilos from './DescartarPostulacion.module.css'
 
 const NO_CONTINUA = 'NO_CONTINUA'
@@ -42,7 +43,7 @@ export interface AQuienDescartar {
 interface Props {
   /** Los marcados que se están viendo, en el orden de la tabla. */
   marcados: AQuienDescartar[]
-  /** El motivo de la barra, el mismo que usa «Avanzar». */
+  /** El motivo de la barra, el mismo que usa «Avanzar». Para descartar es opcional. */
   motivo: string
   /**
    * Refrescar el ranking y soltar las casillas. Recibe el resultado ya escrito
@@ -56,16 +57,26 @@ interface Props {
    * mitad de un avance mandaría dos cosas opuestas a la misma tanda.
    */
   deshabilitado?: boolean
+  /**
+   * Pintar la ventana al final de `<body>` (`Modal enElCuerpo`): para quien monta esto dentro
+   * de algo que hace de techo, como la barra pegada del visor de informes.
+   */
+  modalEnElCuerpo?: boolean
 }
 
-export function DescartarEnLote({ marcados, motivo, alTerminar, deshabilitado = false }: Props) {
+export function DescartarEnLote({
+  marcados,
+  motivo,
+  alTerminar,
+  deshabilitado = false,
+  modalEnElCuerpo,
+}: Props) {
   const [abierto, setAbierto] = useState(false)
   const [avisar, setAvisar] = useState(true)
   const [yendo, setYendo] = useState(false)
   const [resultado, setResultado] = useState<string | null>(null)
 
   const cuantos = marcados.length
-  const faltaMotivo = motivo.trim() === ''
 
   function abrir() {
     setResultado(null)
@@ -91,7 +102,7 @@ export function DescartarEnLote({ marcados, motivo, alTerminar, deshabilitado = 
     const fallaron: string[] = []
     for (const fila of marcados) {
       try {
-        await transicionar(fila.postulacionId, NO_CONTINUA, motivo.trim(), avisar)
+        await transicionar(fila.postulacionId, NO_CONTINUA, motivoDelDescarte(motivo), avisar)
         fueron.push(fila.candidato)
       } catch (causa) {
         fallaron.push(`${fila.candidato} (${causa instanceof Error ? causa.message : 'falló'})`)
@@ -125,7 +136,7 @@ export function DescartarEnLote({ marcados, motivo, alTerminar, deshabilitado = 
         type="button"
         className={estilos.descartarLote}
         onClick={abrir}
-        disabled={deshabilitado || cuantos === 0 || faltaMotivo}
+        disabled={deshabilitado || cuantos === 0}
       >
         {cuantos === 0 ? 'Marca a quienes no siguen' : 'Descartar…'}
       </button>
@@ -140,6 +151,7 @@ export function DescartarEnLote({ marcados, motivo, alTerminar, deshabilitado = 
         abierto={abierto}
         titulo={`Descartar a ${cuantos} ${cuantos === 1 ? 'persona' : 'personas'}`}
         onCerrar={cerrarSiSePuede}
+        enElCuerpo={modalEnElCuerpo}
         pie={
           <>
             <button
@@ -198,8 +210,17 @@ export function DescartarEnLote({ marcados, motivo, alTerminar, deshabilitado = 
         </ul>
 
         <p className={estilos.motivoLote}>
-          <b>Motivo, el mismo para todas:</b> «{motivo.trim()}». Lo lee el equipo en el historial
-          de cada postulación, no el candidato.
+          {motivo.trim() === '' ? (
+            <>
+              <b>Sin motivo escrito.</b> Es opcional: si quieres dejarlo en el historial, cancela y
+              escríbelo en la barra.
+            </>
+          ) : (
+            <>
+              <b>Motivo, el mismo para todas:</b> «{motivo.trim()}». Lo lee el equipo en el
+              historial de cada postulación, no el candidato.
+            </>
+          )}
         </p>
 
         <label className={estilos.avisar}>

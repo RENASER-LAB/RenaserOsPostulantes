@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   RUTA_DE_LA_ETAPA,
@@ -16,7 +16,9 @@ import {
   type EtapaDelInforme,
   type PostulanteDelVisor,
 } from '@/panel/api/informes'
-import { verVacante } from '@/panel/api/panel'
+import { ErrorApi } from '@/panel/api/cliente'
+import { verCatalogos, verFicha, verRanking, verVacante } from '@/panel/api/panel'
+import type { FilaRanking } from '@/panel/api/tipos'
 import { rutas } from '@/rutas'
 import {
   IconoAnterior,
@@ -31,8 +33,10 @@ import {
   IconoWhatsapp,
 } from '@/ui/Iconos'
 import piezas from '@/estilos/piezas.module.css'
-import { ETAPA_PRUEBA, tieneEtapa } from '../etapasDeLaVacante'
+import { ETAPA_FIJA, ETAPA_PRUEBA, terminoSuRecorrido, tieneEtapa } from '../etapasDeLaVacante'
 import { nombreDelGrupo, rotuloCortoDelGrupo } from '../ranking'
+import { BarraDeLaSeleccion } from '../BarraDeLaSeleccion'
+import { DescartarPostulacion } from '../DescartarPostulacion'
 import estilosVacante from '../Vacante.module.css'
 import { CuerpoDelInforme } from './CuerpoDelInforme'
 import estilos from './Visor.module.css'
@@ -66,8 +70,14 @@ const redondear = (n: number | null) => (n == null ? '—' : String(Math.round(n
  * sin la columna de la prueba y con dos informes por persona. Si la vacante no se puede leer,
  * se pinta como siempre, con la prueba.
  *
- * **Solo lee.** Ajustar notas, calificar, mover o descartar siguen en la ficha:
- * «Abrir ficha» lleva a ella.
+ * **Aquí se descarta** (12/12/2026): a la persona abierta, y a varias marcadas en la lista, con
+ * las mismas piezas que la ficha y el ranking. Avanzar, contratar, ajustar notas, calificar con
+ * IA, los plazos de la prueba y el historial siguen en la ficha: «Abrir ficha» lleva a ella.
+ *
+ * El visor no trae estado ni permisos de nadie: la persona abierta los toma de su ficha
+ * (`panel-ficha`) y la lista, de la tanda del ranking (`panel-ranking` del Perfil Integral, la
+ * misma consulta que la pantalla de la vacante, que trae a todas). Sin ellos no hay botones
+ * ni casillas.
  */
 export function VisorDeInformes() {
   const { id = '' } = useParams()
@@ -97,6 +107,59 @@ export function VisorDeInformes() {
   const actual: PostulanteDelVisor | undefined =
     postulantes.find((p) => p.postulacionId === pedido) ?? postulantes[0]
   const indice = actual ? postulantes.indexOf(actual) : -1
+  const cache = useQueryClient()
+
+  /*
+    De dónde sale lo que el visor no trae. La ficha de la persona abierta, con sus permisos;
+    el catálogo, para `esFinal`; y la tanda del ranking, para el estado y el permiso de mover
+    de cada fila de la lista. Las tres con la misma clave que la ficha y el ranking: si se
+    llega desde la vacante ya están en caché.
+  */
+  const catalogos = useQuery({ queryKey: ['panel-catalogos'], queryFn: verCatalogos })
+  const ranking = useQuery({
+    queryKey: ['panel-ranking', vacanteId, ETAPA_FIJA],
+    queryFn: () => verRanking(vacanteId, ETAPA_FIJA),
+    enabled: Number.isFinite(vacanteId),
+  })
+  const ficha = useQuery({
+    queryKey: ['panel-ficha', actual?.postulacionId],
+    queryFn: () => verFicha(actual!.postulacionId),
+    enabled: actual != null,
+  })
+  const filaDe = useMemo(
+    () => new Map<number, FilaRanking>((ranking.data?.filas ?? []).map((f) => [f.postulacionId, f])),
+    [ranking.data],
+  )
+  // ⚠️ `undefined` mientras no hay catálogo: no se sabe si terminó, y entonces no se ofrece nada.
+  const catalogo = catalogos.isSuccess ? catalogos.data : undefined
+  /*
+    Casillas solo con el permiso de mover (de la tanda, como en el ranking) y con el catálogo
+    a mano. Una persona se puede marcar si la tanda la trae y no ha terminado su recorrido.
+  */
+  const conCasillas = ranking.data?.puedeMoverPostulacion === true && catalogo !== undefined
+  const marcable = (id: number) => {
+    const fila = filaDe.get(id)
+    return conCasillas && fila !== undefined && terminoSuRecorrido(fila.estado, catalogo) === false
+  }
+  const [marcados, setMarcados] = useState<ReadonlySet<number>>(() => new Set())
+  const [motivoLote, setMotivoLote] = useState('')
+  const [actualizando, setActualizando] = useState(false)
+  const [resultadoLote, setResultadoLote] = useState<string | null>(null)
+  const [loteConFallos, setLoteConFallos] = useState(false)
+  /*
+    Al descartar a la persona abierta se abre otra en el mismo sitio. Con la página bajada —en
+    el teléfono, siempre— ni el aviso ni el nombre nuevo se veían, y quedaban los mismos botones
+    sobre otra persona: se sube hasta el aviso. `nearest`: si ya se ve, no se mueve nada.
+  */
+  const lineaDeAviso = useRef<HTMLParagraphElement>(null)
+  const [decididas, setDecididas] = useState(0)
+  useEffect(() => {
+    if (decididas > 0) lineaDeAviso.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [decididas])
+  // Un 403 no es un fallo: es que el rol no llega, y entonces no se ofrece nada y ya.
+  const sinCargar = [ficha, catalogos, ranking].filter(
+    (c) => c.isError && !(c.error instanceof ErrorApi && c.error.estado === 403),
+  )
 
   const estados = useQuery({
     queryKey: ['panel-informes', actual?.postulacionId],
@@ -125,6 +188,64 @@ export function VisorDeInformes() {
   const filtrados = postulantes.filter((p) =>
     p.candidato.toLocaleLowerCase('es').includes(busqueda.trim().toLocaleLowerCase('es')),
   )
+  /*
+    ⚠️ **Lo que cuenta es lo que se VE**, como en el ranking: una marca que el buscador esconde
+    se conserva pero no cuenta en los botones, y la barra lo dice. Y quien ya terminó —o dejó de
+    venir en la tanda— se cae de la cuenta aunque siga marcado.
+  */
+  const marcadasVisibles = filtrados.filter((p) => marcados.has(p.postulacionId) && marcable(p.postulacionId))
+  const fueraDeVista = postulantes
+    .filter((p) => marcados.has(p.postulacionId) && marcable(p.postulacionId) && !filtrados.includes(p))
+    .map((p) => p.postulacionId)
+
+  function alternar(id: number) {
+    setMarcados((antes) => {
+      const nuevos = new Set(antes)
+      if (nuevos.has(id)) nuevos.delete(id)
+      else nuevos.add(id)
+      return nuevos
+    })
+  }
+
+  /**
+   * Volver a pedir lo que cambia al descartar: lo mismo que invalida la ficha (su ficha, su
+   * historial, el ranking) y lo del visor (la lista, sus informes) más el anillo de la vacante.
+   */
+  async function refrescarTrasDescartar(ids: number[]) {
+    await Promise.all([
+      cache.invalidateQueries({ queryKey: ['panel-ranking'] }),
+      cache.invalidateQueries({ queryKey: ['panel-visor-informes', vacanteId] }),
+      cache.invalidateQueries({ queryKey: ['panel-embudo', vacanteId] }),
+      ...ids.flatMap((id) => [
+        cache.invalidateQueries({ queryKey: ['panel-ficha', id] }),
+        cache.invalidateQueries({ queryKey: ['panel-historial', id] }),
+        cache.invalidateQueries({ queryKey: ['panel-informes', id] }),
+      ]),
+    ])
+  }
+
+  /**
+   * Tras descartar a la persona abierta: se pasa a la siguiente que siga en proceso,
+   * entre las que deja ver el buscador, y se dice qué pasó, porque su cabecera se va.
+   */
+  function trasDescartarALaAbierta(texto: string) {
+    if (!actual) return
+    const decidida = actual.postulacionId
+    const despues = postulantes.slice(indice + 1).find((p) => {
+      const fila = filaDe.get(p.postulacionId)
+      return filtrados.includes(p) && !(fila && terminoSuRecorrido(fila.estado, catalogo))
+    })
+    if (despues) elegir(despues.postulacionId)
+    setAviso({ texto, fallo: false })
+    setDecididas((n) => n + 1)
+    setMarcados((antes) => {
+      if (!antes.has(decidida)) return antes
+      const quedan = new Set(antes)
+      quedan.delete(decidida)
+      return quedan
+    })
+    void refrescarTrasDescartar([decidida])
+  }
 
   function elegir(postulacionId: number, etapa?: CodigoDeEtapa) {
     const siguiente = new URLSearchParams(query)
@@ -203,6 +324,11 @@ export function VisorDeInformes() {
   const siguiente = indice >= 0 && indice < postulantes.length - 1 ? postulantes[indice + 1] : undefined
   const posicion = indice >= 0 ? `${indice + 1} de ${postulantes.length}` : `0 de ${postulantes.length}`
 
+  // La persona abierta, por su ficha: estado, permisos, pretensión y por qué espera.
+  const datos = actual && ficha.data?.id === actual.postulacionId ? ficha.data : undefined
+  const yaTermino = datos ? terminoSuRecorrido(datos.estado, catalogo) : undefined
+  const puedeDescartarla = datos?.puedeMoverPostulacion === true && yaTermino === false
+
   return (
     <div className={estilosVacante.pagina}>
       <Link className={piezas.volver} to={rutas.adminVacante(vacanteId)}>
@@ -233,8 +359,21 @@ export function VisorDeInformes() {
       </header>
 
       {aviso && (
-        <p role="status" className={aviso.fallo ? estilos.estadoFallo : estilos.estado}>
+        <p ref={lineaDeAviso} role="status" className={aviso.fallo ? estilos.estadoFallo : estilos.estado}>
           {aviso.texto}
+        </p>
+      )}
+
+      {sinCargar.length > 0 && (
+        <p role="alert" className={estilos.estadoFallo}>
+          No pudimos cargar lo necesario para descartar desde aquí.{' '}
+          <button
+            type="button"
+            className={estilos.reintentar}
+            onClick={() => sinCargar.forEach((c) => void c.refetch())}
+          >
+            Reintentar
+          </button>
         </p>
       )}
 
@@ -276,7 +415,13 @@ export function VisorDeInformes() {
           </div>
 
           <aside
-            className={tienePrueba ? estilos.lista : `${estilos.lista} ${estilos.listaSinPrueba}`}
+            className={[
+              estilos.lista,
+              tienePrueba ? '' : estilos.listaSinPrueba,
+              conCasillas ? estilos.listaConCasillas : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             aria-label="Postulantes de la vacante"
           >
             <div className={estilos.listaCabeza}>
@@ -303,11 +448,26 @@ export function VisorDeInformes() {
               </div>
             </div>
             <div>
-              {filtrados.map((p) => (
+              {filtrados.map((p) => {
+                const deLaTanda = filaDe.get(p.postulacionId)
+                const termino = deLaTanda ? terminoSuRecorrido(deLaTanda.estado, catalogo) : undefined
+                return (
+                <div key={p.postulacionId} className={p === actual ? estilos.renglonActual : estilos.renglon}>
+                {conCasillas &&
+                  (marcable(p.postulacionId) ? (
+                    <input
+                      type="checkbox"
+                      className={estilos.casilla}
+                      checked={marcados.has(p.postulacionId)}
+                      onChange={() => alternar(p.postulacionId)}
+                      aria-label={`Marcar a ${p.candidato}`}
+                    />
+                  ) : (
+                    <span className={estilos.casillaVacia} aria-hidden="true" />
+                  ))}
                 <button
-                  key={p.postulacionId}
                   type="button"
-                  className={p === actual ? estilos.filaActual : estilos.fila}
+                  className={estilos.fila}
                   aria-current={p === actual ? 'true' : undefined}
                   onClick={() => elegir(p.postulacionId)}
                 >
@@ -318,8 +478,10 @@ export function VisorDeInformes() {
                       El ponderado va en la línea del grupo y no en una columna: la lista
                       mide ~300 px y una cuarta cifra partía los nombres en tres líneas.
                     */}
-                    {(p.grupo || p.ponderado != null) && (
+                    {(p.grupo || p.ponderado != null || termino) && (
                       <span className={estilos.lineaGrupo}>
+                        {/* Quien ya terminó sigue en la lista si el backend lo trae: se dice cómo acabó. */}
+                        {termino && deLaTanda && <span className={estilos.terminado}>{deLaTanda.estadoNombre}</span>}
                         {p.grupo && (
                           <span className={estilosVacante.grupo} title={nombreDelGrupo(p.grupo) ?? undefined}>
                             {rotuloCortoDelGrupo(p.grupo)}
@@ -348,7 +510,9 @@ export function VisorDeInformes() {
                     </span>
                   )}
                 </button>
-              ))}
+                </div>
+                )
+              })}
               {filtrados.length === 0 && (
                 <div className={estilos.ninguno}>Ningún postulante se llama «{busqueda}».</div>
               )}
@@ -420,12 +584,27 @@ export function VisorDeInformes() {
                         </Link>
                       )}
                     </div>
+                    {/*
+                      Lo que pidió, o por qué no hay nada que enseñar (con `ver_pretension`; sin
+                      él, el motivo lo dice), y por qué espera en «por confirmar» (V72). Los
+                      mismos textos que la ficha: aquí también se decide.
+                    */}
+                    {datos &&
+                      (datos.pretensionDeclarada ? (
+                        <p className={estilos.pretension}>
+                          Pretensión salarial: <b>{datos.pretensionDeclarada}</b> al mes
+                        </p>
+                      ) : (
+                        datos.porQueSinPretension && (
+                          <p className={estilos.notaDeLaPersona}>{datos.porQueSinPretension}</p>
+                        )
+                      ))}
                   </div>
                   <div className={estilos.acciones}>
                     {pestana && (
                       <Link
                         className={`${piezas.secundario} ${estilos.ocultaEnMovil}`}
-                        aria-label="Abrir la ficha para ajustar notas, mover de etapa o descartar"
+                        aria-label="Abrir la ficha para avanzar, contratar, ajustar notas o ver su historial"
                         to={rutas.adminFichaEnLaVacante(vacanteId, actual.postulacionId, PESTANA_DE_LA_FICHA[pestana])}
                       >
                         <IconoLapiz tamano={16} />
@@ -451,6 +630,45 @@ export function VisorDeInformes() {
                     </button>
                   </div>
                 </div>
+
+                {/*
+                  Descartar, junto a la lectura: aquí el informe ya está leído, así que va en la
+                  cabecera y no al final (la regla de la ficha es para quien todavía no ha leído).
+                */}
+                {datos && (
+                  <div className={estilos.decision} key={datos.id}>
+                    <div className={estilos.situacion}>
+                      <span className={estilos.estadoPersona}>{datos.estadoNombre}</span>
+                      {yaTermino && datos.estado !== 'CONTRATADO' && (
+                        <p className={estilos.notaDeLaPersona}>
+                          {datos.puedeReabrir
+                            ? 'Se cerró por un requisito sin marcar: puedes reabrirla desde su ficha.'
+                            : 'Ya terminó su recorrido: no queda nada que decidir.'}
+                        </p>
+                      )}
+                      {datos.porQueEsperaElPase && <p className={estilos.notaDeLaPersona}>{datos.porQueEsperaElPase}</p>}
+                    </div>
+                    {puedeDescartarla && (
+                      <div className={estilos.botonesDecision} role="group" aria-label={`Decidir sobre ${datos.candidato}`}>
+                        <DescartarPostulacion
+                          postulacionId={datos.id}
+                          candidato={datos.candidato}
+                          yaTermino={yaTermino}
+                          puedeMover={datos.puedeMoverPostulacion}
+                          modalEnElCuerpo
+                          resultadoFuera
+                          alDescartar={(avisado) =>
+                            trasDescartarALaAbierta(
+                              avisado
+                                ? `Descartada. A ${datos.candidato} ya le salió el correo.`
+                                : `Descartada, sin avisar a ${datos.candidato}. Queda anotado en su historial.`,
+                            )
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div role="tablist" aria-label="Informe" className={estilos.pestanasInforme}>
                   {deLasEtapas.map((e) => {
@@ -499,6 +717,45 @@ export function VisorDeInformes() {
           </div>
         </div>
       )}
+
+      {/*
+        La barra de lo marcado, la misma del ranking sin «Avanzar»: motivo opcional, «Descartar…» (que abre su ventana con los nombres) y «Soltar selección». Pegada abajo
+        mientras se lee; en el teléfono no sale, porque allí no hay casillas.
+      */}
+      <div className={estilos.barraDelLote}>
+        <BarraDeLaSeleccion
+          marcadas={marcadasVisibles.map((p) => ({ postulacionId: p.postulacionId, candidato: p.candidato }))}
+          fueraDeVista={fueraDeVista.length}
+          motivo={motivoLote}
+          alCambiarMotivo={setMotivoLote}
+          avanzando={false}
+          alAvanzar={() => {}}
+          puedeAvanzar={false}
+          puedeDescartar={conCasillas}
+          alTerminarDescarte={(dicho, conFallos) => {
+            const ids = marcadasVisibles.map((p) => p.postulacionId)
+            setMarcados(new Set())
+            setMotivoLote('')
+            setLoteConFallos(conFallos)
+            setResultadoLote(dicho)
+            setActualizando(true)
+            void refrescarTrasDescartar(ids).finally(() => setActualizando(false))
+          }}
+          alSoltarOcultas={() =>
+            setMarcados((antes) => {
+              const quedan = new Set(antes)
+              for (const id of fueraDeVista) quedan.delete(id)
+              return quedan
+            })
+          }
+          alSoltarTodo={() => setMarcados(new Set())}
+          resultado={resultadoLote}
+          conFallos={loteConFallos}
+          actualizando={actualizando}
+          alCerrarResultado={() => setResultadoLote(null)}
+          modalEnElCuerpo
+        />
+      </div>
     </div>
   )
 }

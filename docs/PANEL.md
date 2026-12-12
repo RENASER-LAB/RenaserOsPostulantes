@@ -143,8 +143,10 @@ menú «Columnas» a 360 px; solo lee).
 
 ### Descartar a un candidato, desde su ficha (11/09)
 
-La ficha del ranking trae un botón **«Descartar»** con una ventana de un solo campo: el motivo
-escrito, obligatorio. Manda `NO_CONTINUA` a `POST /postulaciones/{id}/transiciones`.
+La ficha del ranking trae un botón **«Descartar»** con una ventana de un solo campo: el motivo,
+**opcional desde el 12/12/2026**. Manda `NO_CONTINUA` a `POST /postulaciones/{id}/transiciones`. El
+backend sigue exigiendo un motivo: si no se escribe, va «Sin motivo escrito» (`motivoDelDescarte.ts`),
+y eso se lee en el historial. Vale igual para la ficha, la tanda y el visor de informes.
 
 | Qué | Cómo se decide |
 |---|---|
@@ -178,6 +180,9 @@ avance para acabar cerrando a seis personas con él—.
 «Descartar a N personas» con los nombres escritos. El error real no es equivocarse de botón, es llegar con alguien marcado de
 una pestaña anterior, y la cifra sola no lo enseña. Va uno a uno; quien falle sale nombrado y no
 frena a los demás, así que la ventana promete «hasta N» correos.
+
+**También desde el visor de informes (12/12/2026)**, a la persona abierta y a varias marcadas en
+su lista, con las mismas piezas: ver «Los informes por etapa», «Descartar desde el visor».
 
 **La casilla «avisar por correo»**, en los dos sitios y encendida de salida, permite descartar
 sin que le llegue nada al candidato — para cuando ya se habló con esa persona por otro lado. Se
@@ -229,7 +234,7 @@ filtros» y ofrece «Soltar las ocultas». Si el filtro esconde a todas las marc
 sale. Mandar una carta de rechazo a quien no se ve es el error más caro de la pantalla.
 
 **La barra de lo marcado** sustituye a la mesa de debajo de la tabla y va pegada abajo mientras
-se recorre la tabla: motivo (obligatorio), «Avanzar a N personas», «Descartar…» —sin permiso de
+se recorre la tabla: motivo (obligatorio para avanzar, opcional para descartar), «Avanzar a N personas», «Descartar…» —sin permiso de
 mover postulaciones no sale— y «Soltar selección». Es `position: sticky` y no `fixed`, así que no
 tapa la última fila ni el pie. El resultado se queda en ella hasta cerrarlo con «×».
 
@@ -1629,8 +1634,36 @@ informe». Todo vive en `src/panel/vacantes/informes/` (`BarraDeInformes`, `Viso
   `http`/`https`, como en local, cae a la descarga); uno de tipo enlace abre la dirección que pegó
   el candidato. Si no se puede abrir, la línea lo dice. Sin el permiso, o sin entregar, se ve como
   antes. El PDF lleva el mismo enlace en el nombre, con el plazo de 8 horas del currículum.
-- **El visor solo lee.** Ajustar notas, calificar con IA, mover de etapa, descartar y contratar
-  siguen en la ficha. «✎ Abrir ficha» lleva al ranking con `?etapa=…&postulante=…`: abre la
+- **Descartar desde el visor (12/12/2026).** Ya no solo lee: además se puede descartar, y solo
+  eso; avanzar, contratar, ajustar notas, calificar con IA, los plazos de la prueba y el historial
+  siguen en la ficha. Bajo los enlaces, la cabecera de la persona dice su **pretensión salarial**
+  («Pretensión salarial: S/ 3 800 al mes», o `porQueSinPretension`; el PDF no la lleva), y debajo,
+  en una franja con filete, **su estado** y **por qué espera** (`porQueEsperaElPase`), los mismos
+  textos de la ficha. A la derecha, «Descartar» es `DescartarPostulacion`: motivo opcional, la
+  casilla de avisar por correo y el aviso de la carta de rechazo. La regla de la ficha de ponerlo
+  al final no aplica aquí: el informe ya está leído.
+
+  Tras descartar, el visor **pasa a la siguiente que siga en proceso**, dentro de lo que deja ver el
+  buscador, sube hasta el aviso si no se ve, y la línea de estado dice qué pasó («Descartada. A …
+  ya le salió el correo.»).
+
+  **Y a varias a la vez**: cada fila de la lista lleva su casilla, y al marcar aparece abajo la
+  barra del ranking (`BarraDeLaSeleccion`, pegada con `position: sticky`) sin «Avanzar»: «N
+  marcadas», motivo opcional, «Descartar…» —que abre la ventana de `DescartarEnLote` con los
+  nombres— y «Soltar selección». Una marca que el buscador esconde se conserva pero no cuenta, y la
+  barra lo dice, igual que con los filtros del ranking.
+
+  **De dónde sale lo que el visor no trae.** `PostulanteDelVisor` no lleva estado ni permisos: la
+  persona abierta los toma de su ficha (`panel-ficha`) y la lista, de la tanda del Perfil Integral
+  (`panel-ranking`, la consulta de la pantalla de la vacante, que trae a todos); el final de cada
+  estado, de `esFinal` del catálogo. Sin permiso de mover (`puedeMoverPostulacion`) no hay botones
+  ni casillas; **sin catálogo tampoco** —no se sabe quién terminó, y no se ofrece nada—. Quien ya
+  terminó no lleva casilla ni acciones: en la lista dice cómo acabó («No continúa», «Contratado»)
+  y en la cabecera «Ya terminó su recorrido». Si el backend deja de devolverlo en el visor, sale de
+  la lista. Al decidir se invalida lo mismo que en la ficha (`panel-ficha`, `panel-historial`,
+  `panel-ranking`) más la lista del visor, sus informes y el embudo de la vacante.
+
+  «✎ Abrir ficha» lleva al ranking con `?etapa=…&postulante=…`: abre la
   pestaña de ese informe, elige el corte donde se ve a la persona —«Pendiente», «Le toca al
   candidato» o «Toda la tanda» (`corteDondeSeVe` de `ranking.ts`)— aunque no sea el de por defecto,
   abre su ficha y la deja arriba, con la fila y la barra de informes a la vista (`scrollIntoView`
@@ -1640,7 +1673,7 @@ informe». Todo vive en `src/panel/vacantes/informes/` (`BarraDeInformes`, `Viso
   Quien ajusta una nota en la ficha y vuelve al visor ve la nota nueva con ✎ y su motivo.
 - **En el teléfono (390 px)** la lista pasa a ser un selector arriba con anterior y siguiente, las
   pestañas se desplazan en horizontal y «✎ Abrir ficha» es un enlace junto a Currículum y las
-  redes.
+  redes. Las acciones de la persona abierta siguen en su franja; no hay casillas ni barra del lote.
 
 ⚠️ **«Descargar los de toda la vacante» puede gastar IA.** A cada persona y etapa a la que le
 falten textos le encarga los suyos al redactor —una llamada por cada una—, aunque el `.zip` sale
@@ -1678,7 +1711,7 @@ la ficha y comprueba el nombre, la persona, la nota y que «Por verificar en la 
 sale en el de la prueba. Para dejar una vacante a la vista de una revisión a mano,
 `npx vite-node herramientas/e2e/sembrar-informes-qa.ts` (marca `REV-INF-84`, y `-- --retirar` con
 los correos que imprime para quitarla). Las unitarias, en `BarraDeInformes.test.tsx`,
-`VisorDeInformes.test.tsx` y `Vacante.test.tsx`; en el backend, `FlujoInformesPorEtapaIT`,
+`VisorDeInformes.test.tsx`, `VisorDescartar.test.tsx` (descartar desde el visor) y `Vacante.test.tsx`; en el backend, `FlujoInformesPorEtapaIT`,
 `PdfDelInformeTest`, `RedaccionDelInformeTest` y `AgenteRedactorInformeTest`.
 
 El seguimiento de pendientes lo comprueba `herramientas/e2e/73-seguimiento-de-pendientes-qa.spec.ts`,

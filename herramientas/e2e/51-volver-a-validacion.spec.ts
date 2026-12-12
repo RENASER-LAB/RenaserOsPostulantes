@@ -205,7 +205,7 @@ test.describe('Volver a validación con el periodo en curso', () => {
     await expect(suya()).toHaveCount(1)
 
     await suya().locator('input[type="checkbox"]').check()
-    await page.getByLabel('Motivo (obligatorio)').fill(MOTIVO)
+    await page.getByLabel(/^Motivo \(/).fill(MOTIVO)
     const avanzar = page.getByRole('button', { name: /^Avanzar a/ })
     await expect(avanzar).toBeEnabled()
     await avanzar.click()

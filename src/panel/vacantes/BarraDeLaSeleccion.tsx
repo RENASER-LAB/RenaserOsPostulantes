@@ -49,6 +49,8 @@ interface Props {
   /** Mientras se vuelve a pedir la tanda después de actuar. */
   actualizando: boolean
   alCerrarResultado: () => void
+  /** La ventana de «Descartar…», al final de `<body>`: ver `DescartarEnLote`. */
+  modalEnElCuerpo?: boolean
 }
 
 const personas = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`
@@ -69,6 +71,7 @@ export function BarraDeLaSeleccion({
   conFallos,
   actualizando,
   alCerrarResultado,
+  modalEnElCuerpo,
 }: Props) {
   const cuantas = marcadas.length
   /*
@@ -131,7 +134,8 @@ export function BarraDeLaSeleccion({
           </div>
 
           <label className={estilos.motivo}>
-            <span>Motivo (obligatorio)</span>
+            {/* Descartar no lo pide (12/12/2026); avanzar sí. */}
+            <span>{puedeAvanzar ? 'Motivo (obligatorio para avanzar)' : 'Motivo (opcional)'}</span>
             <input
               className={estilos.entradaMotivo}
               type="text"
@@ -164,6 +168,7 @@ export function BarraDeLaSeleccion({
                 motivo={motivo}
                 deshabilitado={avanzando}
                 alTerminar={alTerminarDescarte}
+                modalEnElCuerpo={modalEnElCuerpo}
               />
             )}
             <button
