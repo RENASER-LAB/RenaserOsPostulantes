@@ -498,3 +498,23 @@
     display: inline;
   }
 }
+
+.opcion, .nivel, .marcaEf4, .punto, .paso {
+  border-color: #c6d1e8;
+  border-radius: 14px;
+  transition: background-color 140ms, border-color 140ms;
+}
+.opcion.elegida { border-color: var(--activo); background: #f3f6ff; }
+.opcion.elegida .marca, .nivel.puesto, .marcaEf4.puesta, .punto.puesto {
+  border-color: var(--activo);
+  background: var(--activo);
+}
+.marca { border-radius: 5px; }
+.opcion:has(input[type=radio]) .marca, .punto { border-radius: 30px; }
+.marcaEf4 { text-transform: none; letter-spacing: 0; font-weight: 530; }
+.escrito, .campoParte { border-color: #bdcae0; border-radius: 12px; }
+.puntos { flex-wrap: wrap; }
+.campos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.opcion,.nivel,.marcaEf4,.punto):hover { border-color: var(--activo); }
+}

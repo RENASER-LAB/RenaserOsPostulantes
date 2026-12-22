@@ -22,6 +22,7 @@
 import type { ReactNode } from 'react'
 import type { MiPrueba } from '@/api/tipos'
 import { fechaLargaDeLima } from '@/dominio/horaDeLima'
+import { IconoFlechaDerecha } from '@/ui/Iconos'
 import { TextoPlano } from '@/ui/TextoPlano'
 import { comoSeEntrega } from './Entregable'
 import { comoCorreElTiempo, condicionDe, cuantasPreguntas, fechaLimiteDe } from './loQueDiceLaPrevia'
@@ -138,7 +139,7 @@ export function FichaPrevia({ prueba, alEmpezar }: { prueba: MiPrueba; alEmpezar
             guardado. Dice lo que la prueba tiene: sus preguntas, sus obligatorios y su tiempo. */}
         {condicion && <p className={estilos.condicion}>{condicion}</p>}
         <button type="button" className={estilos.empezarLaPrueba} onClick={alEmpezar} data-rotulo="Empezar prueba">
-          Empezar prueba
+          Empezar prueba <IconoFlechaDerecha tamano={18} />
         </button>
       </div>
 

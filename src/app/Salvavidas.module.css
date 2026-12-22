@@ -1,0 +1,27 @@
+.pagina {
+  composes: pagina from '../paginas/vacantes/Horizonte.module.css';
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px 16px;
+}
+.tarjeta {
+  width: min(100%, 570px);
+  border: var(--borde-tarjeta);
+  border-radius: 28px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 26px 70px -36px #05187f42;
+}
+.faro {
+  background: linear-gradient(#bfd9fe, #f8f4ff 38%, #ffdbba 63%, #ffb684);
+  height: clamp(166px, 29svh, 250px);
+  overflow: hidden;
+}
+.faro svg { height: 100%; width: auto; margin: auto; display: block; overflow: visible; }
+.mensaje { text-align: center; padding: clamp(26px, 5vw, 44px) clamp(18px, 5vw, 52px); }
+.mensaje h1 { margin: 0; font: 550 clamp(29px, 6vw, 40px)/1.08 var(--fuente); letter-spacing: -.045em; text-wrap: balance; }
+.mensaje p { margin: 16px 0 24px; color: var(--tinta2); line-height: 1.55; text-wrap: pretty; }
+.acciones { display: flex; justify-content: center; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+.acciones a { color: var(--activo); padding: 12px 4px; font-weight: 550; }
+.recargar { composes: boton from '../paginas/vacantes/Horizonte.module.css'; }

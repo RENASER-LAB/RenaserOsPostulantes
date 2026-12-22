@@ -74,6 +74,9 @@ import { asomar, useCorte, useRecorrido, type Paso } from '../unaPorPantalla/use
 import marco from '../unaPorPantalla/Marco.module.css'
 import { RespuestaDeLaPregunta } from './Formatos'
 import { useColaDeRespuestas } from './useColaDeRespuestas'
+import { useInicioDeEtapa } from '../unaPorPantalla/useInicioDeEtapa'
+import { IconoFlechaDerecha } from '@/ui/Iconos'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Evaluacion.module.css'
 import {
   detalleParaEnviar,
@@ -330,6 +333,7 @@ export function Evaluacion() {
     cola.mandarYa,
   )
   const { indice, refBarra, refTarjeta, refEnunciado } = recorrido
+  useInicioDeEtapa(Boolean(consulta.data?.iniciadaEn), refEnunciado)
   const pregunta = preguntas[indice]
 
   // Al cambiar de pregunta se recarga el borrador y se reinicia el cronometro
@@ -558,15 +562,16 @@ export function Evaluacion() {
   if (evaluacion.iniciadaEn === null) {
     return (
       <div className={estilos.pagina}>
-        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-          ← Volver a mi proceso
-        </Link>
-
-        <div className={estilos.portada}>
+        <Horizonte variante="paso" escena="escribir">
+          <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+            ← Volver a mi proceso
+          </Link>
           <h1 data-seccion={rotulo}>Tu evaluación está lista.</h1>
+        </Horizonte>
+        <div className={estilos.portada}>
           <p className={estilos.presentacion}>
-            Son preguntas sobre cómo trabajas, no sobre lo que memorizaste. Van de una en
-            una, no hay respuestas de manual, y nadie las responde de una sentada.
+            Queremos conocer cómo trabajas. Responde una pregunta a la vez y piensa en
+            situaciones que hayas vivido.
           </p>
 
           {conDatos && (
@@ -602,8 +607,8 @@ export function Evaluacion() {
 
           <div className={estilos.saber}>
             <p className={estilos.presentacion}>
-              <b>Puedes salir y volver las veces que quieras</b>, y corregir cualquier
-              respuesta antes de entregar.
+              <b>Puedes salir y volver las veces que quieras</b> mientras la vacante siga
+              abierta. Podrás corregir tus respuestas antes de entregar.
             </p>
             <p className={estilos.presentacion}>
               Si se corta tu conexión, continúas desde la última respuesta guardada.
@@ -618,6 +623,7 @@ export function Evaluacion() {
             data-rotulo={inicio.isPending ? 'Abriendo…' : 'Empezar evaluación'}
           >
             {inicio.isPending ? 'Abriendo…' : 'Empezar evaluación'}
+            <IconoFlechaDerecha tamano={18} />
           </button>
           {inicio.isError && seEnsena(inicio.error) && (
             <p className={`${estilos.aviso} ${estilos.malo}`} role="alert">

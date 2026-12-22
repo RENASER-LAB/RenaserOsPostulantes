@@ -34,44 +34,31 @@ Solo commitea si te lo pido explícitamente.
 
 Los avisos que no se ponen detrás de un enlace, porque llegan tarde:
 
-⚠️ **El mundo visual del portal es «Northstar» desde el 13/11/2026**, y sustituyó a «El cielo
-despejado». Es una réplica medida de northstar-template-demo.vercel.app —su estilo, no su
-contenido—: papel `#FCFCFA`, tinta `#111312`, **un solo azul `#1E3A8A`** para acción, ubicación
-y turno, **Onest** para todo y **Syne** para la voz de interfaz (servidas por el sitio),
-titulares en peso 400 con -0,055em, botones en MAYÚSCULAS, celdas de filete negro al 10 % con
-esquinas de 0–4 px y, en la portada, el campo de puntos del sombreador de la referencia en
-WebGL2. **La fuente de verdad son los tokens de [`mundo.css`](src/estilos/mundo.css)**, bloque
-«EL MUNDO NORTHSTAR», y [DESIGN.md](DESIGN.md) los describe con su porqué.
+**Despegue** cubre las 21 rutas del postulante y los accesos `/admin/entrar`,
+`/admin/clave` y `/admin/restablecer`. El panel privado mantiene Northstar.
+Consulta el [inventario](docs/03-ESTADO-DEL-REDISENO.md) y [DESIGN.md](DESIGN.md).
 
-**Todas** las pantallas del candidato —las 21 rutas del portal en [`src/app/App.tsx`](src/app/App.tsx), el perfil público de la empresa incluido— y **todo el panel** (`/admin/**`) llevan Northstar.
+El portal usa Onest, `#05187F`, superficies claras y pie oscuro. El marcador
+`data-despegue` de [Armazon](src/app/Armazon.tsx) activa
+[postulante.css](src/estilos/postulante.css). Los selectores
+`body:has([data-despegue])` llegan a diálogos y avisos fuera del árbol del portal.
+Comprueba el panel al tocar estilos compartidos. El armazón privado hereda la
+base de [mundo.css](src/estilos/mundo.css) y conserva sus reglas de especificidad.
 
-⚠️ **Desde el 14/11/2026 el panel también es Northstar.** Ya nadie pone la clase `mundo-panel`
-en `<html>`, así que **los selectores `html:not(.mundo-panel)` / `:root:not(.mundo-panel)` que
-siguen en `mundo.css`, `piezas.module.css`, `ui/campos`, `ui/Modal` y `ui/Estados` casan
-siempre**: se dejaron para no mover la especificidad. En una pieza compartida, la versión
-Northstar es la del final del archivo; la base de arriba es la de «El cielo despejado» y solo
-sobrevive donde Northstar no la pisa. Los botones propios del panel (`.chico`, `.confirmar`…)
-llevan al final de su hoja un bloque que los pasa a MAYÚSCULAS.
-
-⚠️ **La cabecera es una banda pegada arriba**, del papel de la página, con un filete negro al
-10 % debajo y la marca centrada. `--alto-cabecera` son **69 px medidos** en el portal (12 + 44 de
-la campana + 12, y el filete; el panel mide la suya en `--alto-cabecera-panel`): si tocas su relleno **o el alto de
-la campana**, vuelve a medirlo en el navegador.
+La cabecera del portal mide 69 px y la marca de 34 px va a la izquierda.
+El negro cambia a azul solo con el puntero sobre el dibujo. Si se modifica
+una barra fija, comprueba que el foco, los errores y las hojas móviles queden
+visibles. El [plan de QA](docs/QA-DESPEGUE.md) detalla las comprobaciones.
 
 ⚠️ **Si un cambio en `piezas.module.css` no se ve en una pantalla, reinicia Vite**: las clases
 que otra hoja trae con `composes` se quedan en caché con la versión vieja.
 
-Lo que se toca al componer una pantalla nueva vive en tres sitios y **ninguno se escribe a
-mano en la hoja de la pantalla**: los tokens en [`mundo.css`](src/estilos/mundo.css), los
-botones y paneles en [`piezas.module.css`](src/estilos/piezas.module.css), y el carril, el
-encabezado y los bloques en [`pagina.module.css`](src/estilos/pagina.module.css).
-
-⚠️ **`/vacantes` es la excepción desde el 01/10/2026: la prueba piloto de shadcn/ui.** Lleva
-clases de Tailwind en el componente y piezas de [`src/ui/shadcn/`](src/ui/shadcn); Tailwind va
-**sin preflight** y con `!important` ([`tailwind.css`](src/estilos/tailwind.css)) para no tocar
-las demás pantallas. Si se reinicia Vite y la página sale sin estilos, el plugin no cargó:
-pararlo del todo y volver a lanzarlo. **Y es más ancha que el resto: 96rem** (`--ancho-vacantes`,
-06/10/2026), con la cabecera y el pie ensanchándose con ella; el detalle, en DESIGN.md.
+Las pantallas componen acciones de [piezas.module.css](src/estilos/piezas.module.css)
+y bloques de [pagina.module.css](src/estilos/pagina.module.css). La búsqueda,
+de hasta 1320 px, combina módulos CSS y piezas [shadcn](src/ui/shadcn/)
+con utilidades de [Tailwind](src/estilos/tailwind.css) sin preflight.
+Las ilustraciones parten de `Horizonte` y `Escenas`. El vuelo se reserva a Inicio.
+Al modificar el diseño, actualiza también el [catálogo](.impeccable/design.json).
 
 ⚠️ **`composes` solo admite una clase simple** —ni `.a.b`, ni listas—: PostCSS devuelve un 500
 y la aplicación entera deja de montar. Y **un `composes` entre archivos no gana por escribirlo

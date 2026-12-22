@@ -32,6 +32,7 @@ import { recortado } from '@/paginas/vacantes/busqueda'
 import cabecera from '@/paginas/perfil/Cabecera.module.css'
 import perfil from '@/paginas/perfil/Perfil.module.css'
 import lateral from '@/paginas/perfil/Lateral.module.css'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './PerfilDeEmpresa.module.css'
 
 const ANCLA_VACANTES = 'vacantes-abiertas'
@@ -47,7 +48,7 @@ export function PerfilDeEmpresa() {
 
   if (consulta.isPending) {
     return (
-      <div className={perfil.pagina} aria-busy="true">
+      <div className={estilos.estado} aria-busy="true">
         <h1 className={cabecera.nombre}>Cargando la empresa…</h1>
       </div>
     )
@@ -56,7 +57,7 @@ export function PerfilDeEmpresa() {
   if (consulta.isError) {
     const noExiste = consulta.error instanceof ErrorApi && consulta.error.estado === 404
     return (
-      <div className={perfil.pagina}>
+      <div className={estilos.estado}>
         <Link className={perfil.volver} to={rutas.vacantes()}>
           ← Volver a las vacantes
         </Link>
@@ -105,19 +106,13 @@ export function ElPerfil({ datos }: { datos: Perfil }) {
 
   return (
     <div className={perfil.pagina}>
-      <Link className={perfil.volver} to={rutas.vacantes()}>
-        ← Volver a las vacantes
-      </Link>
-
       <header className={cabecera.cabecera}>
-        <div className={cabecera.zonaPortada}>
-          <div
-            className={cabecera.portada}
-            style={portada ? { backgroundImage: `url("${portada}")` } : undefined}
-            role={portada ? 'img' : undefined}
-            aria-label={portada ? `Portada de ${datos.nombre}` : undefined}
-          />
-        </div>
+        <Horizonte escena="empresa" portada={portada ?? undefined} descripcionPortada={`Portada de ${datos.nombre}`}>
+          <Link className={cabecera.volver} to={rutas.vacantes()}>
+            ← Volver a las vacantes
+          </Link>
+          <p className={cabecera.tituloCuenta}>La <span>empresa</span></p>
+        </Horizonte>
         <div className={cabecera.identidad}>
           <div className={cabecera.zonaFoto}>
             <div className={`${cabecera.disco} ${estilos.discoLogo}`}>
@@ -173,7 +168,7 @@ export function ElPerfil({ datos }: { datos: Perfil }) {
             </section>
           )}
           {proposito && (
-            <section className={estilos.seccion} aria-labelledby="nuestro-proposito">
+            <section className={`${estilos.seccion} ${estilos.proposito}`} aria-labelledby="nuestro-proposito">
               <h2 className={estilos.tituloSeccion} id="nuestro-proposito">
                 Nuestro propósito
               </h2>

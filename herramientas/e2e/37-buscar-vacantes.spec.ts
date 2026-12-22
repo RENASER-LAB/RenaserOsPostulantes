@@ -535,24 +535,22 @@ test.describe('Buscar vacantes · las nueve como producción', () => {
     await expect(marketing).not.toContainText('Selva Alegre')
     await marketing.click()
     await expect(page.getByRole('heading', { level: 1, name: 'Especialista en Marketing Digital' })).toBeVisible()
-    const datos = page.locator('h1').locator('xpath=..').locator('span')
-    await expect(datos.filter({ hasText: /^(Presencial|Arequipa|Selva Alegre|9am-6pm)$/ })).toHaveText([
+    const datos = page.getByRole('complementary', { name: 'Lo esencial del puesto' }).locator('dd')
+    await expect(datos).toHaveText([
       'Presencial',
-      'Arequipa',
-      'Selva Alegre',
+      'Arequipa · Selva Alegre',
       '9am-6pm',
     ])
 
     await abrirLaLista(page)
     await page.getByRole('link', { name: 'Administrador', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Administrador' })).toBeVisible()
-    const datosLima = page.locator('h1').locator('xpath=..').locator('span')
-    await expect(datosLima.filter({ hasText: /^(Presencial|Lima|Tiempo completo)$/ })).toHaveText([
+    await expect(datos).toHaveText([
       'Presencial',
       'Lima',
       'Tiempo completo',
     ])
-    await expect(datosLima.filter({ hasText: /^Lima$/ })).toHaveCount(1)
+    await expect(datos.filter({ hasText: /^Lima$/ })).toHaveCount(1)
   })
 
   // ---------- las correcciones del ciclo 1 de QA (F-02 a F-05) ----------

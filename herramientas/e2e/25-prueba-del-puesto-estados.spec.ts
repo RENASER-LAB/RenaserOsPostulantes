@@ -222,6 +222,7 @@ async function rankingPorApi(etapa?: string): Promise<FilaApi[]> {
  */
 async function columnaDeLaNota(page: Page): Promise<number> {
   const titulos = await page
+    .getByRole('tabpanel')
     .locator('table thead th')
     .evaluateAll((ths) => ths.map((th) => (th.textContent ?? '').trim()))
   const i = titulos.findIndex((t) => t.startsWith('Nota'))

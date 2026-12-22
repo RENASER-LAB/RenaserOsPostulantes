@@ -3,11 +3,11 @@
  *
  * Los ajustes de avisos dejaron de ser un botón en «Mis procesos» y pasaron a una tuerca
  * dentro de la campana. Para que se sepa dónde están, la primera vez que alguien entra en
- * «Mis procesos» con alguna postulación sale esto, una sola vez por cuenta (el servidor lo
- * recuerda, V93):
+ * «Mis procesos» con alguna postulación se ofrece la guía. Tras un envío, se abre desde
+ * la confirmación. La campana permite repetirla aunque el servidor la marque como vista.
  *
- *   1. «Aquí te avisamos de todo», con el foco en la campana.
- *   2. La campana se abre y el foco pasa a la tuerca: «Con la tuerca eliges por dónde».
+ *   1. «Tus avisos, en un solo lugar», con el foco en la campana.
+ *   2. La campana se abre y el foco pasa a la tuerca: «Elige dónde recibir avisos».
  *   3. «Recibe tus avisos por WhatsApp», con el botón verde que abre los ajustes y lo enciende
  *      como el interruptor —un clic, sin abrir ningún chat (09/12/2026)—, con el mismo
  *      consentimiento debajo. Con WhatsApp ya activo, «Todo listo» y un solo «Entendido». Sin
@@ -27,7 +27,7 @@
 
 import { useCallback, useId, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 import type { Notificaciones } from '@/api/tipos'
-import { IconoPantalla, IconoSobre, IconoWhatsapp } from '@/ui/Iconos'
+import { IconoPantalla, IconoSobre, IconoTuerca, IconoWhatsapp } from '@/ui/Iconos'
 import { useCorte } from '@/ui/useCorte'
 import { CONSENTIMIENTO_WHATSAPP_CUENTA } from './Ajustes'
 import estilos from './Guia.module.css'
@@ -232,6 +232,9 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
     b.width = px(c.burbuja.width)
     b.top = c.burbuja.top === undefined ? 'auto' : px(c.burbuja.top)
     b.bottom = c.burbuja.bottom === undefined ? 'auto' : px(c.burbuja.bottom)
+    // En horizontal o con texto ampliado los botones deben seguir al alcance.
+    const limite = estrecha && sobreLaTuerca ? objetivo.top - AURA : window.innerHeight
+    b.maxHeight = px(limite - (c.burbuja.top ?? MARGEN) - MARGEN)
     if (pico.current) {
       pico.current.dataset.lado = c.flecha?.lado ?? ''
       pico.current.style.setProperty('--a', px((c.flecha?.a ?? 0) - PICO))
@@ -278,9 +281,9 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
     contenido = (
       <>
         <h2 id={idTitulo} className={estilos.titulo}>
-          Aquí te avisamos de todo
+          Tus avisos, en un solo lugar
         </h2>
-        <p className={estilos.texto}>Cada vez que tu proceso avanza, la campana se marca con un número.</p>
+        <p className={estilos.texto}>El número de la campana indica cuántos avisos te quedan por leer.</p>
         <div className={estilos.botones}>
           <button type="button" className={estilos.secundario} onClick={alTerminar}>
             Saltar guía
@@ -296,9 +299,9 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
     contenido = (
       <>
         <h2 id={idTitulo} className={estilos.titulo}>
-          Con la tuerca eliges por dónde
+          Elige dónde recibir avisos
         </h2>
-        <p className={estilos.texto}>Enciende o apaga cada canal cuando quieras.</p>
+        <p className={estilos.texto}>En los ajustes puedes activar o desactivar cada canal cuando quieras.</p>
         <ul className={estilos.chips}>
           {conWhatsapp && (
             <li className={estilos.chip}>
@@ -356,7 +359,7 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
         <h2 id={idTitulo} className={estilos.titulo}>
           Recibe tus avisos por WhatsApp
         </h2>
-        <p className={estilos.texto}>Y pregúntanos tus dudas. Correo y portal ya están encendidos.</p>
+        <p className={estilos.texto}>Activa este canal si quieres recibir novedades y resolver dudas por WhatsApp.</p>
         <button ref={principal} type="button" className={estilos.activar} onClick={alActivar}>
           <IconoWhatsapp tamano={16} />
           Activar WhatsApp
@@ -392,6 +395,9 @@ export function GuiaDeAvisos({ datos, paso, campana, tuerca, panel, alIrA, alTer
         <span ref={pico} className={estilos.pico} aria-hidden="true" />
         <div className={estilos.cabeza}>
           <span className={estilos.cuenta}>
+            <span className={estilos.sello} aria-hidden="true">
+              {paso === 1 ? <IconoSobre tamano={18} /> : paso === 2 ? <IconoTuerca tamano={18} /> : <IconoWhatsapp tamano={18} />}
+            </span>
             {paso} de {total}
           </span>
           <span className={estilos.barras} aria-hidden="true">

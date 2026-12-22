@@ -55,6 +55,7 @@ import {
   type CierreDelPaso,
 } from '@/ui/resenas/ganchos'
 import { enfocarSinTapar } from '@/ui/campos/enfocarSinTapar'
+import { IconoAviso, IconoEstrella, IconoSobre } from '@/ui/Iconos'
 import { faltaEnElTexto, type MotivoDeReporte } from '@/ui/resenas/modelo'
 import piezasResenas from '@/ui/resenas/Resenas.module.css'
 import estilos from './Perfil.module.css'
@@ -357,7 +358,7 @@ export function ResenasDelPerfil() {
               data-foco={`responder-${r.id}`}
               onClick={() => abrirPaso({ vista: 'responder', id: r.id, desde, editando: false })}
             >
-              Responder
+              <IconoSobre tamano={16} /> Responder
             </button>
           )}
           {r.puedeReportar && (
@@ -367,7 +368,7 @@ export function ResenasDelPerfil() {
               data-foco={`reportar-${r.id}`}
               onClick={() => abrirPaso({ vista: 'reportar', id: r.id, desde })}
             >
-              Reportar
+              <IconoAviso tamano={16} /> Reportar
             </button>
           )}
         </>
@@ -437,9 +438,8 @@ export function ResenasDelPerfil() {
           </button>
         </div>
       ) : datos && datos.resenas.length === 0 ? (
-        <p className={estilos.ninguna}>
-          Todavía no tienes reseñas. Cuando una empresa te contrate por EX, podrá dejarte una a
-          partir del primer mes.
+        <p className={propios.sinResenas}>
+          <IconoEstrella tamano={20} /> Todavía no tienes reseñas.
         </p>
       ) : datos ? (
         <>

@@ -85,8 +85,7 @@ afterEach(() => {
 
 /** El recuadro de una casilla, por el título que lleva. */
 function casillaDe(titulo: RegExp) {
-  const etiqueta = screen.getByText(titulo)
-  const recuadro = etiqueta.closest('div')?.parentElement
+  const recuadro = screen.getByRole('checkbox', { name: titulo }).parentElement
   if (!recuadro) throw new Error('no encuentro el recuadro de esa casilla')
   return within(recuadro)
 }
@@ -165,15 +164,20 @@ describe('crear cuenta', () => {
   it('el enlace lleva al texto que se va a firmar, no a la portada', async () => {
     montar()
 
-    const casilla = casillaDe(/Acepto el tratamiento de mis datos/)
+    const casilla = casillaDe(/Acepto la política de privacidad/)
     // Ni una palabra de «esta vacante» en la pantalla donde no hay ninguna.
     expect(screen.queryByText(/esta vacante/i)).toBeNull()
 
     // Y el enlace al documento entero, apuntando al bloque que se va a firmar y
     // no a la portada: quien lo pulsa desde aquí no quiere leerse la política.
-    const enlace = casilla.getByRole('link', { name: /política de privacidad/i })
+    const enlace = casilla.getByRole('link', { name: 'política de privacidad' })
     expect(enlace.getAttribute('href')).toBe('/politica-de-privacidad#el-texto-que-aceptas')
     expect(enlace.getAttribute('target')).toBe('_blank')
+    const permiso = casilla.getByRole('checkbox') as HTMLInputElement
+    fireEvent.click(enlace)
+    expect(permiso.checked).toBe(false)
+    fireEvent.click(casilla.getByText('Acepto la'))
+    expect(permiso.checked).toBe(true)
 
     await waitFor(() => expect(screen.getByRole('option', { name: 'Arequipa' })).toBeTruthy())
   })
@@ -192,7 +196,7 @@ describe('crear cuenta', () => {
     // segunda se retira por su cuenta sin tocar ningún proceso.
     montar()
 
-    expect(screen.getByText(/Acepto el tratamiento de mis datos/)).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: /Acepto la política de privacidad/ })).toBeTruthy()
     expect(screen.getByText(/Quiero que me avisen de futuras vacantes/)).toBeTruthy()
     const casillas = screen.getAllByRole('checkbox')
     expect(casillas.length).toBe(2)
@@ -203,7 +207,7 @@ describe('crear cuenta', () => {
     // El obligatorio lleva el asterisco del resto del formulario; la opcional lo
     // dice con todas sus letras, porque «no tiene asterisco» no es algo que nadie
     // note. Acotado a cada recuadro: los asteriscos son siete en esta pantalla.
-    expect(casillaDe(/Acepto el tratamiento de mis datos/).getByText('*')).toBeTruthy()
+    expect(casillaDe(/Acepto la política de privacidad/).getByText('*')).toBeTruthy()
     expect(
       casillaDe(/Quiero que me avisen de futuras vacantes/).getByText(/· opcional/),
     ).toBeTruthy()
@@ -242,7 +246,7 @@ describe('crear cuenta', () => {
 
     // El permiso obligatorio: mismo trato que un campo.
     const permisos = screen.getAllByRole('checkbox')
-    expect(casillaDe(/Acepto el tratamiento de mis datos/).getByText('*')).toBeTruthy()
+    expect(casillaDe(/Acepto la política de privacidad/).getByText('*')).toBeTruthy()
     expect(permisos[0]?.getAttribute('aria-required')).toBe('true')
 
     // Y el opcional se queda sin marca: si se marcara todo, la marca no diría nada.
@@ -254,6 +258,20 @@ describe('crear cuenta', () => {
     expect(screen.getByText(/Los campos con/).textContent).toMatch(
       /Los campos con \* son obligatorios\./,
     )
+  })
+
+  it('actualiza la coincidencia de las contraseñas sin ocultar la regla si son cortas', async () => {
+    montar()
+    await esperarLasCiudades()
+    const clave = screen.getByLabelText(/^Contraseña/)
+    const repetir = screen.getByLabelText(/^Repite la contraseña/)
+    expect(clave.getAttribute('aria-describedby')).toContain('regla-clave')
+    for (const campo of [clave, repetir]) fireEvent.change(campo, { target: { value: 'corta' } })
+    expect(screen.getByText('Al menos 8 caracteres.')).toBeTruthy()
+    for (const campo of [clave, repetir]) fireEvent.change(campo, { target: { value: 'ejemplo-local' } })
+    expect(screen.getByText('Las contraseñas coinciden')).toBeTruthy()
+    fireEvent.change(repetir, { target: { value: 'distinta' } })
+    expect(screen.getByText('Al menos 8 caracteres.')).toBeTruthy()
   })
 
   it('sin marcar el obligatorio no se manda nada', async () => {

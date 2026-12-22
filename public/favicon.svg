@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" fill="#ffffff">
+  <rect width="900" height="900" rx="200" fill="#05187f"/>
+  <!-- Perfil de Hormiga.tsx con trazos más gruesos para las pestañas de 16 px. -->
+  <g transform="translate(-226 60)">
+    <g fill="none" stroke="#ffffff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M703 222 766 130 888 108 M666 212 657 99 760 14"/>
+      <path d="M554 431 512 595 480 750 M589 410 648 540 696 680 M636 369 794 414 920 515"/>
+    </g>
+    <path d="M347 592C334 460 422 381 510 415Q549 431 547 472C541 544 466 605 362 606Q349 605 347 592Z"/>
+    <path d="M551 387C545 330 595 282 640 293C697 307 681 421 595 428C591 461 564 477 536 471C484 460 501 388 551 387Z"/>
+    <path d="M622 291C594 228 633 187 697 198C750 207 789 250 802 292C809 319 794 332 763 341C702 357 641 328 622 291Z"/>
+    <circle cx="710" cy="257" r="24" fill="#05187f"/>
+  </g>
+</svg>

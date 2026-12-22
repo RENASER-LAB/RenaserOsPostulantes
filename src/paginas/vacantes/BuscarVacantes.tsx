@@ -28,35 +28,12 @@
  * hasta esa tarjeta. Si la lista se abre de nuevo desde la navegación, la
  * entrada es otra y no se desplaza nada.
  *
- * ## La disposición desde el 01/10/2026: a la manera de LinkedIn
+ * ## Disposición
  *
- * Desde 641 px los filtros salen de la columna y pasan a una barra de
- * desplegables bajo la banda de búsqueda, con «Ordenar por» a su derecha. Desde 1024
- * px, además, la pantalla se parte: la lista a la izquierda y, a la derecha, la
- * vacante elegida entera (`FichaDeVacante`), que se elige pulsando su tarjeta
- * sin salir de aquí. Hasta 640 px sigue lo que viene a continuación, que fue la
- * disposición de todos los anchos hasta esa fecha. Cuál se pinta lo decide
- * `useCorte`.
- *
- * ## La disposición del ciclo 2 (25/09/2026), que queda en el teléfono
- *
- * En escritorio, la fila del contador con «Ordenar por» a todo el ancho; debajo,
- * una columna de filtros a la izquierda —los grupos Publicada, Ciudad, Modalidad
- * y Empresa, que se pliegan— y a la derecha la de resultados: las etiquetas
- * activas y «Quitar filtros» encima de las tarjetas a lo ancho, una por fila.
- * En el teléfono, una columna: los filtros plegados tras «Filtrar (n)» y las
- * etiquetas siempre a la vista, encima de la lista.
- *
- * ⚠️ **Lo que se ve y lo que recorre Tab van en el mismo orden, y eso decide
- * dónde va cada cosa.** El punto 38 manda buscador → orden → filtros →
- * etiquetas → resultados. Por eso la fila del orden cruza las dos columnas —si
- * fuera solo de la de resultados, Tab iría de su esquina a la columna de
- * filtros y volvería a subir a la de resultados— y las etiquetas no viven en la
- * columna de filtros: ahí se pintaban encima de los grupos, Tab bajaba por los
- * grupos y volvía a subir, y la primera casilla marcada empujaba los grupos
- * 69 px bajo el puntero (decisión del usuario del 25/09/2026). Ahora se lee
- * fila, columna de filtros, columna de resultados, y marcar una casilla solo
- * mueve la lista. En una sola columna el orden es el mismo sin tocar nada.
+ * En teléfono, los filtros se pliegan. Desde 641 px se abren en una ventana
+ * anclada al botón. Desde 1024 px ocupan su propia columna y a partir de
+ * 1280 px la fila selecciona una vista previa junto a la lista.
+ * Las etiquetas siempre quedan encima de las tarjetas, después de los filtros.
  *
  * ## Lo que se anuncia
  *
@@ -74,15 +51,14 @@ import { ahora as ahoraDelServidor } from '@/dominio/reloj'
 import { IconoCruz, IconoDesplegar, IconoFiltros, IconoLupa } from '@/ui/Iconos'
 import { Button } from '@/ui/shadcn/button'
 import { Checkbox } from '@/ui/shadcn/checkbox'
-import { Input } from '@/ui/shadcn/input'
+import { useCorte } from '@/ui/useCorte'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/shadcn/popover'
 import { RadioGroup, RadioGroupItem } from '@/ui/shadcn/radio-group'
-import { ToggleGroup, ToggleGroupItem } from '@/ui/shadcn/toggle-group'
+import { Horizonte } from './Horizonte'
 import { cn } from '@/ui/shadcn/utils'
-import { FilaDeVacante, SOMBRA_DE_SUPERFICIE } from './FilaDeVacante'
+import { FilaDeVacante } from './FilaDeVacante'
 import { PanelDeVacante } from './PanelDeVacante'
 import {
-  bajadaDeLaBanda,
   contador,
   detalleDelContador,
   escribirEstado,
@@ -133,37 +109,12 @@ const CON_LATERAL = '(min-width: 1024px)'
 const PARTIDA = '(min-width: 1280px)'
 
 /**
- * Si la ventana cumple el corte, y se entera si cambia.
- *
- * ⚠️ **La forma la decide el CSS; esto decide solo lo que el CSS no puede**: si
- * los filtros se pintan en la barra o en la columna, y si una tarjeta elige o
- * abre. Sin `matchMedia` —jsdom, o un WebView muy viejo— se queda en la
- * disposición de una columna, que funciona a cualquier ancho.
- */
-function useCorte(consulta: string): boolean {
-  const [cumple, setCumple] = useState(
-    () => typeof window.matchMedia === 'function' && window.matchMedia(consulta).matches,
-  )
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const medida = window.matchMedia(consulta)
-    const alCambiar = () => setCumple(medida.matches)
-    alCambiar()
-    medida.addEventListener('change', alCambiar)
-    return () => medida.removeEventListener('change', alCambiar)
-  }, [consulta])
-  return cumple
-}
-
-/**
  * Un grupo de filtros, como datos: la barra lo pinta con las piezas de shadcn y
  * la columna del teléfono con casillas del sistema.
  */
 interface GrupoDeFiltro {
   clave: string
   titulo: string
-  /** Cuántas opciones del grupo están marcadas: lo dice el botón de la barra. */
-  marcadas: number
   /** «Publicada» elige una; ciudad, modalidad y empresa, varias. */
   tipo: 'una' | 'varias'
   opciones: Array<{ valor: string; nombre: string; cantidad: number; marcada: boolean }>
@@ -207,14 +158,6 @@ export function BuscarVacantes() {
   const vacanteVigente = useRef<string | null>(params.get('vacante'))
 
   const consulta = useQuery({ queryKey: ['vacantes'], queryFn: listarVacantes })
-  /*
-    La lista entra en cascada, 45 ms entre tarjeta y tarjeta (05/10/2026), pero
-    solo si la pantalla abrió sin datos y se vio el esqueleto: sustituirlo de
-    golpe era el salto. Con la lista ya en memoria —al volver de una ficha, o
-    desde la portada— no: el título que viaja entra en su tarjeta, y una tarjeta
-    a medio fundir lo escondería. Filtrar y ordenar nunca la repiten.
-  */
-  const [enCascada, setEnCascada] = useState(() => consulta.isPending)
   const vacantes = useMemo(
     () => (Array.isArray(consulta.data) ? consulta.data : []),
     [consulta.data],
@@ -298,7 +241,12 @@ export function BuscarVacantes() {
   /* Elegir no ensucia el historial, como filtrar: atrás sale de `/vacantes`. */
   function elegir(id: number, porTeclado: boolean) {
     vacanteVigente.current = String(id)
-    focoAlPanel.current = porTeclado
+    // Intro en la ya elegida también debe dar acceso a la ficha.
+    if (porTeclado && elegida?.id === id) {
+      panel.current?.scrollTo?.({ top: 0 })
+      document.getElementById('vacante-elegida-titulo')?.focus()
+    }
+    focoAlPanel.current = porTeclado && elegida?.id !== id
     escribir(vigente())
   }
 
@@ -331,7 +279,7 @@ export function BuscarVacantes() {
   }
 
   function quitarFiltros() {
-    focoPendiente.current = 0
+    if (!filtrosDeLaBarra) focoPendiente.current = 0
     cambiarFiltros(SIN_FILTROS)
   }
 
@@ -385,11 +333,6 @@ export function BuscarVacantes() {
   )
   const cargando = consulta.isPending || esperandoCatalogo
 
-  useEffect(() => {
-    if (!enCascada || cargando) return
-    const fin = setTimeout(() => setEnCascada(false), 800)
-    return () => clearTimeout(fin)
-  }, [enCascada, cargando])
   const fallo = consulta.isError && consulta.data === undefined
   const sinVacantes = !cargando && !fallo && total === 0
   const ninguna = !cargando && !fallo && total > 0 && lista.length === 0
@@ -503,7 +446,6 @@ export function BuscarVacantes() {
           {
             clave: 'publicada',
             titulo: 'Publicada',
-            marcadas: estado.filtros.publicada ? 1 : 0,
             tipo: 'una' as const,
             opciones: fechas.map((opcion) => ({
               valor: opcion.valor ?? CUALQUIER_FECHA,
@@ -522,7 +464,6 @@ export function BuscarVacantes() {
     ...grupos.map((grupo) => ({
       clave: grupo.clave,
       titulo: grupo.titulo,
-      marcadas: estado.filtros[grupo.clave].length,
       tipo: 'varias' as const,
       opciones: grupo.opciones.map((opcion) => ({
         valor: opcion.valor,
@@ -559,7 +500,7 @@ export function BuscarVacantes() {
   */
   function opcionesDelDesplegable(g: GrupoDeFiltro) {
     const fila =
-      'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 text-sm text-foreground hover:bg-accent'
+      'flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-sm hover:bg-accent has-[[aria-checked=true]]:bg-[#f2f5ff]'
     const cuantas = (cantidad: number) => (
       <span className="ml-auto pl-3 text-xs text-muted-foreground tabular-nums">({cantidad})</span>
     )
@@ -597,69 +538,41 @@ export function BuscarVacantes() {
 
   /* «Relevantes / Recientes»: en la barra, o encima de la lista cuando los filtros van en la columna. */
   const elOrden = (
-    <div className="flex items-center gap-3">
-      {/* Con la columna de filtros, el rótulo no cabe al lado del contador: se oye y no se ve. */}
-      <span id="ordenar-por" className={conLateral ? 'sr-only' : 'text-sm text-muted-foreground'}>
+    <div className={estilos.orden} role="radiogroup" aria-labelledby="ordenar-por">
+      <span className={estilos.tituloDelOrden} id="ordenar-por">
         Ordenar por
       </span>
-      {/*
-        Un conmutador de dos posiciones (05/10/2026): un carril gris y, encima,
-        una pastilla blanca con el borde de los controles que se desliza a la
-        elegida. Antes la elegida se rellenaba de índigo, y el índigo ya es de
-        «Buscar» y «Postular», que son lo que hace algo. Las dos columnas miden
-        lo mismo, así que la pastilla se mueve su propio ancho (`translate-x-full`).
-      */}
-      <ToggleGroup
-        type="single"
-        value={estado.orden}
-        onValueChange={(orden) => {
-          // Radix deja desmarcar la elegida; aquí siempre hay un orden.
-          if (orden) cambiarOrden(orden as Orden)
-        }}
-        aria-labelledby="ordenar-por"
-        className="relative grid grid-cols-2 rounded-lg bg-border p-1"
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-sm border border-input bg-card shadow-sm transition-transform duration-200 ease-in-out motion-reduce:transition-none',
-            estado.orden === 'recientes' && 'translate-x-full',
-          )}
-        />
+      <span className={estilos.opcionesDeOrden} data-orden={estado.orden}>
         {(['relevantes', 'recientes'] as const).map((orden) => (
-          <ToggleGroupItem
-            key={orden}
-            value={orden}
-            className="relative h-8 rounded-sm px-4 text-sm font-medium text-tinta2 transition-colors duration-200 hover:bg-transparent hover:text-foreground data-[spacing=0]:rounded-sm data-[state=on]:bg-transparent data-[state=on]:text-foreground"
-          >
-            {orden === 'relevantes' ? 'Relevantes' : 'Recientes'}
-          </ToggleGroupItem>
+          <label className={estilos.opcionDeOrden} key={orden}>
+            <input
+              className={estilos.soloLectores}
+              type="radio"
+              name="orden"
+              value={orden}
+              checked={estado.orden === orden}
+              onChange={() => cambiarOrden(orden)}
+            />
+            <span className={estilos.caraDelOrden}>
+              {orden === 'relevantes' ? 'Relevantes' : 'Recientes'}
+            </span>
+          </label>
         ))}
-      </ToggleGroup>
+      </span>
     </div>
   )
 
-  /*
-    La barra de filtros desde 641 px: un solo botón «Filtros» que abre todos los
-    grupos juntos (05/10/2026; antes era un desplegable por grupo). Radix lleva el
-    teclado: Escape cierra y devuelve el foco al botón, y pulsar fuera cierra.
-    Marcar no cierra: se marcan varias, y «Ver N vacantes» cierra cuando ya está.
-
-    ⚠️ **Negro a sabiendas.** `--accion-fuerte` era solo de «Iniciar sesión»;
-    el usuario lo quiso también aquí (05/10/2026), para que «Filtros» se lea
-    como el mando de la barra y no como un desplegable más. Con algo aplicado
-    sigue negro y lleva el número en una pastilla blanca.
-  */
   const cuantasActivas = activas.length
   const laBarra = (
-    <div className="relative z-[2] flex flex-wrap items-center gap-2 border-b border-border-strong pb-5">
+    <div className={estilos.barraDeFiltros}>
       {cargando && (
         <span aria-hidden="true" className="h-10 w-28 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
       )}
       {hayQueAcotar && (
         <Popover open={filtrosDeLaBarra} onOpenChange={setFiltrosDeLaBarra}>
           <PopoverTrigger asChild>
-            <Button
+            <button
+              type="button"
               id="boton-de-filtros"
               // Se ve el número; se oye «Filtros, 2 aplicados».
               aria-label={
@@ -667,45 +580,41 @@ export function BuscarVacantes() {
                   ? `Filtros, ${cuantasActivas} ${cuantasActivas === 1 ? 'aplicado' : 'aplicados'}`
                   : undefined
               }
-              className="group h-10 gap-2 bg-accion-fuerte px-4 text-sm font-medium text-primary-foreground hover:bg-accion-fuerte-pulsado data-[state=open]:bg-accion-fuerte-pulsado"
+              className={cn('group', estilos.filtrar)}
             >
               <IconoFiltros tamano={18} />
               Filtros
               {cuantasActivas > 0 && (
                 <span
                   aria-hidden="true"
-                  className="grid h-5 min-w-5 place-items-center rounded-full bg-card px-1.5 text-xs font-semibold text-foreground tabular-nums animate-in fade-in-0 zoom-in-90 duration-150 ease-out motion-reduce:zoom-in-100"
+                  className="grid h-5 min-w-5 place-items-center rounded-full bg-card px-1.5 text-xs font-semibold text-foreground tabular-nums animate-in fade-in-0 duration-150"
                 >
                   {cuantasActivas}
                 </span>
               )}
               <IconoDesplegar
                 tamano={16}
-                className="opacity-70 transition-transform duration-200 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+                className="opacity-70 transition-transform duration-200 ease-out group-data-[state=open]:rotate-180 motion-reduce:transition-none group-focus-visible:transition-none"
               />
-            </Button>
+            </button>
           </PopoverTrigger>
-          {/*
-            ⚠️ **Siempre hacia abajo, y del alto que quede.** Con el giro automático de
-            Radix, a 1366×768 se abría hacia arriba y «Publicada» quedaba bajo la
-            cabecera, con el foco del teclado en un radio que no se veía; y a 1366×900
-            el pie se cortaba. Ahora no gira, mide como mucho lo que queda de ventana
-            —descontando la cabecera— y lo que no cabe se desplaza por dentro, con
-            «Quitar filtros» y «Ver N vacantes» siempre a la vista.
-          */}
           <PopoverContent
             align="start"
             side="bottom"
-            avoidCollisions={false}
+            sideOffset={8}
             collisionPadding={{ top: altoDeLaCabecera() + 8, bottom: 16 }}
-            className="flex max-h-[min(var(--radix-popover-content-available-height),36rem)] w-80 flex-col p-0"
+            className={cn(
+              estilos.desplegable,
+              'flex max-h-[min(var(--radix-popover-content-available-height),36rem)] w-[326px] flex-col rounded-[20px] border-[#dbe2f7] bg-white p-0 shadow-[0_14px_58px_-8px_#09286529,0_4px_10px_#05187f0a]',
+              'motion-reduce:animate-none has-[:focus-visible]:animate-none',
+            )}
           >
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
               {losGrupos.map((g) => (
                 <section key={g.clave} className="py-1.5 [&+&]:border-t [&+&]:border-border">
                   <h3
                     id={`grupo-${g.clave}`}
-                    className="m-0 px-2.5 pt-1.5 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                    className="m-0 px-2.5 pt-1.5 pb-1 text-[15px] font-semibold tracking-tight text-foreground"
                   >
                     {g.titulo}
                   </h3>
@@ -719,14 +628,14 @@ export function BuscarVacantes() {
                 variant="ghost"
                 onClick={quitarFiltros}
                 disabled={!hayFiltros(estado.filtros)}
-                className="h-10 text-sm text-tinta2"
+                className="h-11 rounded-full px-3 text-sm text-tinta2"
               >
                 Quitar filtros
               </Button>
               <Button
                 type="button"
                 onClick={() => setFiltrosDeLaBarra(false)}
-                className="h-10 px-4 text-sm hover:bg-primary-hover"
+                className="h-11 rounded-full bg-primary px-4 text-sm font-medium normal-case"
               >
                 Ver {vacantesEnLaLista(lista.length)}
               </Button>
@@ -746,9 +655,9 @@ export function BuscarVacantes() {
     muchas opciones enseñan cinco y «Ver N más». Ver `GrupoDelLateral`.
   */
   const laColumnaDeFiltros = (
-    <aside aria-label="Filtros" className={cn('row-span-2 rounded bg-card p-3', SOMBRA_DE_SUPERFICIE)}>
-      <div className="flex items-center justify-between px-3 pt-2 pb-2">
-        <h2 className="m-0 text-lg font-semibold tracking-tight text-foreground">Filtros</h2>
+    <aside aria-label="Filtros" className={estilos.lateral}>
+      <div className="flex items-center justify-between px-2 pt-1 pb-3">
+        <h2 className={estilos.tituloFiltros}><IconoFiltros tamano={19} />Filtros</h2>
         <Button
           type="button"
           variant="ghost"
@@ -771,43 +680,12 @@ export function BuscarVacantes() {
     </aside>
   )
 
-  /*
-    El orden en el teléfono: dos radios del sistema bajo el contador. Siempre,
-    con o sin texto, y con «Relevantes» marcado de entrada. Sin texto,
-    «Relevantes» pone primero las vacantes que más dicen de sí mismas (ver
-    `completitudDe`).
-  */
-  const elOrdenDelTelefono = (
-    <div className={estilos.orden} role="radiogroup" aria-labelledby="ordenar-por">
-      <span className={estilos.tituloDelOrden} id="ordenar-por">
-        Ordenar por
-      </span>
-      <span className={estilos.opcionesDeOrden}>
-        {(['relevantes', 'recientes'] as const).map((orden) => (
-          <label className={estilos.opcionDeOrden} key={orden}>
-            <input
-              className={estilos.soloLectores}
-              type="radio"
-              name="orden"
-              value={orden}
-              checked={estado.orden === orden}
-              onChange={() => cambiarOrden(orden)}
-            />
-            <span className={estilos.caraDelOrden}>
-              {orden === 'relevantes' ? 'Relevantes' : 'Recientes'}
-            </span>
-          </label>
-        ))}
-      </span>
-    </div>
-  )
-
   /* Las etiquetas de lo que está filtrando, con su equis: quitar una es pulsarla. */
   const lasEtiquetas = activas.length > 0 && (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtros activos">
       <ul role="list" className="m-0 flex max-w-full list-none flex-wrap gap-2 p-0">
         {activas.map((etiqueta, i) => (
-          <li key={`${etiqueta.grupo}-${etiqueta.valor}`} className="max-w-full min-w-0 animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:zoom-in-100">
+          <li key={`${etiqueta.grupo}-${etiqueta.valor}`} className="max-w-full min-w-0">
             <Button
               ref={(nodo: HTMLButtonElement | null) => {
                 botonesDeEtiqueta.current[i] = nodo
@@ -816,7 +694,7 @@ export function BuscarVacantes() {
               variant="outline"
               aria-label={`Quitar filtro ${etiqueta.nombre}`}
               onClick={() => quitarEtiqueta(etiqueta, i)}
-              className="h-auto min-h-11 max-w-full min-w-0 shrink gap-1.5 rounded-full border-border-strong bg-card py-2 pr-2.5 pl-3.5 text-left text-sm font-medium whitespace-normal shadow-none [overflow-wrap:anywhere] sm:min-h-9 sm:py-1.5"
+              className="h-auto min-h-11 max-w-full min-w-0 shrink gap-1.5 rounded-full border-[#ced8fa] bg-[#f0f4ff] text-[var(--activo)] normal-case py-2 pr-2.5 pl-3.5 text-left text-sm font-medium whitespace-normal shadow-none [overflow-wrap:anywhere] sm:min-h-9 sm:py-1.5"
             >
               {etiqueta.nombre}
               <IconoCruz tamano={14} className="text-muted-foreground" />
@@ -840,7 +718,7 @@ export function BuscarVacantes() {
   const laLista = cargando ? (
     <div className="flex flex-col gap-3" aria-busy="true" aria-label="Buscando vacantes">
       {[0, 1, 2].map((n) => (
-        <div key={n} className={cn('flex gap-3 rounded bg-card p-4', SOMBRA_DE_SUPERFICIE)}>
+        <div key={n} className={estilos.cargando}>
           <div className="size-11 shrink-0 animate-pulse rounded-full bg-muted motion-reduce:animate-none" />
           <div className="flex flex-1 flex-col gap-2.5 pt-1">
             <div className="h-3.5 w-3/5 animate-pulse rounded bg-muted motion-reduce:animate-none" />
@@ -853,16 +731,8 @@ export function BuscarVacantes() {
   ) : (
     lista.length > 0 && (
       <ul role="list" aria-label="Vacantes" className="m-0 flex list-none flex-col gap-3 p-0">
-        {lista.map((v, i) => (
-          <li
-            id={`vacante-${v.vacante.id}`}
-            key={v.vacante.id}
-            className={cn(
-              enCascada &&
-                'animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-out fill-mode-backwards motion-reduce:animate-none',
-            )}
-            style={enCascada ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
-          >
+        {lista.map((v) => (
+          <li id={`vacante-${v.vacante.id}`} key={v.vacante.id}>
             <FilaDeVacante
               vacante={v.vacante}
               publicada={publicadaHace(v.publicadaEn, ahora)}
@@ -882,84 +752,39 @@ export function BuscarVacantes() {
 
   return (
     <div className={estilos.pagina}>
-      {/*
-        La banda de búsqueda (01/10/2026): el titular, cuántas hay y el buscador,
-        juntos en una superficie arriba, con el campo y el botón de shadcn.
-      */}
-      {/*
-        Desde 1024 px, en una sola fila (06/10/2026): el titular y cuántas hay a
-        la izquierda y el buscador ocupando el resto. Así la columna de filtros
-        y la lista suben y se ven antes.
-      */}
-      <div
-        className={cn(
-          'mt-2 rounded bg-card px-5 py-6 sm:px-8 sm:py-7 lg:flex lg:items-center lg:gap-10 lg:py-5',
-          SOMBRA_DE_SUPERFICIE,
-        )}
-      >
-        <div className="lg:max-w-[22rem] lg:shrink-0">
-          <h1 className="m-0 text-[length:var(--t-encabezado)] leading-tight font-semibold tracking-tight text-foreground lg:text-2xl">
-            Vacantes abiertas
-          </h1>
-          {!sinVacantes && (
-            <p className="mt-2 text-base text-tinta2 lg:mt-1 lg:text-sm lg:text-muted-foreground">
-              {bajadaDeLaBanda(cargando || fallo ? null : total)}
-            </p>
-          )}
-        </div>
+      <Horizonte escena="explorar">
+        <h1>Vacantes <span className={estilos.resalte}>abiertas</span></h1>
         {!sinVacantes && (
-          <>
-            <form className="mt-5 flex max-w-3xl gap-3 lg:mt-0 lg:max-w-none lg:flex-1" role="search" onSubmit={alEnviar}>
-              {/* Oculta a la vista desde el 01/10/2026: repetía el titular de encima, y la lupa
-                  ya dice que es un buscador. Los lectores de pantalla la siguen leyendo. */}
-              <label className="sr-only" htmlFor="buscar-vacantes">
-                Buscar vacantes
-              </label>
-              <div className="relative min-w-0 flex-1">
-                <IconoLupa
-                  tamano={20}
-                  className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
-                />
-                {/* 16 px de letra también en escritorio: por debajo iOS hace zoom al enfocar. */}
-                <Input
-                  ref={buscador}
-                  id="buscar-vacantes"
-                  type="search"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  placeholder="Puesto, empresa o ciudad"
-                  value={q}
-                  onChange={(e) => cambiarQ(e.target.value)}
-                  className="h-12 bg-card pr-12 pl-11 text-base shadow-none md:text-base [&::-webkit-search-cancel-button]:appearance-none"
-                />
-                {q !== '' && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Borrar búsqueda"
-                    onClick={() => {
-                      cambiarQ('')
-                      buscador.current?.focus()
-                    }}
-                    className="absolute top-1/2 right-1 size-10 -translate-y-1/2 text-muted-foreground hover:text-foreground animate-in fade-in-0 zoom-in-90 duration-150 ease-out motion-reduce:zoom-in-100"
-                  >
-                    <IconoCruz tamano={18} />
-                  </Button>
-                )}
-              </div>
-              {/*
-                La lista ya se acota al escribir, así que «Buscar» no trae nada nuevo: es el
-                gesto que espera quien viene de cualquier bolsa de empleo. En el teléfono
-                se va: el teclado trae su tecla, que hace lo mismo.
-              */}
-              <Button type="submit" className="h-12 px-6 text-sm hover:bg-primary-hover max-sm:hidden">
-                Buscar
-              </Button>
-            </form>
-          </>
+          <form className={estilos.buscador} role="search" onSubmit={alEnviar}>
+            <label className="sr-only" htmlFor="buscar-vacantes">Buscar vacantes</label>
+            <IconoLupa tamano={22} />
+            <input
+              ref={buscador}
+              id="buscar-vacantes"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder="Puesto, empresa o ciudad"
+              value={q}
+              onChange={(e) => cambiarQ(e.target.value)}
+            />
+            {q && (
+              <button
+                type="button"
+                className={estilos.borrar}
+                aria-label="Borrar búsqueda"
+                onClick={() => {
+                  cambiarQ('')
+                  buscador.current?.focus()
+                }}
+              >
+                <IconoCruz tamano={16} />
+              </button>
+            )}
+            <button type="submit" className={estilos.buscar}>Buscar</button>
+          </form>
         )}
-      </div>
+      </Horizonte>
 
       {sinVacantes ? (
         <div className={estilos.marco}>
@@ -1001,15 +826,7 @@ export function BuscarVacantes() {
               documento va como se lee: filtros, contador y orden, etiquetas,
               filas y panel.
             */
-            <div
-              className={cn(
-                // `auto 1fr`: la columna de filtros cruza las dos filas y, con una lista corta,
-                // repartía lo que le sobra también en la del contador, y la lista bajaba.
-                // Así lo absorbe entero la fila de la lista.
-                'mt-6 grid grid-cols-[17rem_minmax(0,1fr)] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-3',
-                partida && 'grid-cols-[17rem_minmax(0,28rem)_minmax(0,1fr)]',
-              )}
-            >
+            <div className={cn(estilos.columnas, partida && estilos.partida)}>
               {laColumnaDeFiltros}
               {/*
                 Con el panel, esta fila cruza también su columna: el contador con texto
@@ -1033,7 +850,7 @@ export function BuscarVacantes() {
                 <section
                   ref={panel}
                   aria-labelledby="vacante-elegida-titulo"
-                  className="sticky top-[calc(var(--alto-cabecera)+12px)] col-start-3 row-start-2 max-h-[calc(100vh-var(--alto-cabecera)-24px)] overflow-y-auto overscroll-contain rounded"
+                  className={estilos.panel}
                 >
                   <PanelDeVacante
                     key={laElegida.vacante.id}
@@ -1041,6 +858,7 @@ export function BuscarVacantes() {
                     publicada={publicadaHace(laElegida.publicadaEn, ahora)}
                     idTitulo="vacante-elegida-titulo"
                     contenedor={panel}
+                    alAbrir={() => recordar(laElegida.vacante.id)}
                   />
                 </section>
               )}
@@ -1050,7 +868,7 @@ export function BuscarVacantes() {
               De 641 a 1023 px: la barra con «Filtros» y el orden a todo el ancho y,
               debajo, la lista. Sin panel: la tarjeta abre la ficha.
             */
-            <div className="mt-8 flex flex-col gap-3">
+            <div className={estilos.tableta}>
               {laBarra}
               <div className="flex min-w-0 flex-col gap-3 pt-2">
                 <div className={estilos.filaContador}>{elAviso}</div>
@@ -1072,29 +890,22 @@ export function BuscarVacantes() {
               */}
               <div className={estilos.filaContador}>
                 {elAviso}
-                {elOrdenDelTelefono}
+                {elOrden}
                 {hayQueAcotar && (
                   <button
                     className={estilos.filtrar}
+                    id="abrir-filtros"
                     type="button"
                     aria-expanded={filtrosAbiertos}
                     aria-controls="filtros-de-vacantes"
                     onClick={() => setFiltrosAbiertos((abiertos) => !abiertos)}
                   >
-                    Filtrar{activas.length > 0 ? ` (${activas.length})` : ''}
+                    <IconoFiltros tamano={17} />Filtrar{activas.length > 0 ? ` (${activas.length})` : ''}
                   </button>
                 )}
               </div>
 
               <div className={estilos.columnaFiltros}>
-                {cargando && (
-                  <div className={estilos.esqueletoDeFiltros} aria-hidden="true">
-                    <div className={`${estilos.barra} ${estilos.barraCorta}`} />
-                    <div className={estilos.barra} />
-                    <div className={`${estilos.barra} ${estilos.barraMedia}`} />
-                  </div>
-                )}
-
                 {hayQueAcotar && (
                   <div
                     id="filtros-de-vacantes"
@@ -1119,6 +930,14 @@ export function BuscarVacantes() {
                         </div>
                       </div>
                     ))}
+                    {filtrosAbiertos && (
+                      <button className={estilos.aplicar} type="button" onClick={() => {
+                        setFiltrosAbiertos(false)
+                        document.getElementById('abrir-filtros')?.focus()
+                      }}>
+                        {ninguna ? 'Cerrar filtros' : 'Ver ' + vacantesEnLaLista(lista.length)}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -1189,7 +1008,7 @@ function altoDeLaCabecera(): number {
 const A_LA_VISTA = 5
 
 const FILA_DEL_LATERAL =
-  'flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-foreground transition-colors duration-100 hover:bg-muted'
+  'flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm transition-colors duration-100 hover:bg-muted has-[[aria-checked=true]]:bg-[#f2f5ff]'
 
 /**
  * Un grupo de la columna de filtros (06/10/2026): su título es el botón que lo
@@ -1229,7 +1048,7 @@ function GrupoDelLateral({ g }: { g: GrupoDeFiltro }) {
           aria-controls={`opciones-${g.clave}`}
           onClick={() => setAbierto((a) => !a)}
           className={cn(
-            'flex w-full items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-sm font-semibold text-foreground',
+            'flex w-full items-center justify-between rounded-lg border-0 bg-transparent px-2 py-2 text-left text-[15px] font-semibold text-foreground',
             'transition-colors duration-100 hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
           )}
         >

@@ -18,10 +18,6 @@
   composes: volver from '../../estilos/piezas.module.css';
 }
 
-.encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
 .titular {
   composes: titular from '../../estilos/pagina.module.css';
 }
@@ -68,7 +64,7 @@
   color: var(--mal);
 }
 
-/* A qué afecta cada una. Es la diferencia que se confunde, y va en la etiqueta. */
+/* Alcance del permiso para recibir correos sobre futuras vacantes. */
 .alcance {
   display: inline-flex;
   align-items: center;
@@ -81,12 +77,6 @@
   color: var(--tinta2);
 }
 
-.alcance.roja {
-  border-color: var(--mal);
-  color: var(--mal);
-  background: var(--nube);
-}
-
 .texto {
   font-size: var(--t-prosa);
   line-height: 1.6;
@@ -97,14 +87,6 @@
 
 .accion.borra .texto {
   color: var(--tinta);
-}
-
-.letraChica {
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida);
 }
 
 /* ---------- La lista de postulaciones que se pueden retirar ---------- */
@@ -250,4 +232,17 @@
   .peligroso {
     width: 100%;
   }
+}
+
+.acciones { gap: 22px; }
+.accion { border-radius: var(--radio-paso); padding: var(--aire-paso); background: white; box-shadow: var(--sombra-tarjeta); }
+.accion.borra { padding: var(--aire-paso); border: 1px solid var(--mal-regla); background: #fff8f8; }
+.accion .texto { max-width: 66ch; }
+.tituloAccion h2 { font-size: clamp(20px, 2.2vw, 24px); }
+.alcance { border: 0; border-radius: 20px; color: var(--activo); background: var(--nube-hundida); padding: 6px 12px; font-size: 13px; letter-spacing: -.005em; }
+.postulacion { background: #f7f9ff; border-color: var(--regla); }
+.escrito { border-color: #bdcae0; }
+@media (max-width: 500px) {
+  .postulacion { gap: 10px; }
+  .postulacion .retirar { width: 100%; }
 }

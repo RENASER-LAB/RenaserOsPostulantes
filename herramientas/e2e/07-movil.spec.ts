@@ -28,19 +28,16 @@ test.describe('Móvil 375px', () => {
 
   test('la tabla no desborda el <body>: el scroll va dentro de su envoltura', async ({ page }) => {
     await irAVacante(page, VACANTES.LLENA)
-    // `irAVacante` espera la cabecera y las pestañas; el ranking llega después
-    // —y con el escenario interceptado, una vuelta más tarde—. Sin esperar la
-    // tabla, `querySelector('table')` es null y se mide una página sin ella.
-    await expect(page.locator('table tbody tr').first()).toBeVisible()
+    // La tabla de pesos puede estar oculta. Hay que medir la del ranking activo.
+    const ranking = page.getByRole('tabpanel').getByRole('table')
+    await expect(ranking.locator('tbody tr').first()).toBeVisible()
     const desborda = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     )
     expect(desborda, 'la página entera no debe poder desplazarse en horizontal').toBe(false)
 
     // La tabla sí puede ser más ancha, pero dentro de un contenedor con scroll propio.
-    const dentro = await page.evaluate(() => {
-      const t = document.querySelector('table')
-      if (!t) return null
+    const dentro = await ranking.evaluate((t) => {
       const env = t.parentElement!
       return {
         tabla: t.scrollWidth,
@@ -48,9 +45,8 @@ test.describe('Móvil 375px', () => {
         overflow: getComputedStyle(env).overflowX,
       }
     })
-    expect(dentro).not.toBeNull()
-    if (dentro!.tabla > dentro!.envoltura) {
-      expect(['auto', 'scroll']).toContain(dentro!.overflow)
+    if (dentro.tabla > dentro.envoltura) {
+      expect(['auto', 'scroll']).toContain(dentro.overflow)
     }
   })
 
@@ -191,13 +187,11 @@ test.describe('Móvil 375px', () => {
  * El logotipo nuevo en la cabecera del teléfono (spec `cambiar-el-logo.md`,
  * AC-08). Un visitante sin sesión, sin panel ni escenario: solo se mira la barra.
  *
- * El logotipo mide 31,7 px de ancho a 28 de alto, 2,7 más que la palabra de
- * antes; a 375 px quedaban 11 de sobra. Si esto falla, la marca empuja los
- * destinos. El alto se compara con `--alto-cabecera`, los 84 px medidos antes
- * del cambio. A 1280 px, en `41-logotipo.spec.ts`.
+ * El logotipo de 34 px debe caber sin desplazar los destinos ni aumentar
+ * los 69 px de la barra. A 1280 px se comprueba en `41-logotipo.spec.ts`.
  */
 test.describe('Móvil · el logotipo en la cabecera', () => {
-  for (const ancho of [360, 375]) {
+  for (const ancho of [320, 360, 375]) {
     test(`a ${ancho} px la cabecera no crece, cabe entera y no hay scroll horizontal`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: 812 })
       await page.goto('/')
@@ -212,7 +206,7 @@ test.describe('Móvil · el logotipo en la cabecera', () => {
       expect(Math.abs(alto - medido), `la cabecera mide ${alto} y medía ${medido}`).toBeLessThanOrEqual(0.5)
 
       const logotipo = (await marca.locator('.marca').boundingBox())!
-      expect(Math.abs(logotipo.height - 28)).toBeLessThanOrEqual(1)
+      expect(logotipo.height).toBeCloseTo(34, 0)
 
       // Los destinos que se ven no se montan sobre la marca ni se salen por la derecha.
       const destinos = barra.getByRole('navigation').getByRole('link')

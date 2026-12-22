@@ -23,9 +23,10 @@ test.describe('Regresión · el panel del equipo', () => {
     await fila.click()
     await expect(page.getByText('Camila Torres Rivas').first()).toBeVisible()
     // La fila de detalle es un <tr> extra sin casilla de avance.
-    await expect(page.locator('table tbody tr')).toHaveCount(5)
+    const filas = page.getByRole('tabpanel').locator('table tbody tr')
+    await expect(filas).toHaveCount(5)
     await fila.click()
-    await expect(page.locator('table tbody tr')).toHaveCount(4)
+    await expect(filas).toHaveCount(4)
   })
 
   test('Simulación, Configuración y el Banco de preguntas siguen abriendo', async ({ page }) => {

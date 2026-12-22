@@ -1,0 +1,106 @@
+/* La tarjeta comparte el mismo eje de lectura en todos los estados del acceso. */
+.tarjeta {
+  min-width: 0;
+  color: var(--tinta);
+  background: white;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  box-shadow: 0 3px 8px #0a246707, 0 25px 56px -24px #09256936;
+}
+.acento { color: var(--activo); }
+.tarjeta h1 { margin: 0; text-align: left; }
+.tarjeta a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  color: var(--activo);
+  font-weight: 550;
+  text-decoration: none;
+  box-shadow: none;
+  min-height: 44px;
+}
+.bajada {
+  font-size: 16px;
+  margin: 10px 0 0;
+  line-height: 1.5;
+  color: var(--tinta2);
+  text-wrap: pretty;
+}
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+.formulario input:autofill {
+  -webkit-text-fill-color: var(--tinta);
+  caret-color: var(--activo);
+}
+.recuperar { text-align: right; margin-bottom: -10px; font-size: 14px; }
+.enviar {
+  composes: acentoGrande from '../../estilos/piezas.module.css';
+  width: 100%;
+  gap: 12px;
+  padding-block: 14px;
+}
+.enviar svg, .volver svg, .fallo svg { flex: none; }
+.fallo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--mal-bruma);
+  color: var(--mal);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fallo svg { margin-top: 2px; }
+.tarjeta > .fallo { margin-top: 18px; }
+.pie, .ayuda {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta2);
+  text-align: center;
+  text-wrap: pretty;
+  margin: 20px 0 -10px;
+  padding-top: 11px;
+  border-top: 1px solid var(--regla);
+}
+.ayuda { font-size: 14px; }
+.ayuda + .pie { border: none; margin-top: 0; padding-top: 0; }
+.volver {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0 10px;
+  font: 540 14px/1.3 var(--fuente);
+  color: var(--activo);
+  text-decoration: none;
+}
+.volver svg { transform: rotate(180deg); }
+@media (max-width: 480px) {
+  .tarjeta { padding: 23px 20px; border-radius: 22px; }
+  .formulario { margin-top: 20px; gap: 16px; }
+  .pie, .ayuda { font-size: 14px; }
+  .bajada { font-size: 15px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta a:not([class]):hover, .volver:hover {
+    color: var(--activo-pulsado);
+    text-decoration: underline;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enviar:not(:disabled):active:not(:focus-visible) { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .enviar svg, .volver svg { transition: transform 160ms var(--salida); }
+    .enviar:enabled:hover svg { transform: translateX(3px); }
+    .volver:hover svg { transform: translateX(-3px) rotate(180deg); }
+  }
+}
+:root .tarjeta :is(button, a):focus-visible { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root .tarjeta :is(button, a):active { transform: none; }
+}

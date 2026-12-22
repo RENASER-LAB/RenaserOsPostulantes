@@ -1,39 +1,39 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-14T18:19:59Z",
-  "title": "Design System: EX · Portal del candidato y panel del equipo",
+  "generatedAt": "2026-12-22T21:00:22Z",
+  "title": "Design System · EX · Despegue y panel del equipo",
   "extensions": {
     "colorMeta": {
       "cielo": {
         "role": "neutral",
         "displayName": "Papel",
-        "canonical": "#fcfcfa",
-        "oklch": "oklch(99.1% 0.003 106.4)",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 0.0)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "cielo-hundido": {
         "role": "neutral",
         "displayName": "Papel hundido",
-        "canonical": "#f5f7fb",
-        "oklch": "oklch(97.6% 0.006 264.5)",
+        "canonical": "#f5f8ff",
+        "oklch": "oklch(97.9% 0.010 267.4)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "nube": {
@@ -43,45 +43,45 @@
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "nube-hundida": {
         "role": "neutral",
         "displayName": "Nube hundida",
-        "canonical": "#f5f7fb",
-        "oklch": "oklch(97.6% 0.006 264.5)",
+        "canonical": "#f2f6ff",
+        "oklch": "oklch(97.3% 0.013 266.7)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "nube-honda": {
         "role": "neutral",
         "displayName": "Nube honda",
-        "canonical": "#e5e5e7",
-        "oklch": "oklch(92.2% 0.003 286.3)",
+        "canonical": "#e6ebf6",
+        "oklch": "oklch(93.9% 0.016 266.3)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "tinta": {
@@ -91,45 +91,45 @@
         "oklch": "oklch(18.4% 0.004 164.6)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "tinta2": {
         "role": "neutral",
         "displayName": "Tinta de prosa",
-        "canonical": "#4a5251",
-        "oklch": "oklch(43.1% 0.010 187.7)",
+        "canonical": "#465370",
+        "oklch": "oklch(44.3% 0.051 265.7)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "tinta3": {
         "role": "neutral",
         "displayName": "Tinta apagada",
-        "canonical": "#687170",
-        "oklch": "oklch(54.1% 0.011 188.8)",
+        "canonical": "#586784",
+        "oklch": "oklch(51.3% 0.050 263.4)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "tinta-invertida": {
@@ -151,113 +151,113 @@
       "regla": {
         "role": "neutral",
         "displayName": "Filete",
-        "canonical": "#e6e7e4",
-        "oklch": "oklch(92.6% 0.004 121.6)",
+        "canonical": "#dfe5f2",
+        "oklch": "oklch(92.1% 0.019 266.0)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "regla2": {
         "role": "neutral",
         "displayName": "Filete marcado",
-        "canonical": "#d4d6d3",
-        "oklch": "oklch(87.4% 0.005 134.9)",
+        "canonical": "#cbd6ec",
+        "oklch": "oklch(87.5% 0.033 264.4)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "borde-control": {
         "role": "neutral",
         "displayName": "Borde de control",
-        "canonical": "#7b8382",
-        "oklch": "oklch(60.3% 0.010 187.9)",
+        "canonical": "#bdcae0",
+        "oklch": "oklch(83.6% 0.034 261.0)",
         "tonalRamp": [
           "#111312",
-          "#2b2f2d",
-          "#4a5251",
-          "#687170",
-          "#7b8382",
-          "#d4d6d3",
-          "#e6e7e4",
-          "#fcfcfa"
+          "#465370",
+          "#586784",
+          "#bdcae0",
+          "#cbd6ec",
+          "#dfe5f2",
+          "#f5f8ff",
+          "#ffffff"
         ]
       },
       "activo": {
         "role": "primary",
         "displayName": "Azul de acción",
-        "canonical": "#1e3a8a",
-        "oklch": "oklch(37.9% 0.138 265.5)",
+        "canonical": "#05187f",
+        "oklch": "oklch(29.6% 0.169 265.2)",
         "tonalRamp": [
-          "#0f1d45",
-          "#172a66",
-          "#1e3a8a",
-          "#3b55a3",
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
           "#527ada",
-          "#93a5d8",
-          "#c9d3f0",
-          "#e9edff"
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "activo-pulsado": {
         "role": "primary",
         "displayName": "Azul pulsado",
-        "canonical": "#172a66",
-        "oklch": "oklch(30.9% 0.108 266.6)",
+        "canonical": "#03125f",
+        "oklch": "oklch(24.5% 0.135 265.1)",
         "tonalRamp": [
-          "#0f1d45",
-          "#172a66",
-          "#1e3a8a",
-          "#3b55a3",
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
           "#527ada",
-          "#93a5d8",
-          "#c9d3f0",
-          "#e9edff"
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "activo-regla": {
         "role": "primary",
         "displayName": "Azul de ubicación y turno",
-        "canonical": "#1e3a8a",
-        "oklch": "oklch(37.9% 0.138 265.5)",
+        "canonical": "#05187f",
+        "oklch": "oklch(29.6% 0.169 265.2)",
         "tonalRamp": [
-          "#0f1d45",
-          "#172a66",
-          "#1e3a8a",
-          "#3b55a3",
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
           "#527ada",
-          "#93a5d8",
-          "#c9d3f0",
-          "#e9edff"
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "activo-bruma": {
         "role": "primary",
         "displayName": "Halo azul",
-        "canonical": "#e9edff",
-        "oklch": "oklch(94.8% 0.025 275.9)",
+        "canonical": "#edf2ff",
+        "oklch": "oklch(96.1% 0.018 269.1)",
         "tonalRamp": [
-          "#0f1d45",
-          "#172a66",
-          "#1e3a8a",
-          "#3b55a3",
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
           "#527ada",
-          "#93a5d8",
-          "#c9d3f0",
-          "#e9edff"
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "accion-fuerte": {
@@ -391,49 +391,49 @@
       "duda": {
         "role": "status",
         "displayName": "Azul de duda",
-        "canonical": "#1e3a8a",
-        "oklch": "oklch(37.9% 0.138 265.5)",
+        "canonical": "#05187f",
+        "oklch": "oklch(29.6% 0.169 265.2)",
         "tonalRamp": [
-          "oklch(15.0% 0.096 265.5)",
-          "oklch(26.0% 0.121 265.5)",
-          "oklch(37.0% 0.138 265.5)",
-          "oklch(48.0% 0.138 265.5)",
-          "oklch(59.0% 0.138 265.5)",
-          "oklch(70.0% 0.138 265.5)",
-          "oklch(83.0% 0.124 265.5)",
-          "oklch(95.0% 0.096 265.5)"
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
+          "#527ada",
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "duda-bruma": {
         "role": "status",
         "displayName": "Bruma azul de duda",
-        "canonical": "#e9edff",
-        "oklch": "oklch(94.8% 0.025 275.9)",
+        "canonical": "#eff4ff",
+        "oklch": "oklch(96.7% 0.016 266.3)",
         "tonalRamp": [
-          "oklch(15.0% 0.017 275.9)",
-          "oklch(26.0% 0.022 275.9)",
-          "oklch(37.0% 0.025 275.9)",
-          "oklch(48.0% 0.025 275.9)",
-          "oklch(59.0% 0.025 275.9)",
-          "oklch(70.0% 0.025 275.9)",
-          "oklch(83.0% 0.022 275.9)",
-          "oklch(95.0% 0.017 275.9)"
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
+          "#527ada",
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "duda-tinta": {
         "role": "status",
         "displayName": "Tinta de duda",
-        "canonical": "#172a66",
-        "oklch": "oklch(30.9% 0.108 266.6)",
+        "canonical": "#182d68",
+        "oklch": "oklch(31.8% 0.107 265.8)",
         "tonalRamp": [
-          "oklch(15.0% 0.076 266.6)",
-          "oklch(26.0% 0.095 266.6)",
-          "oklch(37.0% 0.108 266.6)",
-          "oklch(48.0% 0.108 266.6)",
-          "oklch(59.0% 0.108 266.6)",
-          "oklch(70.0% 0.108 266.6)",
-          "oklch(83.0% 0.098 266.6)",
-          "oklch(95.0% 0.076 266.6)"
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
+          "#527ada",
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "duda-tinta2": {
@@ -442,14 +442,14 @@
         "canonical": "#3b4f8f",
         "oklch": "oklch(44.4% 0.108 268.7)",
         "tonalRamp": [
-          "oklch(15.0% 0.076 268.7)",
-          "oklch(26.0% 0.095 268.7)",
-          "oklch(37.0% 0.108 268.7)",
-          "oklch(48.0% 0.108 268.7)",
-          "oklch(59.0% 0.108 268.7)",
-          "oklch(70.0% 0.108 268.7)",
-          "oklch(83.0% 0.097 268.7)",
-          "oklch(95.0% 0.076 268.7)"
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
+          "#527ada",
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
         ]
       },
       "mal": {
@@ -515,16 +515,112 @@
           "oklch(83.0% 0.050 5.7)",
           "oklch(95.0% 0.040 5.7)"
         ]
+      },
+      "azul-despegue": {
+        "role": "primary",
+        "displayName": "Azul Despegue",
+        "tonalRamp": [
+          "#03125f",
+          "#05187f",
+          "#182d68",
+          "#3b4f8f",
+          "#527ada",
+          "#bdcae0",
+          "#edf2ff",
+          "#eff4ff"
+        ],
+        "canonical": "#05187f",
+        "oklch": "oklch(29.6% 0.169 265.2)"
+      },
+      "duda-punto": {
+        "role": "status",
+        "displayName": "Indicador de mención en el CV",
+        "tonalRamp": [
+          "#0f1d45",
+          "#172a66",
+          "#1e3a8a",
+          "#3b55a3",
+          "#527ada",
+          "#93a5d8",
+          "#c9d3f0",
+          "#e9edff"
+        ],
+        "canonical": "#527ada",
+        "oklch": "oklch(59.8% 0.153 265.1)"
+      },
+      "activo-panel": {
+        "role": "primary",
+        "displayName": "Acción del panel privado",
+        "tonalRamp": [
+          "#0f1d45",
+          "#172a66",
+          "#1e3a8a",
+          "#3b55a3",
+          "#527ada",
+          "#93a5d8",
+          "#c9d3f0",
+          "#e9edff"
+        ],
+        "canonical": "#1e3a8a",
+        "oklch": "oklch(37.9% 0.138 265.5)"
+      },
+      "papel-panel": {
+        "role": "neutral",
+        "displayName": "Fondo del panel privado",
+        "tonalRamp": [
+          "#111312",
+          "#2b2f2d",
+          "#4a5251",
+          "#687170",
+          "#7b8382",
+          "#d4d6d3",
+          "#e6e7e4",
+          "#fcfcfa"
+        ],
+        "canonical": "#fcfcfa",
+        "oklch": "oklch(99.1% 0.003 106.4)"
+      },
+      "bruma-panel": {
+        "role": "primary",
+        "displayName": "Selección del panel privado",
+        "tonalRamp": [
+          "#0f1d45",
+          "#172a66",
+          "#1e3a8a",
+          "#3b55a3",
+          "#527ada",
+          "#93a5d8",
+          "#c9d3f0",
+          "#e9edff"
+        ],
+        "canonical": "#e9edff",
+        "oklch": "oklch(94.8% 0.025 275.9)"
+      },
+      "whatsapp": {
+        "role": "status",
+        "displayName": "WhatsApp",
+        "tonalRamp": [
+          "#063c20",
+          "#075e35",
+          "#138946",
+          "#1fbf5a",
+          "#25d366",
+          "#7de6a4",
+          "#b9f2cf",
+          "#e7fbef"
+        ],
+        "canonical": "#25d366",
+        "oklch": "oklch(76.1% 0.201 149.7)"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "El titular de la portada, con la segunda mitad en azul. Uno y solo en la portada."
+        "purpose": "Titular del buscador de Inicio. La segunda línea usa el azul de Despegue."
       },
       "pagina": {
         "displayName": "Página",
-        "purpose": "El h1 de cada pantalla del portal."
+        "purpose": "Título de las páginas interiores con ajuste según la ruta."
       },
       "encabezado": {
         "displayName": "Encabezado",
@@ -548,104 +644,133 @@
       },
       "boton": {
         "displayName": "Botón",
-        "purpose": "Todos los botones, en MAYÚSCULAS y peso 400."
+        "purpose": "Acciones del postulante en caja normal, peso 545."
       },
       "navegacion": {
         "displayName": "Navegación",
-        "purpose": "Los destinos de la barra, en MAYÚSCULAS con «/ »."
+        "purpose": "Destinos de la cabecera con selección azul clara."
       },
       "ui": {
         "displayName": "UI (Syne)",
-        "purpose": "El botón «Iniciar sesión» de la barra."
+        "purpose": "Rótulos del panel privado."
       },
       "pie": {
-        "displayName": "Pie (Syne)",
-        "purpose": "Los enlaces y títulos del pie en noche."
+        "displayName": "Pie (Onest)",
+        "purpose": "Enlaces del pie de Despegue."
       },
       "label": {
         "displayName": "Etiqueta",
-        "purpose": "«01 / VACANTES»: la etiqueta de sección, 11 px y 0,16em."
+        "purpose": "Etiqueta de etapa sobre el título interior."
       }
     },
     "shadows": [
       {
-        "name": "sombra-nube",
-        "value": "0 8px 24px rgb(15 23 42 / 0.08), 0 2px 8px rgb(15 23 42 / 0.04)",
-        "purpose": "La ventana de la portada y la tarjeta de «Entrar». Lo único que flota en reposo."
+        "name": "sombra-tarjeta",
+        "value": "0 3px 8px #05187f04, 0 14px 32px -22px #05187f26",
+        "purpose": "Tarjetas de contenido."
       },
       {
         "name": "sombra-aviso",
-        "value": "0 24px 80px rgb(15 23 42 / 0.12), 0 2px 8px rgb(15 23 42 / 0.06)",
-        "purpose": "Modales y el panel de avisos."
+        "value": "0 5px 12px #05187f08, 0 24px 64px -20px #10236038",
+        "purpose": "Elementos superpuestos."
       },
       {
-        "name": "sombra-control",
-        "value": "0 0 0 1px rgb(17 19 18 / 0.12)",
-        "purpose": "Un filete, no una sombra: ningún botón se levanta."
+        "name": "sombra-accion",
+        "value": "0 4px 9px #05187f1c, inset 0 1px 0 #ffffff30",
+        "purpose": "Botón primario."
       },
       {
         "name": "halo",
-        "value": "0 0 0 3px var(--activo-bruma)",
-        "purpose": "Lo vivo: el campo enfocado, la métrica y el nodo en curso, el panel que te toca (4 px)."
+        "value": "0 0 0 3px #05187f1a",
+        "purpose": "Campo enfocado, junto con el borde de acción."
       }
     ],
     "motion": [
       {
         "name": "salida",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Entradas y llegadas: la ventana de la portada (1,2 s), los nodos, el modal (220 ms), las secciones al asomar (700 ms)."
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Curva del portal."
       },
       {
-        "name": "curva-control",
-        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Cambios de color de botones y enlaces, en 150 ms."
+        "name": "color",
+        "value": "150ms ease",
+        "purpose": "Cambios de texto, fondo y borde."
       },
       {
         "name": "pulsar",
-        "value": "scale(0.97) en 160 ms",
-        "purpose": "Todo botón cede al pulsar."
+        "value": "140ms",
+        "purpose": "Respuesta de los controles compartidos."
       },
       {
-        "name": "container-scroll",
-        "value": "ventana 1,08→1 y 96→-180 px al 41 %; titular -48 px y fundido al 32 % (sección de 170 vh)",
-        "purpose": "La portada al bajar, con los valores medidos en la referencia."
+        "name": "despegar",
+        "value": "1.65s",
+        "purpose": "Ascenso inicial de la hormiga solo en Inicio."
       },
       {
-        "name": "campo-de-puntos",
-        "value": "sombreador Dithering (simplex, Bayer 4×4, 4 px, velocidad 0,5), 60/30 fps",
-        "purpose": "El fondo de la portada y del cierre; se para fuera de pantalla."
+        "name": "planear",
+        "value": "7.2s ease-in-out infinite",
+        "purpose": "Vuelo con pausa manual y al salir de vista."
       },
       {
-        "name": "saludo",
-        "value": "60 % y fundido en 600 ms cada 2,6 s",
-        "purpose": "El saludo del pie que cambia de idioma."
+        "name": "entrega",
+        "value": "820ms",
+        "purpose": "Confirmación del envío de la postulación."
+      },
+      {
+        "name": "bandera",
+        "value": "750ms",
+        "purpose": "Resultado de contratación."
       },
       {
         "name": "sin-movimiento",
-        "value": "prefers-reduced-motion",
-        "purpose": "Todo se monta en su estado final: el fondo quieto, el saludo en «Hola», la portada sin ir pegada. Y nada se mueve dentro de la prueba del puesto."
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Ilustración quieta y cambios de estado inmediatos. El examen conserva la lectura sin efectos decorativos."
       }
     ],
     "breakpoints": [
       {
-        "name": "telefono",
-        "value": "640px"
+        "name": "acciones-apiladas",
+        "value": "385px"
+      },
+      {
+        "name": "hoja-de-avisos",
+        "value": "30rem"
       },
       {
         "name": "menu-plegado",
         "value": "620px"
       },
       {
+        "name": "registro",
+        "value": "640px"
+      },
+      {
+        "name": "buscador-apilado",
+        "value": "700px"
+      },
+      {
         "name": "portada-telefono",
         "value": "767px"
       },
       {
-        "name": "marca-a-la-izquierda",
-        "value": "860px"
+        "name": "acceso",
+        "value": "780px"
       },
       {
-        "name": "rejillas-apiladas",
+        "name": "perfil",
+        "value": "820px"
+      },
+      {
+        "name": "postular-fijo",
+        "value": "899px"
+      },
+      {
+        "name": "columnas-de-paso",
         "value": "900px"
+      },
+      {
+        "name": "filtros-laterales",
+        "value": "1024px"
       },
       {
         "name": "vacantes-con-panel",
@@ -655,84 +780,100 @@
   },
   "components": [
     {
-      "name": "Acción",
+      "name": "Ver las vacantes abiertas",
       "kind": "button",
       "refersTo": "button-accion",
-      "description": "La acción principal de la pantalla, y hay una.",
-      "html": "<button class=\"ds-accion\">Ver las vacantes abiertas</button>",
-      "css": ".ds-accion { font-family: Onest, system-ui, sans-serif; min-height: 44px; padding: 12px 20px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 8px; background: #1e3a8a; color: #fff; font-size: 14px; font-weight: 400; line-height: 21px; text-transform: uppercase; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1), transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-accion:hover { background: #172a66; } .ds-accion:active { transform: scale(0.97); } .ds-accion:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 3px; }"
+      "description": "Acción con etiqueta visible en caja normal.",
+      "html": "<button type=\"button\" class=\"ds-button-accion\">Ver las vacantes abiertas</button>",
+      "css": ".ds-button-accion { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:#05187f;color:white;border:1px solid transparent;box-shadow:0 4px 9px #05187f1c,inset 0 1px 0 #ffffff30; } .ds-button-accion:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
     },
     {
-      "name": "Acción secundaria",
+      "name": "Ver mis procesos",
       "kind": "button",
       "refersTo": "button-secundario",
-      "description": "La alternativa, en papel con filete.",
-      "html": "<button class=\"ds-secundario\">Ya postulé antes</button>",
-      "css": ".ds-secundario { font-family: Onest, system-ui, sans-serif; min-height: 44px; padding: 12px 20px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fcfcfa; color: #111312; font-size: 14px; font-weight: 400; text-transform: uppercase; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1), transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-secundario:hover { background: color-mix(in srgb, #111312 3%, #fcfcfa); } .ds-secundario:active { transform: scale(0.97); }"
+      "description": "Acción con etiqueta visible en caja normal.",
+      "html": "<button type=\"button\" class=\"ds-button-secundario\">Ver mis procesos</button>",
+      "css": ".ds-button-secundario { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:white;color:#05187f;border:1px solid #cbd6ec; } .ds-button-secundario:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
     },
     {
-      "name": "Botón de la barra",
+      "name": "Iniciar sesión",
       "kind": "button",
       "refersTo": "button-cabecera",
-      "description": "«Iniciar sesión», en Syne y esquinas rectas.",
-      "html": "<a class=\"ds-cabecera\" href=\"#\">Iniciar sesión</a>",
-      "css": ".ds-cabecera { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid rgb(0 0 0 / 0.1); background: #1e3a8a; color: #fff; font-family: Syne, Onest, sans-serif; font-size: 12px; text-transform: uppercase; text-decoration: none; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-cabecera:hover { background: #172a66; }"
+      "description": "Acción con etiqueta visible en caja normal.",
+      "html": "<a href=\"#\" class=\"ds-button-cabecera\">Iniciar sesión</a>",
+      "css": ".ds-button-cabecera { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:#05187f;color:white;border:0; } .ds-button-cabecera:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
+    },
+    {
+      "name": "Buscador de Inicio",
+      "kind": "custom",
+      "refersTo": "buscador",
+      "description": "Las etiquetas permanecen visibles. Los campos se apilan hasta 700 px.",
+      "html": "<div class=\"ds-buscar\"><label>¿Qué buscas?<input placeholder=\"Puesto o empresa\"></label><label>Ciudad<select><option>Todas las ciudades</option></select></label><button type=\"button\">Buscar vacantes →</button></div>",
+      "css": ".ds-buscar{display:grid;grid-template-columns:1.34fr 1fr auto;gap:6px;padding:8px;max-width:864px;background:white;border:1px solid #dfe5f2;border-radius:40px;font:600 14px Onest,system-ui;color:#111312}.ds-buscar label{min-width:0;align-self:center;padding:0 16px}.ds-buscar :is(input,select){display:block;width:100%;min-width:0;background:white;color:#465370;border:0;font:480 16px Onest,system-ui}.ds-buscar button{min-height:60px;padding:0 24px;border:0;border-radius:40px;background:#05187f;color:white;font:570 16px Onest,system-ui}@media(max-width:700px){.ds-buscar{grid-template-columns:1fr;border-radius:24px;gap:12px;padding:15px}}"
     },
     {
       "name": "Campo de texto",
       "kind": "input",
       "refersTo": "input",
-      "description": "48 px, borde de control 3,9:1; al enfocar, filete azul de 2 px y halo azul al 22 %.",
-      "html": "<input class=\"ds-campo\" placeholder=\"tu@correo.com\">",
-      "css": ".ds-campo { font-family: Onest, system-ui, sans-serif; min-height: 48px; padding: 0 12px; border: 1px solid #7b8382; border-radius: 4px; background: #fff; color: #111312; font-size: 16px; transition: border-color 150ms, box-shadow 150ms; } .ds-campo:hover { border-color: #111312; } .ds-campo:focus-visible { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 1px #1e3a8a, 0 0 0 4px rgb(30 58 138 / 0.22); }"
+      "description": "La etiqueta da nombre al control.",
+      "html": "<label class=\"ds-correo\">Correo<input type=\"email\" autocomplete=\"email\"></label>",
+      "css": ".ds-correo{font:520 15px Onest,system-ui;color:#111312}.ds-correo input{box-sizing:border-box;display:block;width:100%;margin-top:6px;background:white;border:1px solid #bdcae0;min-height:46px;border-radius:12px;padding:0 12px;font:420 16px Onest,system-ui}.ds-correo input:focus-visible{outline:0;border-color:#05187f;box-shadow:0 0 0 3px #05187f1a}"
     },
     {
-      "name": "Celda",
-      "kind": "card",
-      "refersTo": "celda",
-      "description": "La celda de la portada: filete, esquina recta y la flecha que se escapa.",
-      "html": "<a class=\"ds-celda\" href=\"#\"><span class=\"ds-eti\">Híbrido · Lima</span><b>Analista de Datos</b></a>",
-      "css": ".ds-celda { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid rgb(0 0 0 / 0.1); background: #fcfcfa; color: #111312; text-decoration: none; transition: background-color 200ms; } .ds-celda::after { content: '↗'; position: absolute; top: 14px; right: 16px; transition: transform 250ms cubic-bezier(0.16,1,0.3,1); } .ds-celda:hover { background: #fff; } .ds-celda:hover::after { transform: translate(2px,-2px); } .ds-eti { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #687170; }"
-    },
-    {
-      "name": "Cabecera",
+      "name": "Navegación",
       "kind": "navigation",
       "refersTo": "nav-enlace",
-      "description": "Banda a sangre de 69 px con filete; destinos en MAYÚSCULAS con «/ », marca centrada.",
-      "html": "<header class=\"ds-barra\"><nav><a>Inicio</a><a aria-current=\"page\">Vacantes</a></nav></header>",
-      "css": ".ds-barra { position: sticky; top: 0; height: 69px; display: flex; align-items: center; padding: 0 2.5vw; background: #fcfcfa; border-bottom: 1px solid rgb(0 0 0 / 0.1); } .ds-barra a { padding: 0 16px 0 12px; font-size: 14px; letter-spacing: 0.025em; text-transform: uppercase; color: #111312; text-decoration: none; transition: opacity 150ms; } .ds-barra a::before { content: '/ '; } .ds-barra a:hover { opacity: 0.6; } .ds-barra a[aria-current] { color: #1e3a8a; }"
+      "description": "El destino se distingue con fondo azul claro.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Inicio</a><a href=\"#\" aria-current=\"page\">Vacantes</a><a href=\"#\">Mis procesos</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;background:white;border-bottom:1px solid #e4e9f6}.ds-nav a{font:520 15px Onest,system-ui;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:24px;color:#111312;text-decoration:none}.ds-nav [aria-current]{background:#eef2ff;color:#05187f}"
     },
     {
-      "name": "Panel que reclama",
+      "name": "Analista de datos",
+      "kind": "card",
+      "refersTo": "celda",
+      "description": "Lima · Híbrido",
+      "html": "<section class=\"ds-celda\"><strong>Analista de datos</strong><p>Lima · Híbrido</p></section>",
+      "css": ".ds-celda {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-celda strong {color:#111312;font-size:20px;font-weight:550} .ds-celda p {margin:6px 0 0}"
+    },
+    {
+      "name": "Prueba del puesto",
       "kind": "card",
       "refersTo": "panel-te-toca",
-      "description": "Lo que te toca: filete azul y halo, sin sombra.",
-      "html": "<section class=\"ds-turno\"><h3>Prueba del puesto habilitada</h3></section>",
-      "css": ".ds-turno { padding: 24px; border: 1px solid rgb(30 58 138 / 0.5); border-radius: 4px; background: #fff; box-shadow: 0 0 0 4px #e9edff; }"
+      "description": "Revisa qué necesitas antes de empezar.",
+      "html": "<section class=\"ds-panel-te-toca\"><strong>Prueba del puesto</strong><p>Revisa qué necesitas antes de empezar.</p></section>",
+      "css": ".ds-panel-te-toca {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-panel-te-toca strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-te-toca p {margin:6px 0 0}"
     },
     {
-      "name": "Panel de espera",
+      "name": "En espera",
       "kind": "card",
       "refersTo": "panel-espera",
-      "description": "Lo que no te toca: papel hundido y filete.",
-      "html": "<section class=\"ds-espera\"><h3>Tu prueba está en revisión</h3></section>",
-      "css": ".ds-espera { padding: 24px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 4px; background: #f5f7fb; }"
+      "description": "El equipo está revisando tu postulación.",
+      "html": "<section class=\"ds-panel-espera\"><strong>En espera</strong><p>El equipo está revisando tu postulación.</p></section>",
+      "css": ".ds-panel-espera {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:#f5f8ff;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-panel-espera strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-espera p {margin:6px 0 0}"
     },
     {
-      "name": "Tarjeta de noche",
+      "name": "Pregunta 2",
       "kind": "card",
-      "refersTo": "tarjeta-oscura",
-      "description": "La banda oscura de la portada.",
-      "html": "<article class=\"ds-noche\"><h3>Decide una persona, no un puntaje</h3></article>",
-      "css": ".ds-noche { padding: 18px; border: 1px solid rgb(255 255 255 / 0.07); border-radius: 16px; background: #141416; color: #f0f0f2; transition: transform 550ms cubic-bezier(0.16,1,0.3,1), border-color 260ms; } .ds-noche:hover { transform: translateY(-3px); border-color: rgb(255 255 255 / 0.14); } .ds-noche h3 { font-family: Syne, Onest, sans-serif; font-size: 15.84px; font-weight: 520; letter-spacing: -0.025em; }"
+      "refersTo": "superficie",
+      "description": "Consulta el mapa para volver a otra respuesta.",
+      "html": "<section class=\"ds-superficie\"><strong>Pregunta 2</strong><p>Consulta el mapa para volver a otra respuesta.</p></section>",
+      "css": ".ds-superficie {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-superficie strong {color:#111312;font-size:20px;font-weight:550} .ds-superficie p {margin:6px 0 0}"
     },
     {
-      "name": "Etiqueta de sección",
+      "name": "Pie del portal",
+      "kind": "custom",
+      "refersTo": "pie-oscuro",
+      "description": "El enlace de vuelta conserva la consulta actual.",
+      "html": "<footer class=\"ds-pie\"><a href=\"#\">↑ Volver arriba</a></footer>",
+      "css": ".ds-pie{padding:24px;background:#111312;font:400 15px Onest,system-ui}.ds-pie a{color:white}"
+    },
+    {
+      "name": "Etapa",
       "kind": "label",
       "refersTo": "label",
-      "description": "«01 / VACANTES», encima de un titular.",
-      "html": "<p class=\"ds-etiqueta\">01 / Vacantes</p>",
-      "css": ".ds-etiqueta { font-size: 11px; line-height: 1.2; letter-spacing: 0.16em; text-transform: uppercase; color: #687170; }"
+      "description": "El número se calcula con las etapas de esta vacante.",
+      "html": "<span class=\"ds-etapa\">Etapa 2 / Simulación</span>",
+      "css": ".ds-etapa{font:550 14px/1.4 Onest,system-ui;color:#05187f;letter-spacing:-.01em}"
     },
     {
       "name": "Menú del panel",
@@ -752,79 +893,41 @@
     }
   ],
   "narrative": {
-    "northStar": "Northstar",
-    "overview": "El estilo es una réplica, medida con Playwright, de northstar-template-demo.vercel.app: papel casi blanco, tinta casi negra, un solo azul profundo y letra que hace el trabajo. El titular es enorme y ligero —Onest 400 con -0,055em—, las etiquetas van en mayúsculas pequeñas y espaciadas, y las superficies son celdas de filete de esquinas casi rectas, sin sombra en reposo. La portada se permite atmósfera —el campo de puntos del sombreador de la referencia, una ventana del producto que se asienta al bajar, una banda oscura y un pie en noche—; dentro del portal el trabajo vuelve a ser de la tipografía. Se copió el estilo, no el contenido ni la marca. El panel del equipo conserva «El cielo despejado». Desde el 14/11/2026 el panel del equipo lleva el mismo estilo: el armazón en papel con filete, la entrada activa en azul bruma y los botones propios en mayúsculas.",
+    "northStar": "Despegue",
+    "overview": "Despegue guía al postulante por la búsqueda y el seguimiento de vacantes. El panel privado conserva Northstar.",
     "keyCharacteristics": [
-      "Papel #FCFCFA, tinta #111312 y un único azul #1E3A8A para acción, ubicación y turno.",
-      "Onest para todo y Syne para la voz de interfaz.",
-      "Titulares en 400 con -0,055em; títulos de bloque en 550; nada pasa de 600.",
-      "Celdas y paneles de filete negro al 10 %, esquina de 0–4 px; controles de 8 px.",
-      "Botones en MAYÚSCULAS; al pasar solo cambia el color y al pulsar ceden a 0,97.",
-      "El estado se dice en la forma —franja maciza, filete azul con halo— y el color lo acompaña."
+      "Onest, blanco y azul #05187F. El pie usa #111312 con marca blanca.",
+      "La hormiga vuela en Inicio y acompaña cada tarea con una escena diferente.",
+      "El recorrido de cada postulación viene de la vacante. El historial de Inicio es un ejemplo.",
+      "Los accesos de empresa comparten el diseño del portal. El panel privado conserva Northstar."
     ],
     "rules": [
       {
-        "name": "La regla de la voz única",
-        "body": "El azul es el único color con intención. Si algo es azul, se pulsa, es donde estás, o te toca. Con una excepción: el verde de WhatsApp (ver Components).",
-        "section": "colors"
+        "name": "Movimiento",
+        "body": "Ofrece pausa en Inicio y conserva estados y acciones con movimiento reducido."
       },
       {
-        "name": "La regla del semáforo",
-        "body": "Verde, azul en bruma y rojo significan hecho, duda y error. Nada de ámbar, ni en el portal ni en el panel.",
-        "section": "colors"
+        "name": "Marca",
+        "body": "Usa Marca con el logotipo original. Solo el puntero sobre el dibujo lo vuelve azul."
       },
       {
-        "name": "La regla de la etiqueta tenue",
-        "body": "La etiqueta de sección de la portada («01 / VACANTES») va en tinta al 42 %, como en la referencia: **2,75:1, y es a sabiendas** —repite lo que dice el titular de debajo y no es la única forma de saberlo—. **En las demás pantallas la etiqueta va en `tinta3` (4,9:1)**, porque allí sí puede ser lo único que nombra el bloque.",
-        "section": "colors"
+        "name": "Foco",
+        "body": "Mantén el campo, el error y la acción visibles entre las barras fijas."
       },
       {
-        "name": "La regla del peso ligero",
-        "body": "Onest es densa: nada pasa de 600. Titulares en 400; títulos de bloque y énfasis en 550; las etiquetas en mayúsculas en 400–500. La jerarquía la hacen el tamaño y el tracking, no el negro.",
-        "section": "typography"
-      },
-      {
-        "name": "La regla de la etiqueta de sección",
-        "body": "Una pantalla puede llevar encima de su titular la etiqueta «Sección / Lo que es» con `data-seccion=\"…\"` en el titular o el encabezado. La pinta `[data-seccion]::before` en `mundo.css`, **como pseudoelemento con texto alternativo vacío**: decora, y así ni el lector de pantalla ni las pruebas la leen junto al titular. Hoy la llevan Mis procesos, el detalle de un proceso, la ficha de una vacante, postular, registro, entrar, la contraseña (pedir y elegir), la evaluación, la prueba, la prueba técnica, la simulación, la validación, privacidad y la política.",
-        "section": "typography"
-      },
-      {
-        "name": "La regla del reloj",
-        "body": "Dentro de la prueba del puesto no se mueve nada.",
-        "section": "components"
-      },
-      {
-        "name": "La regla de la barrera",
-        "body": "Todo respeta `prefers-reduced-motion`: el fondo se queda en un cuadro, el saludo en «Hola», la ventana entra ya asentada y la portada deja de ir pegada.",
-        "section": "components"
-      },
-      {
-        "name": "La regla del final del archivo",
-        "body": "En una pieza compartida manda el bloque Northstar del final, bajo `html:not(.mundo-panel)`; la base de arriba es del mundo anterior y no se edita para cambiar lo que se ve.",
-        "section": "components"
-      },
-      {
-        "name": "La regla del botón a mano",
-        "body": "Una pantalla del panel compone de `piezas.module.css`; si una hoja del panel hace su propio botón, va en Onest 400 y MAYÚSCULAS, y sus pestañas son filete al 10 % con la elegida en azul bruma.",
-        "section": "components"
+        "name": "Resultados",
+        "body": "Separa recepción, contratación, cierre y no selección. Solo la no selección incluye otras vacantes."
       }
     ],
     "dos": [
-      "**Do** usar los tokens de `mundo.css` y las piezas de `piezas.module.css`; una variante nueva se declara con nombre en la hoja compartida.",
-      "**Do** escribir lo Northstar de una pieza compartida al final del archivo, bajo `html:not(.mundo-panel)` como el resto (casa siempre; conserva la especificidad).",
-      "**Do** separar por filete negro al 10 %, no por sombra.",
-      "**Do** poner la etiqueta «Sección / Lo que es» con `data-seccion`, no como texto.",
-      "**Do** mantener 44 px de área táctil y 3:1 en el límite de los campos.",
-      "**Do** medir en el navegador: el alto de la barra (69 px), los contrastes, dónde corta la ventana.",
-      "**Do** reiniciar Vite si un cambio en `piezas.module.css` no se ve: las clases compuestas desde otra hoja se quedan en caché y siguen con la versión vieja."
+      "Usar texto e iconos junto al color de estado.",
+      "Conservar etiquetas visibles al escribir.",
+      "Comprobar la interacción por teclado y el ancho móvil."
     ],
     "donts": [
-      "**Don't** pasar de 600 de peso ni escribir un titular en negrita.",
-      "**Don't** usar el azul para decorar, ni verde, azul de duda o rojo para jerarquía; ni reintroducir ámbar en ninguna parte.",
-      "**Don't** poner sombra a una celda en reposo ni levantar un botón al pasar.",
-      "**Don't** usar el filete al 18 % de la referencia en un campo.",
-      "**Don't** mover nada dentro de la prueba del puesto.",
-      "**Don't** pintar el logotipo de un color con intención, animarlo, ni importar su PNG fuera de `Marca`."
+      "Evitar ilustraciones animadas durante la prueba.",
+      "Evitar recorridos fijos en las tarjetas.",
+      "Evitar transformaciones que desplacen una hoja fija al abrirla."
     ]
   }
 }

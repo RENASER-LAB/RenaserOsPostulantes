@@ -290,7 +290,7 @@ function Completitud({ perfil }: { perfil: PerfilCompleto }) {
   const lleno = vacias.length === 0 && porRevisar.length === 0
 
   return (
-    <section className={estilos.bloque}>
+    <section className={`${estilos.bloque} ${estilos.avancePerfil}`}>
       <h2 className={estilos.titulo}>Tu perfil</h2>
 
       <p className={estilos.cifra}>

@@ -19,10 +19,6 @@
   composes: volver from '../../estilos/piezas.module.css';
 }
 
-.encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
 .titular {
   composes: titular from '../../estilos/pagina.module.css';
 }
@@ -159,3 +155,10 @@
 .falta {
   composes: hueco from '../../estilos/pagina.module.css';
 }
+
+.pagina .periodo { background: linear-gradient(120deg, #edf3ff, #fafbff); }
+.desde { color: var(--activo); }
+.quien { border-radius: 20px; letter-spacing: 0; text-transform: none; font-size: 13px; background: var(--nube-hundida); color: var(--activo); border: 1px solid transparent; }
+.quien.persona { color: var(--bien); background: var(--bien-bruma); border-color: transparent; }
+.queSeMira { min-width: 0; }
+@media (max-width: 540px) { .medida { flex-wrap: wrap; gap: 12px; } }

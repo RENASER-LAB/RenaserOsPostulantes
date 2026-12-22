@@ -240,7 +240,7 @@ test.describe('QA V89 · las incompletas en el ranking y «Darle más tiempo»',
     await entrarAlPanelCon(page, equipo)
     await page.goto(`/admin/vacantes/${vacante}/informes?postulante=${quien.carla.postulacion}&etapa=prueba`)
     await expect(page.getByRole('heading', { level: 2, name: nombre(quien.carla) })).toBeVisible({ timeout: 20_000 })
-    await page.getByRole('link', { name: /Abrir la ficha para ajustar/ }).click()
+    await page.getByRole('link', { name: /^Abrir la ficha para .*ajustar notas/ }).click()
     await expect(page).toHaveURL(new RegExp(`etapa=PRUEBA_PUESTO&postulante=${quien.carla.postulacion}`))
     const ficha = page.locator(`#ficha-${quien.carla.postulacion}`)
     await expect(ficha).toBeVisible({ timeout: 20_000 })

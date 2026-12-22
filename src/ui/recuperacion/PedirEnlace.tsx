@@ -16,7 +16,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Campo } from '@/ui/campos/Campo'
 import { enfocarSinTapar } from '@/ui/campos/enfocarSinTapar'
-import { IconoAviso } from '@/ui/Iconos'
+import { IconoAviso, IconoFlechaDerecha, IconoSobre } from '@/ui/Iconos'
 import {
   EsquemaCorreo,
   FALLO_AL_PEDIR,
@@ -29,7 +29,7 @@ import estilos from './Recuperacion.module.css'
 interface Props {
   /** La llamada de su puerta: `pedirRecuperacion` o `pedirRecuperacionPanel`. */
   pedir: (correo: string) => Promise<unknown>
-  titulo: string
+  titulo: ReactNode
   bajada: ReactNode
   /** Lo que va debajo en los dos estados. En el portal, la línea de talento. */
   alternativa?: ReactNode
@@ -109,12 +109,12 @@ export function PedirEnlace({ pedir, titulo, bajada, alternativa }: Props) {
   if (enviadoA !== null) {
     return (
       <>
-        <h1 className={estilos.titular}>Revisa tu correo.</h1>
+        <h1 className={estilos.titular} data-enlace-enviado="">Revisa tu correo.</h1>
         <p ref={mensaje} className={estilos.mensaje} role="status" tabIndex={-1}>
           {MENSAJE_ENVIADO}
         </p>
         <p className={estilos.para}>
-          Lo pediste para <b>{enviadoA}</b>.
+          <IconoSobre tamano={19} /><b>{enviadoA}</b>
         </p>
 
         {fallo && (
@@ -154,7 +154,7 @@ export function PedirEnlace({ pedir, titulo, bajada, alternativa }: Props) {
 
   return (
     <>
-      <h1 className={estilos.titular} data-seccion="Cuenta / Contraseña">{titulo}</h1>
+      <h1 className={estilos.titular}>{titulo}</h1>
       <p className={estilos.bajada}>{bajada}</p>
 
       <form
@@ -168,11 +168,13 @@ export function PedirEnlace({ pedir, titulo, bajada, alternativa }: Props) {
           type="email"
           autoComplete="email"
           inputMode="email"
+          readOnly={enviando}
           placeholder="tu@correo.com"
           value={correo}
           onChange={(e) => {
             setCorreo(e.target.value)
             setError(undefined)
+            setFallo(null)
           }}
           error={error}
         />
@@ -185,7 +187,7 @@ export function PedirEnlace({ pedir, titulo, bajada, alternativa }: Props) {
         )}
 
         <button type="submit" className={estilos.enviar} disabled={enviando}>
-          {enviando ? 'Enviando…' : 'Enviar enlace'}
+          {enviando ? 'Enviando…' : 'Enviar enlace'} <IconoFlechaDerecha tamano={19} />
         </button>
       </form>
 

@@ -379,9 +379,8 @@ Los pasos 7 a 11 son el recorrido completo. **Desde el 25/11/2026 cada persona
 recorre solo las etapas de su vacante, en su orden** (paso 3): en «Mis procesos»
 y en el detalle, «Tu recorrido» tiene un tramo por etapa, y cada pantalla de
 etapa lleva el número de su lugar en ese recorrido («Etapa 3 / Prueba del
-puesto» en Perfil → Simulación → Prueba). La portada ya no promete cinco: dice
-«Cada vacante arma su recorrido con estas etapas». El detalle, en
-[02-QUE-VE-EL-CANDIDATO](02-QUE-VE-EL-CANDIDATO.md), 2.1 y 2.6.
+puesto» en Perfil → Simulación → Prueba). «Sigue de cerca tu postulación» en Inicio muestra un ejemplo.
+Las tareas y fechas de cada persona están en [Mis procesos](02-QUE-VE-EL-CANDIDATO.md).
 
 ### 6 · Encontrar la vacante y postular
 
@@ -389,24 +388,16 @@ puesto» en Perfil → Simulación → Prueba). La portada ya no promete cinco: 
 
 Se ve sin cuenta. Postular sí la exige: entrar o crearla.
 
-Desde el 25/09/2026 la portada enseña las 3 vacantes más recientes y un botón
-«Ver las N vacantes»; la lista entera está en `/vacantes`, a la que también
-lleva «Vacantes» en la cabecera. Ahí se busca escribiendo, se filtra por
-ciudad, modalidad, fecha de publicación y —si hay más de una— empresa, y se
-ordena por «Relevantes» o «Recientes». La búsqueda queda en la dirección, así
-que se puede compartir, y al volver de una ficha la lista sigue a la misma
-altura. Cómo es cada pantalla está en
-[02-QUE-VE-EL-CANDIDATO.md](02-QUE-VE-EL-CANDIDATO.md).
+Inicio permite buscar por texto y ciudad y muestra las tres vacantes más
+recientes. «Buscar vacantes» pasa la selección a `/vacantes`. Allí se puede
+filtrar por ciudad, modalidad, fecha y empresa, y ordenar por relevancia o
+fecha. La dirección conserva los filtros. Desde 1280 px, seleccionar un puesto
+abre el panel de lectura y «Ver ficha completa» lleva a la ficha.
 
-**Desde el 16/11/2026 la ficha dice también quién ofrece el puesto**: tras los
-requisitos, el bloque «Sobre {empresa}» con su propósito, su web y sus redes, y
-el video de la empresa —o el del puesto— en la tarjeta lateral. Desde ahí se
-abre el perfil público de la empresa, `/empresas/<código>`, con todas sus
-vacantes abiertas. Lo llena la empresa en el panel, en «Perfil de la empresa»
-([PANEL.md](PANEL.md)); si no lo llenó, la ficha se ve como antes. Desde el
-18/11/2026 ese perfil enseña también su misión y su visión, y si la empresa
-escribió «Quiénes somos», «Descargar brochure (PDF)»: el mismo perfil en papel,
-en la plantilla y el color que ella eligió, sin cuenta.
+La ficha identifica quién ofrece el puesto. Si se publicaron, muestra el
+propósito y las redes de la empresa, además del video del puesto o de la
+empresa. El perfil público `/empresas/:codigo` reúne sus vacantes, misión,
+visión, presentación y brochure disponibles. Se edita en el [panel](PANEL.md).
 
 ⚠️ **Crear la cuenta pide la ciudad, desde el 01/09/2026.** Un desplegable
 obligatorio con las 196 provincias del Perú agrupadas por departamento, y «Fuera
@@ -437,10 +428,9 @@ por WhatsApp. **Desde el 24/11/2026 (V92) un número es de una sola cuenta**: si
 lo usa otra, el campo dice «Ese número ya está en otra cuenta. Usa otro o entra
 con esa cuenta.».
 
-⚠️ **Al crear la cuenta se marcan dos casillas, y desde el 15/09/2026 llevan solo
-un título corto y un enlace** a la política de privacidad, que enseña los textos
-publicados palabra por palabra. Antes cada una traía el texto legal plegado
-debajo; ese plegable se quitó, y con él la llamada que lo pedía.
+La casilla «Acepto la política de privacidad» es obligatoria.
+«política de privacidad» abre el texto en otra pestaña sin alterar la casilla.
+El permiso de contacto futuro es independiente y opcional.
 
 En el formulario van los requisitos indispensables como preguntas de sí o no.
 Responder «no» **no impide enviar**: la pantalla nombra los requisitos que dijo
@@ -454,13 +444,14 @@ de terminarla—, y avanzan solas las vacantes configuradas para
 ello, si la nota del Perfil Integral llega a su mínima. Las tres están
 enumeradas en el texto que el candidato acepta.
 
-⚠️ **Y aquí ya no hay casilla de consentimiento** (15/09/2026). Lo último antes
-del botón es una frase que dice **qué empresa va a recibir la candidatura** y
-enlaza el texto entero, con el nombre de esa empresa dentro. Enviar es el acto.
-La firma se sigue guardando igual —texto, fecha e IP, a nombre de esa empresa— y
-el backend sigue exigiendo el dato, así que lo que cambió es cómo se da el
-permiso, no que se dé. **Es un cambio de figura legal pendiente del visto bueno
-de un abogado**; está en [PENDIENTES.md](PENDIENTES.md).
+En la postulación, el nombre de la empresa abre la política de esa vacante.
+El botón de envío identifica al destinatario si tiene nombre. El servidor
+registra la aceptación del proceso aparte de la de registro. La revisión
+pendiente de estos textos figura en [PENDIENTES.md](PENDIENTES.md).
+
+«Mis procesos» confirma el envío y muestra la próxima acción o el resultado.
+Solo ofrece el enlace al detalle cuando identifica la postulación recibida.
+La guía de avisos se ofrece sin ocultar el mensaje de confirmación.
 
 ### 7 · La evaluación
 
@@ -567,6 +558,12 @@ Si sale ámbar —hay una duda que resolver antes de decidir—, el portal ense�
 formulario **entero y apagado**, y dice por qué antes de que nadie escriba: no
 hay ruta para leer qué evidencia se pide ni para enviarla. Lo que sí funciona
 es escribirle al equipo, y es lo que lleva el acento.
+
+La decisión favorable confirmada genera un aviso de contratación en el portal
+cuando corresponde avisar y el canal está activo. El aviso enlaza a la
+postulación. El resultado `CONTRATADO` muestra la bienvenida. En `NO_CONTINUA`
+se ofrecen hasta tres vacantes recientes distintas de las ya postuladas.
+La lista de procesos y su historial también están disponibles sin avisos.
 
 ### 12 · Después de contratar: la reseña (28/09/2026)
 

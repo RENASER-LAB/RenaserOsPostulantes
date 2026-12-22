@@ -63,16 +63,6 @@
   composes: titular from '../../estilos/pagina.module.css';
 }
 
-.eti {
-  display: block;
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-  margin-bottom: var(--e3);
-}
-
 /*
  * La explicacion va en tinta plena y no en tinta segunda: es la unica parte de
  * la pantalla que dice «esto no es un rechazo», y ahi el tono importa.
@@ -242,8 +232,10 @@
  */
 
 .correo {
-  display: inline-block;
-  margin-top: var(--e3);
+  display: inline-flex;
+  align-items: center;
+  color: var(--activo);
+  min-height: 44px;
   font-size: var(--t-prosa);
 }
 
@@ -258,3 +250,47 @@
     width: 100%;
   }
 }
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: var(--aire-paso);
+  border: 1px solid var(--regla);
+  box-shadow: var(--sombra-tarjeta);
+  background: white;
+  border-radius: var(--radio-paso);
+}
+.cabeza .explicacion { color: var(--tinta2); flex: 1 1 440px; max-width: 70ch; margin: 0; }
+.escribir { margin-top: 0; gap: 10px; }
+.numeroPaso { display: grid; place-items: center; border-radius: 50%; width: 30px; height: 30px; background: var(--nube-hundida); color: var(--activo); }
+.escrito { border-color: var(--regla2); }
+
+
+.vistaPrevia {
+  background: white;
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  padding-inline: var(--aire-paso);
+}
+.vistaPrevia[open] { padding-bottom: var(--aire-paso); }
+.vistaPrevia summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 18px;
+  cursor: pointer;
+  font: 540 16px/1.4 var(--fuente);
+  list-style: none;
+}
+.vistaPrevia summary::-webkit-details-marker { display: none; }
+.vistaPrevia small { color: var(--tinta2); display: block; font-size: 14px; font-weight: 410; }
+.vistaPrevia svg { flex: none; color: var(--activo); }
+.vistaPrevia[open] summary svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .vistaPrevia summary:not(:focus-visible) svg { transition: transform 160ms var(--salida); }
+}
+@media (max-width: 540px) { .botones { flex-wrap: wrap; } }

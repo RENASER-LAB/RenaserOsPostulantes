@@ -1,116 +1,35 @@
-/*
- * Las aptitudes, en etiquetas.
- *
- * En tinta y no en el acento: son datos que la persona escribió, no una acción
- * pendiente. El violeta de esta pantalla es el panel de «datos por revisar».
- */
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-}
-
-.etiqueta {
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta2);
-}
-
-.ayuda {
-  margin: 0;
-  font-size: var(--t-menor);
-  line-height: 1.45;
-  color: var(--tinta3);
-}
-
-.lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2);
-  margin: var(--e2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
+.campo { display: flex; flex-direction: column; gap: 9px; }
+.etiqueta { font: 560 18px/1.35 var(--fuente); letter-spacing: -.02em; }
+.ayuda { color: var(--tinta2); font-size: 14px; line-height: 1.5; }
+.lista { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 5px 0; }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e1);
-  min-height: 32px;
-  padding: 0 var(--e1) 0 var(--e3);
-  border: 1px solid var(--regla2);
-  border-radius: var(--radio-control);
-  background: var(--nube-hundida);
-  font-size: var(--t-menor);
-  color: var(--tinta);
+  display: inline-flex; align-items: center; min-width: 0;
+  background: var(--activo-bruma);
+  color: var(--activo);
+  padding-left: 13px;
+  border-radius: 20px;
+  font: 500 14px/1.4 var(--fuente);
+  overflow-wrap: anywhere;
 }
-
 .quitar {
   display: grid;
-  place-items: center;
-  /* 28 px dentro de una píldora de 32: el área táctil de la fila entera la da el
-     chip, y dos aspas contiguas no comparten objetivo. */
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--tinta3);
-  cursor: pointer;
-  transition: background 0.15s var(--salida), color 0.15s var(--salida);
-}
-
-.quitar:hover {
-  background: var(--mal-bruma);
-  color: var(--mal);
-}
-
-/* El mismo trazo del «más», girado: una pieza menos que mantener. */
-.aspa {
-  transform: rotate(45deg);
-}
-
-.entrada {
-  display: flex;
-  gap: var(--e2);
-  margin-top: var(--e2);
-}
-
-.entrada input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 var(--e3);
-  border: 1px solid var(--borde-control);
-  border-radius: var(--radio-menor);
-  background: var(--nube);
-  color: var(--tinta);
-  /* 16 px como mínimo: por debajo, iOS hace zoom al enfocar el campo. */
-  font-size: var(--t-base);
-  font-family: inherit;
-}
-
-.entrada input:focus-visible {
-  outline: 2px solid var(--tinta);
-  outline-offset: 1px;
-}
-
-.anadir {
-  composes: secundario from '../../estilos/piezas.module.css';
   flex: none;
-  height: 48px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--activo);
+  border-radius: 50%;
+  cursor: pointer;
 }
-
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.aspa { transform: rotate(45deg); }
+.entrada { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; }
+.entrada input { background: white; color: var(--tinta); border: 1px solid var(--borde-control); padding: 0 13px; min-height: 48px; }
+.anadir { composes: secundario from './BasePerfil.module.css'; }
+.soloLectores { composes: oculto from './BasePerfil.module.css'; }
+@media (hover: hover) and (pointer: fine) { .quitar:hover { background: #d6e3ff; } }
+@media (prefers-reduced-motion: no-preference) {
+  .quitar:not(:focus-visible) { transition: background-color 150ms ease, transform 120ms var(--salida); }
+  .quitar:active:not(:focus-visible) { transform: scale(.95); }
 }

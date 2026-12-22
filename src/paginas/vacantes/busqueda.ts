@@ -159,7 +159,7 @@ export function escribirEstado(estado: Estado): URLSearchParams {
 export interface VacanteIndexada {
   vacante: VacantePublica
   titulo: string
-  /** Empresa, modalidad, ciudad y zona normalizadas: donde se busca fuera del título. */
+  /** Empresa, su propósito, modalidad, ciudad y zona normalizados: donde se busca fuera del título. */
   resto: string[]
   ciudad: string
   ciudadNombre: string | null
@@ -262,7 +262,7 @@ export function indexar(vacantes: VacantePublica[]): VacanteIndexada[] {
     return {
       vacante: v,
       titulo: normalizar(v.titulo),
-      resto: [empresaNombre, modalidadNombre, v.ciudad?.nombre ?? null, zona || null]
+      resto: [empresaNombre, v.empresa?.proposito ?? null, modalidadNombre, v.ciudad?.nombre ?? null, zona || null]
         .filter((x): x is string => x !== null)
         .map(normalizar),
       ciudad: v.ciudad?.codigo ?? SIN_INDICAR,
@@ -395,7 +395,7 @@ function distintos(valores: string[]): number {
  * El nombre de una ciudad para el filtro: como en el catálogo y, si dos se
  * llamaran igual, con el departamento al lado.
  */
-function nombresDeCiudad(indice: VacanteIndexada[]): Map<string, string> {
+export function nombresDeCiudad(indice: VacanteIndexada[]): Map<string, string> {
   const porCodigo = new Map<string, { nombre: string; departamento: string | null }>()
   for (const v of indice) {
     const c = v.vacante.ciudad

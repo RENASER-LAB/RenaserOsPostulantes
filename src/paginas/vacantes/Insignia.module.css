@@ -1,0 +1,15 @@
+.insignia {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: var(--lado-logo, 48px);
+  height: var(--lado-logo, 48px);
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px #07166414, inset 0 0 0 1px #05187f0d;
+  color: var(--tinte, var(--azul-despegue));
+  font: 600 21px/1 var(--fuente);
+  letter-spacing: -.045em;
+}
+.insignia img { width: 81%; height: 81%; border-radius: 11px; object-fit: contain; }

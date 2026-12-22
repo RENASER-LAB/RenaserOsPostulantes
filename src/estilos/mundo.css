@@ -1,12 +1,11 @@
 /*
- * ⚠️ **El mundo vigente es «Northstar» (portal 13/11/2026, panel 14/11/2026)**,
- * y vive en el bloque «EL MUNDO NORTHSTAR» del final de este archivo, que pisa
- * los tokens de aquí arriba. Este encabezado, la Geist de abajo y la base de
- * tokens son de mundos anteriores y se conservan como historia. DESIGN.md
- * describe lo vigente.
+ * Base compartida del portal y del panel. El bloque Northstar del final
+ * define la base que conserva el panel privado y el azul de marca de EX.
+ * Armazon importa postulante.css para las rutas Despegue. Su selector
+ * body:has([data-despegue]) alcanza también los diálogos montados en body.
+ * Las medidas y variantes actuales están en DESIGN.md.
  *
- * El mundo visual del portal: «El escaparate».
- *
+ * Antecedentes de los estilos base de «El escaparate».
  * Un cuarto de luz calida con una sola pieza iluminada. El fondo es un pastel
  * anaranjado y las superficies de encima son nube blanca, asi que se leen como
  * objetos puestos sobre una mesa. En medio hay una vitrina —tarjeta de borde
@@ -337,14 +336,6 @@
    * una lista mas ancha que la pildora de arriba se lee como un descuadre.
    */
   --ancho: 80rem;
-  /*
-   * El ancho de `/vacantes`, y solo de esa pantalla (06/10/2026): tres columnas
-   * —filtros, lista y la vacante elegida— no caben holgadas en 80rem. La
-   * cabecera y el pie se ensanchan con ella (`.armazonAncho`), así que dentro
-   * de la pantalla nada se descuadra; al entrar, la píldora se estira.
-   */
-  --ancho-vacantes: 96rem;
-
   /*
    * El ancho del PANEL, que no es el del portal y por eso es otro token.
    *
@@ -734,15 +725,12 @@ time,
  * hormiga de perfil. Desde el 28/09/2026; antes era la palabra «EX» en Geist 700
  * con la hormiga vista desde arriba posada sobre la X.
  *
- * Es un PNG negro sobre transparente usado como MASCARA sobre un fondo
- * `currentColor`: sale en la tinta y no en el negro del archivo. La imagen la
- * pone `Marca` en linea —es quien importa el archivo, y asi Vite le pone huella—
- * con el alto y el ancho, que se reservan aunque el PNG tarde en llegar. Si no
- * llega, la mascara no deja ver nada y la caja se queda: ni imagen rota ni salto.
+ * `Marca` importa el PNG como máscara sobre un fondo `currentColor`.
+ * Vite le asigna una huella y la caja reserva el alto y el ancho para evitar
+ * saltos mientras se carga.
  *
- * El color se le declara al propio `.marca` y no se hereda: quien lo quiera de
- * otro color se lo pone a `.marca` —la marca de agua gris de `Estados.module.css`
- * y los pies lo hacen asi—.
+ * El color se declara en `.marca`. El pie y las marcas de agua tienen su
+ * propio color. En las dos cabeceras el azul aparece solo sobre el dibujo.
  *
  * `vertical-align: top` para que, dentro de un bloque, la linea mida lo que el
  * dibujo y no le sume el hueco de los descendentes.
@@ -761,6 +749,19 @@ time,
   mask-position: center;
 }
 
+@media screen {
+  header .marca {
+    color: #000;
+  }
+}
+
+@media screen and (hover: hover) and (pointer: fine) {
+  header .marca:hover {
+    color: var(--azul-despegue);
+    transition: color 140ms ease-out;
+  }
+}
+
 /* Con colores forzados el sistema anula el fondo, y un logotipo hecho de fondo
    desapareceria. Se le devuelve a mano en el color de texto del sistema. */
 @media (forced-colors: active) {
@@ -772,27 +773,12 @@ time,
 
 
 /* ==================================================================
- * EL MUNDO NORTHSTAR (13/11/2026) — el portal y, desde el 14/11, el panel.
+ * EL MUNDO NORTHSTAR · base del panel privado y valores compartidos.
  *
- * El portal replica el estilo de northstar-template-demo.vercel.app: papel
- * #FCFCFA, tinta #111312, azul #1E3A8A, Onest + Syne, filetes negros al 10 %,
- * esquinas rectas en las celdas. El detalle y el porqué, en DESIGN.md.
- *
- * ⚠️ **Desde el 14/11/2026 vale también para el panel.** Lo de arriba de esta
- * línea es «El cielo despejado» y solo sobrevive donde esto no lo pisa. El
- * `:not(.mundo-panel)` casa siempre —ya nadie pone esa clase en `<html>`— y se
- * dejó para no bajar la especificidad. Las piezas compartidas
- * (`piezas.module.css`, `ui/`) siguen la misma regla: lo que manda es el bloque
- * del final, bajo `:global(html:not(.mundo-panel))`.
+ * Los selectores con :not(.mundo-panel) conservan su especificidad histórica.
+ * El portal define la paleta de Despegue en postulante.css y sus variantes
+ * en los módulos de cada componente. Onest y Syne se sirven desde el sitio.
  * ================================================================== */
-
-/*
- * Desde el 13/11/2026 el estilo es el de northstar-template-demo.vercel.app:
- * Onest para todo (cuerpo y titulares, peso 400 y tracking muy cerrado en el
- * titular) y Syne para la voz de interfaz —el boton de la cabecera, el pie,
- * los titulos de tarjeta oscura—. Las dos son libres (Google Fonts, OFL) y se
- * sirven desde el propio sitio, variables, latin y latin-ext.
- */
 @font-face {
   font-family: Onest;
   font-style: normal;
@@ -864,6 +850,7 @@ time,
   --borde-control: #7b8382;
   --tinta-pulsado: #000000;
   --activo: #1e3a8a;
+  --azul-despegue: #05187f; /* Marca y portal del postulante. */
   --activo-pulsado: #172a66;
   --activo-bruma: #e9edff;
   --activo-regla: #1e3a8a;

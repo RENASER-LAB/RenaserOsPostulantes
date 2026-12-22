@@ -77,6 +77,7 @@ function montar() {
         <MemoryRouter initialEntries={['/procesos/x1/prueba']}>
           <Routes>
             <Route path="/procesos/:uuid/prueba" element={<Prueba />} />
+            <Route path="/procesos/:uuid" element={<p>Mi proceso</p>} />
           </Routes>
         </MemoryRouter>
       </ProveedorAvisos>

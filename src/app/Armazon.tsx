@@ -12,6 +12,8 @@ import { patrones, rutas } from '@/rutas'
 import { useSesion } from './Sesion'
 import { Campana } from '@/ui/Campana'
 import { Marca } from '@/ui/Marca'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
+import '@/estilos/postulante.css'
 import estilos from './Armazon.module.css'
 
 /**
@@ -38,7 +40,7 @@ const TITULOS: Array<[string, string]> = [
   [patrones.registro, 'Crear cuenta'],
   [patrones.clave, 'Recuperar la contraseña'],
   [patrones.restablecer, 'Elegir contraseña nueva'],
-  [patrones.perfil, 'Tu perfil'],
+  [patrones.perfil, 'Mi cuenta'],
   [patrones.procesos, 'Mis procesos'],
   [patrones.proceso, 'Mi proceso'],
   [patrones.evaluacion, 'Evaluación'],
@@ -62,16 +64,6 @@ const TITULOS: Array<[string, string]> = [
   [patrones.adminEntrar, 'Entrar al panel'],
   [patrones.adminClave, 'Recuperar la contraseña'],
   [patrones.adminRestablecer, 'Elegir contraseña nueva'],
-]
-
-/** Las pantallas que son una tarjeta sola y se centran en la ventana. */
-const CENTRADAS = [
-  patrones.ingresar,
-  patrones.clave,
-  patrones.restablecer,
-  patrones.adminEntrar,
-  patrones.adminClave,
-  patrones.adminRestablecer,
 ]
 
 /** Las puertas: pantallas de una sola tarea, que llevan el pie corto. */
@@ -154,7 +146,12 @@ function ArribaAlCambiarDePagina() {
     // Al VOLVER a la lista de vacantes —atrás desde una ficha— manda la propia
     // lista, que se desplaza hasta la tarjeta que se abrió. Subir a cero aquí
     // haría que la pantalla saltara arriba y luego bajara.
-    if (tipo === 'POP' && matchPath(patrones.vacantes, pathname)) {
+    // Los filtros, el orden y la selección actualizan la URL sin salir de la lista.
+    // Que una fila del final no vuelva al principio al mostrar su vista previa.
+    if (tipo === 'REPLACE' && anterior.current === pathname &&
+        (matchPath(patrones.procesos, pathname) || matchPath(patrones.perfil, pathname))) return
+    if (matchPath(patrones.vacantes, pathname) &&
+        (tipo === 'POP' || (tipo === 'REPLACE' && anterior.current === pathname))) {
       anterior.current = pathname
       return
     }
@@ -198,7 +195,13 @@ function LlevarAlAncla() {
   useEffect(() => {
     if (!hash) return
 
-    const id = decodeURIComponent(hash.slice(1))
+    let id: string
+    try {
+      id = decodeURIComponent(hash.slice(1))
+    } catch {
+      // Un fragmento mal codificado en un enlace compartido no debe tumbar la página.
+      return
+    }
 
     // Quien pidio menos movimiento salta, no se desliza. El bloque de
     // `prefers-reduced-motion` de `mundo.css` aqui no llega: solo apaga
@@ -288,35 +291,13 @@ export function Armazon() {
   const { pathname } = useLocation()
   const menu = usarMenuPlegado()
 
-  /*
-   * Las pantallas que son UNA tarjeta sola: se centran en lo que se ve en vez de
-   * fluir desde arriba. Eso cambia el armazon —la cadena de altos y el aire del
-   * pie—, asi que la decision se toma aqui. Ver `.armazonJusto`.
-   *
-   * ⚠️ **Centrar solo es seguro mientras la tarjeta quepa.** Centrar lo que no
-   * cabe desborda por los dos lados, y a lo que se sale por arriba el navegador
-   * no deja llegar. `/admin/entrar` solo pudo entrar al quitarle el bloque «¿No
-   * puedes entrar?», y la contraseña olvidada —las cuatro— al pasar a tarjeta con
-   * titular de 30 px, el 25/09/2026. Si alguna vuelve a crecer por debajo de la
-   * tarjeta, hay que sacarla de aqui.
-   */
-  const justo = CENTRADAS.some((patron) => matchPath(patron, pathname) !== null)
-
-  /*
-   * El amanecer de la portada. Va detras de la cabecera, asi que la decision es
-   * del armazon y no de la pantalla. Ver `.armazonConCielo` en la hoja.
-   *
-   * `end` importa: sin el, `/` casa con todo y el cielo saldria en las dieciocho
-   * pantallas.
-   */
-  const conCielo = matchPath({ path: patrones.inicio, end: true }, pathname) !== null
-
-  /*
-   * `/vacantes` es más ancha que el resto (06/10/2026): filtros, lista y panel en
-   * tres columnas. Lo decide el armazón porque la cabecera y el pie tienen que
-   * ensancharse con ella. Ver `.armazonAncho`. Solo la lista, no la ficha.
-   */
-  const ancha = matchPath({ path: patrones.vacantes, end: true }, pathname) !== null
+  // Las rutas privadas del panel montan su propio armazón en App.
+  const empresa = matchPath('/admin/*', pathname) !== null
+  const recuperacion = [patrones.clave, patrones.adminClave, patrones.restablecer, patrones.adminRestablecer]
+    .some((patron) => matchPath(patron, pathname))
+  const escena = recuperacion ? 'llave' : empresa ? 'oficina' : 'puerta'
+  const enIngreso = matchPath(patrones.ingresar, pathname) !== null
+  const accion = enIngreso ? 'Para empresas' : empresa ? 'Soy postulante' : 'Iniciar sesión'
 
   /*
    * El pie corto: una sola linea, para las pantallas que son una tarjeta.
@@ -341,13 +322,13 @@ export function Armazon() {
     (patron) => matchPath(patron, pathname) !== null,
   )
   const pieCorto = esPuerta || (!hayCuenta && !publicaConContenido)
+  const acceso = pieCorto && !matchPath(patrones.registro, pathname)
 
   return (
     <div
       id="inicio-pagina"
-      className={`${estilos.armazon} ${justo ? estilos.armazonJusto : ''} ${
-        conCielo ? estilos.armazonConCielo : ''
-      } ${ancha ? estilos.armazonAncho : ''}`}
+      data-despegue=""
+      className={`${estilos.armazon} ${estilos.armazonConCielo} ${acceso ? estilos.armazonJusto : ''}`}
     >
       <ArribaAlCambiarDePagina />
       <LlevarAlAncla />
@@ -367,7 +348,7 @@ export function Armazon() {
         )}
         <div className={estilos.cabeceraDentro}>
           <Link className={estilos.marca} to={rutas.inicio()} aria-label="EX, inicio">
-            <Marca tamano={28} />
+            <Marca tamano={34} />
           </Link>
 
           <nav className={estilos.navegacion}>
@@ -421,9 +402,9 @@ export function Armazon() {
                 Mi cuenta
               </NavLink>
             ) : (
-              <Link className={estilos.entrar} to={rutas.ingresar()}>
-                <span className={estilos.entrarCara} data-rotulo="Iniciar sesión">
-                  Iniciar sesión
+              <Link className={estilos.entrar} to={enIngreso ? rutas.adminEntrar() : rutas.ingresar()}>
+                <span className={estilos.entrarCara} data-rotulo={accion}>
+                  {accion}
                 </span>
               </Link>
             )}
@@ -485,13 +466,11 @@ export function Armazon() {
           El movimiento de entrada vive ahora solo en la portada, con la pieza E
           —`AlAsomarse`—, que se dispara al asomar cada bloque y no al navegar.
         */}
-        <Outlet />
+        {acceso ? <Horizonte escena={escena} variante="acceso"><Outlet /></Horizonte> : <Outlet />}
       </main>
 
       <footer
-        className={`${estilos.pie} ${pieCorto ? estilos.pieCorto : ''} ${
-          conCielo ? estilos.piePortada : ''
-        }`}
+        className={`${estilos.pie} ${estilos.piePortada} ${pieCorto ? estilos.pieCorto : ''}`}
       >
         {pieCorto ? (
           /*
@@ -505,11 +484,15 @@ export function Armazon() {
             <nav className={estilos.pieLineaEnlaces} aria-label="Enlaces del pie">
               <Link to={rutas.politica()}>Política de privacidad</Link>
               <Link to={rutas.privacidad()}>Privacidad y control</Link>
-              <Link to={rutas.adminEntrar()}>Entrar al panel de empresas</Link>
+              {empresa ? (
+                <Link to={rutas.ingresar()}>Entrar como postulante</Link>
+              ) : (
+                <Link to={rutas.adminEntrar()}>Entrar al panel de empresas</Link>
+              )}
             </nav>
           </div>
         ) : (
-          <PieEnColumnas portada={conCielo} />
+          <PieEnColumnas portada />
         )}
       </footer>
     </div>
@@ -567,18 +550,21 @@ function Saludo() {
 }
 
 function PieEnColumnas({ portada = false }: { portada?: boolean }) {
+  const { search } = useLocation()
   return (
     <>
-      <div className={estilos.pieLlamada}>
-        <Link className={estilos.llamada} to={rutas.vacantes()}>
-          Ver vacantes
-        </Link>
-      </div>
+      {!portada && (
+        <div className={estilos.pieLlamada}>
+          <Link className={estilos.llamada} to={rutas.vacantes()}>
+            Ver vacantes
+          </Link>
+        </div>
+      )}
       <div className={estilos.pieDentro}>
         <div className={estilos.pieMarca}>
-          <Saludo />
+          {!portada && <Saludo />}
           <Link className={estilos.marcaDelPie} to={rutas.inicio()} aria-label="EX, inicio">
-            <Marca tamano={portada ? 40 : 28} />
+            <Marca tamano={portada ? 56 : 28} />
           </Link>
         </div>
         <nav className={estilos.pieColumnas} aria-label="Enlaces del pie">
@@ -608,7 +594,7 @@ function PieEnColumnas({ portada = false }: { portada?: boolean }) {
       </div>
       <div className={estilos.pieAbajo}>
         {portada ? (
-          <Link className={estilos.volverArriba} to="#inicio-pagina">
+          <Link className={estilos.volverArriba} to={{ search, hash: '#inicio-pagina' }}>
             <span className={estilos.flechaArriba} aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <path

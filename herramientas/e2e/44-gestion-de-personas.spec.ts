@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
 
-import { API, entrarAlPanel, corte } from './ayuda'
+import { API, entrarAlPanel, entrarAlPortal, corte } from './ayuda'
 import { apiPanel } from './ayuda-configuracion'
-import { borrarCuentasDePrueba, celularUnico, correoDePrueba, crearCuentaDeCandidato, test } from './ayuda-candidato'
+import { borrarCuentasDePrueba, celularUnico, CLAVE_DE_CANDIDATO, correoDePrueba, crearCuentaDeCandidato, test } from './ayuda-candidato'
 import {
   altaPorLaApi,
   comoSeVe,
@@ -275,6 +275,22 @@ test('3 · contratar desde la ficha y dar de alta precargado, con la ficha enlaz
   await page.goto(`/admin/colaboradores/nuevo?postulacion=${postulacion}`)
   await expect(page.getByRole('link', { name: 'Ver su ficha' })).toHaveAttribute('href', `/admin/colaboradores/${ficha}`)
   await expect(page.getByRole('button', { name: 'Dar de alta' })).toHaveCount(0)
+
+  // La contratación llega a la campana de la persona correcta, sin enviarle correo.
+  const { uuid } = uno(`select uuid from postulacion where id = ${postulacion}`)
+  await entrarAlPortal(page, correo, CLAVE_DE_CANDIDATO)
+  await page.goto('/procesos')
+  await page.getByRole('button', { name: 'Avisos, 1 sin leer', exact: true }).click()
+  const aviso = page.getByRole('dialog', { name: 'Tus avisos' })
+    .getByRole('link', { name: `¡Te contrataron! · ${MARCA} Asistente ${SUFIJO}` })
+  await expect(aviso).toHaveAttribute('href', `/procesos/${uuid}`)
+  await aviso.click()
+  await expect(page).toHaveURL(`/procesos/${uuid}`)
+  await expect(page.getByRole('heading', { name: /Felicidades.*Carla/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Avisos', exact: true })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Avisos', exact: true }).click()
+  await expect(aviso).toBeVisible()
 })
 
 // ---------- 4 · La carga por Excel ----------

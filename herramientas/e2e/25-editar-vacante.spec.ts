@@ -57,6 +57,10 @@ test.describe('Editar una vacante desde la lista', () => {
     const laFila = page.getByRole('row').filter({ hasText: VACANTES.LLENA })
     // A la vista antes de medir: así el clic tampoco tiene que desplazar nada.
     await laFila.scrollIntoViewIfNeeded()
+    // La fila se desliza al entrar. Medimos su posición final en ambos casos.
+    await laFila.evaluate(async (fila) => {
+      await Promise.all(fila.getAnimations().map((animacion) => animacion.finished))
+    })
     const antes = await posicionEnLaPagina(laFila)
 
     await elLapiz(page, VACANTES.LLENA).click()

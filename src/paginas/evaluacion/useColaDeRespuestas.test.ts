@@ -348,11 +348,11 @@ describe('la cola de respuestas', () => {
     act(() => result.current.encolar(1, { texto: 'a ninguna parte' }))
 
     let quedoVacia = true
-    const esperando = act(async () => {
-      quedoVacia = await result.current.vaciar()
+    await act(async () => {
+      const esperando = result.current.vaciar()
+      await vi.advanceTimersByTimeAsync(9000)
+      quedoVacia = await esperando
     })
-    await pasan(9000)
-    await esperando
 
     expect(quedoVacia).toBe(false)
   })

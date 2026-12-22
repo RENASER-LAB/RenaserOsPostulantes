@@ -1,407 +1,134 @@
-/*
- * La ficha de una vacante.
- *
- * El esqueleto viene de `estilos/pagina.module.css`. Es un documento, no una
- * rejilla de tarjetas: sus secciones van a sangre sobre el cielo y lo unico con
- * superficie propia es el bloque ambar y los estados de carga.
- *
- * ⚠️ **Los requisitos indispensables son ambar, y antes eran coral.** Aqui
- * todavia no hay ninguna postulacion y por tanto ningun turno: quien llega no
- * tiene turno, tiene curiosidad. Lo que dice ese bloque es «esto te cambia la
- * decision», que es la definicion del ambar. Sigue siendo lo unico que decide
- * el sistema solo.
- */
-
 .pagina {
-  composes: hoja from '../../estilos/pagina.module.css';
+  composes: pagina from './Horizonte.module.css';
+  --limite: 1160px;
 }
-
 .volver {
-  composes: volver from '../../estilos/piezas.module.css';
-}
-
-/* El mismo enlace de vuelta, cuando vuelve atrás en el historial y es un botón. */
-.volverAtras {
-  composes: volver from '../../estilos/piezas.module.css';
+  display: inline-flex;
   padding: 0;
+  margin: -10px 0 14px;
+  min-height: 44px;
+  align-items: center;
+  background: none;
   border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: var(--t-apoyo);
+  color: var(--activo);
+  font: 520 14px/1.2 var(--fuente);
+  text-decoration: none;
   cursor: pointer;
 }
-
-.volverAtras:hover {
-  text-decoration: underline;
-}
-
+.pagina > .volver { display: flex; width: var(--ancho-util); margin: 16px auto; }
 .encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
-.titular {
-  composes: titular from '../../estilos/pagina.module.css';
-  /*
-   * Alineacion optica: a este tamaño el margen propio de la primera letra
-   * («C», «A», «D»…) mete el titulo unos pixeles hacia dentro y la empresa,
-   * en letra pequeña, parece salirse por la izquierda.
-   */
-  margin-left: -0.08em;
-}
-
-/*
- * Quien contrata. Pegado al titulo y por encima de los datos, porque «de quien
- * es este puesto» se pregunta antes que «donde» y con mas peso que una pastilla.
- */
-.empresa {
-  margin-top: var(--e2);
-  font-size: var(--t-entradilla);
-  font-weight: 550;
-  letter-spacing: -0.01em;
-  color: var(--tinta2);
-}
-
-.bloque + .bloque {
-  margin-top: var(--e6);
-  padding-top: var(--e6);
-  border-top: 1px solid var(--regla);
-}
-
-.tituloBloque {
-  composes: tituloBloque from '../../estilos/pagina.module.css';
-}
-
-.texto {
-  font-size: var(--t-base);
-  line-height: 1.65;
-  color: var(--tinta2);
-  max-width: 68ch;
-  white-space: pre-line;
-  margin: 0;
-}
-
-.texto + .texto {
-  margin-top: var(--e4);
-}
-
-.puntos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  max-width: 68ch;
-}
-
-.punto {
+  --lado-logo: 72px;
   display: grid;
-  grid-template-columns: 5px 1fr;
-  column-gap: var(--e3);
-  font-size: var(--t-base);
-  line-height: 1.55;
-  color: var(--tinta2);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 8px;
 }
-
-.punto::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  margin-top: 0.55em;
-  background: var(--regla2);
-}
-
-/* ---------- Requisitos indispensables ---------- */
-
-.requisitos {
-  composes: indispensable from '../../estilos/piezas.module.css';
-  margin-top: var(--e7);
-  border-radius: var(--radio);
-  padding: var(--e5);
-}
-
-/*
- * Todo lo de dentro va en la tinta del ambar, incluido el titulo. Con `--tinta`
- * se leia igual de bien pero se veia como texto normal metido en una caja de
- * color; en la tinta de la familia, el bloque es una sola cosa.
- */
-.requisitos h2 {
-  color: var(--duda-tinta);
-}
-
-.avisoRequisitos {
-  font-size: var(--t-prosa);
-  line-height: 1.55;
-  color: var(--duda-tinta);
-  margin-top: var(--e2);
-  max-width: var(--medida);
-}
-
-.listaRequisitos {
+.identidad { min-width: 0; overflow-wrap: anywhere; }
+.autor {
   display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  margin-top: var(--e4);
-}
-
-.requisito {
-  display: grid;
-  grid-template-columns: 7px 1fr;
-  column-gap: var(--e3);
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  color: var(--duda-tinta);
-}
-
-.requisito::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-top: 0.5em;
-  background: var(--duda);
-}
-
-/* ---------- Estados ---------- */
-
-.marco {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e6);
-}
-
-.marcoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.55;
+  flex-wrap: wrap;
+  align-items: center;
   color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida-corta);
+  font: 500 17px/1.4 var(--fuente);
+  gap: 4px 10px;
 }
-
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
-}
-
-.barra {
-  height: 12px;
-  background: var(--nube-honda);
-  margin-top: var(--e3);
-}
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
-/* ---------- El reparto: se lee a la izquierda, se decide a la derecha ---------- */
-
-/*
- * La columna de lectura no pasa de ~68 caracteres por linea; lo que sobra del
- * carril de 80rem lo ocupa la tarjeta, que se queda fija al bajar.
- */
+.autor:not(:empty) { margin-top: 9px; }
+.enlaceEmpresa { color: var(--activo); text-decoration-color: #a5b7eb; text-underline-offset: 4px; }
+.fecha { font-size: 14px; font-weight: 420; }
+.autor :is(a,span) + span::before { content: '·'; margin-right: 10px; }
 .reparto {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22rem;
-  grid-template-areas: 'contenido lateral';
   align-items: start;
-  column-gap: var(--e8);
-  margin-top: var(--e6);
-  padding-top: var(--e6);
-  border-top: 1px solid var(--regla);
+  grid-template-columns: minmax(0, 1fr) clamp(338px, 32vw, 400px);
+  gap: clamp(28px, 5vw, 72px);
+  width: var(--ancho-util);
+  margin: clamp(32px, 3.4vw, 50px) auto 0;
 }
-
-.contenido {
-  grid-area: contenido;
-  min-width: 0;
-  max-width: 46rem;
+.lateral { grid-area: 1 / 2; position: sticky; top: calc(var(--alto-cabecera) + 20px); min-width: 0; }
+.tarjeta, .marco {
+  padding: clamp(22px, 2.3vw, 30px);
+  background: white;
+  border: var(--borde-tarjeta);
+  border-radius: 22px;
+  box-shadow: var(--sombra-tarjeta);
+  overflow-wrap: anywhere;
 }
-
-.lateral {
-  grid-area: lateral;
-  position: sticky;
-  top: calc(var(--alto-cabecera) + var(--e4));
-}
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e5);
-  padding: var(--e5);
-  background: var(--nube);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-}
-
-.ficha {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  border-top: 1px solid var(--regla);
-}
-
+.videoDeLaTarjeta { display: grid; gap: 12px; margin-bottom: 20px; }
+.ficha { margin: 20px 0 0; }
 .fila {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  column-gap: var(--e3);
-  padding: var(--e3) 0;
-  border-bottom: 1px solid var(--regla);
+  grid-template-columns: minmax(112px, 39%) 1fr;
+  align-items: baseline;
+  gap: 8px;
+  font: 460 15px/1.5 var(--fuente);
+  padding: 14px 0;
+  border-top: var(--borde-tarjeta);
 }
-
 .fila dt {
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-  padding-top: 2px;
-}
-
-.fila dd {
-  margin: 0;
-  font-size: var(--t-apoyo);
-  line-height: 1.5;
-  color: var(--tinta);
-  overflow-wrap: anywhere;
-}
-
-.accion {
-  display: flex;
-}
-
-.linea {
-  display: block;
-}
-
-.boton {
-  composes: acentoGrande from '../../estilos/piezas.module.css';
-  width: 100%;
-}
-
-/* ---------- La descripcion con sus titulos ---------- */
-
-.descripcion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e5);
-}
-
-.subtitulo {
-  margin: 0 0 var(--e2);
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.01em;
-  color: var(--tinta);
-}
-
-/* ---------- Por debajo de 900 px: una columna ---------- */
-
-@media (max-width: 899px) {
-  .reparto {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'lateral'
-      'contenido';
-    row-gap: var(--e6);
-    margin-top: var(--e5);
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .lateral {
-    position: static;
-  }
-
-  .contenido {
-    max-width: none;
-  }
-
-  /* El boton se pega abajo y siempre esta a mano mientras se lee. */
-  .accion {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 20;
-    padding: var(--e3) var(--e4) calc(var(--e3) + env(safe-area-inset-bottom));
-    background: var(--nube);
-    border-top: 1px solid var(--regla);
-  }
-
-  /* El aire que deja la barra fija para que no tape el final del texto. */
-  .pagina {
-    padding-bottom: calc(var(--e8) + var(--e7));
-  }
-}
-
-/* Las viñetas de la descripción, iguales a las de «Lo que harás». */
-.descripcion ul {
-  list-style: square;
-}
-
-.descripcion li::marker {
-  color: var(--regla2);
-}
-
-/* ---------- La presentación de la empresa (V85) ---------- */
-
-/* El nombre bajo el titular: logo pequeño y enlace al perfil público. */
-.empresa {
   display: flex;
   align-items: center;
-  gap: var(--e2);
-  overflow-wrap: anywhere;
-}
-
-.enlaceEmpresa {
+  gap: 7px;
   color: var(--tinta2);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: var(--regla2);
+  font-size: 14px;
 }
-
-.enlaceEmpresa:hover {
-  color: var(--tinta);
+.fila dt svg { flex: none; color: var(--activo); }
+.fila dd { margin: 0; }
+.linea { display: block; }
+.accion { margin-top: 18px; }
+.boton, .reintentar { composes: boton from './Horizonte.module.css'; }
+.accion .boton { width: 100%; min-height: 50px; }
+.marco { width: min(680px, var(--ancho-util)); margin: 30px auto; }
+:root .pagina .marco h1 { margin: 0; font: 540 clamp(26px, 3vw, 38px)/1.18 var(--fuente); letter-spacing: -.04em; }
+.marcoTexto { color: var(--tinta2); margin: 14px 0 24px; }
+.barra { background: #e5edff; height: 14px; margin-top: 18px; border-radius: 10px; }
+.barraMedia { width: 78%; }
+.barraCorta { width: 62%; }
+@media (hover: hover) and (pointer: fine) {
+  .volver:hover, .enlaceEmpresa:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
-
-/*
- * El video arriba de la tarjeta lateral, encima de «Remuneración», y el filete de
- * siempre debajo. Video y tarjeta caben juntos en 1440×900 con la tarjeta fija.
- */
-.videoDeLaTarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  padding-bottom: var(--e5);
-  border-bottom: 1px solid var(--regla);
+@media (max-height: 800px) {
+  .lateral:has(.videoDeLaTarjeta) { position: static; }
 }
-
-/* El del puesto, en el teléfono: arriba de la ficha, antes de la información. */
-.videoArriba {
-  margin-bottom: var(--e6);
-}
-
-/* Tras el recuadro de requisitos: filete superior, 48 px de margen y 32 de relleno. */
-.sobreLaEmpresa {
-  margin-top: 48px;
-  padding-top: 32px;
-  border-top: 1px solid var(--regla);
-}
-
-.sobreLaEmpresa > * + * {
-  margin-top: var(--e5);
-}
-
-.videoDelSobre {
-  max-width: 46rem;
-}
-
-.cierreDelSobre {
-  margin: 0;
-}
-
 @media (max-width: 899px) {
-  /* Que la última fila de chips no quede tapada por la barra fija de «Postular». */
-  .sobreLaEmpresa {
-    margin-bottom: var(--e7);
+  .reparto { grid-template-columns: minmax(0, 1fr); }
+  .lateral { grid-area: auto; position: static; }
+  .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; }
+  .ficha { margin: 0; grid-area: 1 / 2 / 3; align-self: center; }
+  .fila:first-child { border: none; }
+  .accion {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: grid;
+    justify-items: center;
+    margin: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: white;
+    border-top: var(--borde-tarjeta);
+    box-shadow: 0 -6px 24px #05187f0a;
   }
+  .accion .boton { max-width: 520px; }
+  /* El último enlace del pie también debe poder quedar por encima de la barra. */
+  [data-despegue]:has(.accion) > footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  [data-despegue]:has(.accion) :is(a, button) { scroll-margin-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .encabezado { --lado-logo: 58px; gap: 14px; }
+  :root .pagina .encabezado h1.titular { font-size: 32px; }
+}
+@media (max-width: 700px) {
+  .reparto { margin-top: 20px; }
+  .tarjeta { display: block; padding: 20px; }
+  .ficha { margin: 14px 0 6px; }
+  .fila { font-size: 14px; padding-block: 11px; }
+  .fila:first-child { border-top: var(--borde-tarjeta); }
+  .encabezado { width: 64%; --lado-logo: 50px; gap: 12px; }
+  :root .pagina .encabezado h1.titular { font-size: clamp(25px, 5vw, 30px); }
+  .autor { font-size: 15px; gap: 3px 6px; }
+  .fecha { font-size: 13px; }
+  .autor :is(a,span) + span::before { margin-right: 6px; }
+  .volver { margin-bottom: 8px; }
+}
+@media (max-width: 480px) {
+  .encabezado { width: 100%; }
+  .accion .boton { padding-inline: 12px; font-size: 14px; }
 }

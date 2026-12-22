@@ -1,19 +1,16 @@
-# Análisis para el rediseño del portal del candidato (EX)
+# Qué ve el postulante en EX
 
-Fecha: 23/08/2026 · Fuente: código de `RENASER-RECLUTAMIENTO` (backend) y `RenaserOsPostulantes` (portal actual)
+Actualizado para Despegue el 22 de diciembre de 2026. Esta guía explica los
+datos, acciones y avisos del postulante. El [inventario de rutas](03-ESTADO-DEL-REDISENO.md)
+y el [plan de QA](QA-DESPEGUE.md) permiten localizar una pantalla y probarla.
 
-Este documento responde una sola pregunta: **qué información puede ver el candidato, qué puede
-hacer, y qué avisos tiene que recibir** — para poder maquetar sin adivinar.
+## 1. El recorrido de cada vacante
 
----
-
-## 1. El recorrido, en una línea
-
-`Postular → Perfil Integral → Prueba del puesto → Simulación → Validación → Decisión`
-
-Ese es el recorrido completo. **Desde el 25/11/2026 (V95) cada vacante elige el suyo**: el Perfil
-Integral siempre primero y las demás etapas solo si la vacante las tiene, en el orden que eligió
-—una nueva nace con Perfil → Prueba → Decisión—. El candidato ve solo las de su vacante: ver 2.6.
+El Perfil Integral siempre va primero y puede ser la única etapa. Para cada vacante, la
+empresa elige si incluye Prueba del puesto, Simulación y Validación, y en qué orden (V95).
+También puede incluir Decisión, que siempre va al final si se elige (V98). El recorrido
+inicial de una vacante nueva es Perfil → Prueba → Decisión. En Mis procesos el candidato
+ve solo las etapas de su vacante en el orden configurado (ver 2.6).
 
 Cinco etapas en el catálogo, dieciocho estados. El nombre de cada estado es `ETAPA_MOMENTO`, y el momento dice
 **de quién se espera algo**. Para el candidato eso se reduce a tres situaciones:
@@ -24,7 +21,7 @@ Cinco etapas en el catálogo, dieciocho estados. El nombre de cada estado es `ET
 | `CALIFICANDO` | La IA está trabajando. Solo se informa, y la pantalla se refresca sola |
 | `POR_HABILITAR` / `POR_CONFIRMAR` | Espera a una persona de Renaser. Solo se informa |
 
-**Solo 5 de los 18 estados dan trabajo al candidato.** Los otros 13 son pantallas de espera. Ese
+**Cinco de los 18 estados corresponden al turno del candidato.** Los demás incluyen esperas y resultados. Ese
 desequilibrio es el problema de diseño central: hoy las trece esperas se pintan igual que las
 cinco acciones y el candidato no distingue "tengo que hacer algo" de "no tengo que hacer nada".
 
@@ -51,7 +48,7 @@ cinco acciones y el candidato no distingue "tengo que hacer algo" de "no tengo q
 | `NO_CONTINUA` | — final | No | Resultado |
 | `CERRADA` | — final | No | Resultado |
 
-### ⚠️ Hay dos caminos, no uno
+### Cómo empieza el proceso según la evaluación
 
 Cada vacante decide si aplica una evaluación (`vacante.aplica_evaluacion`) y, desde el
 30/09/2026, de dónde salen sus preguntas: el banco de su nivel o **las preguntas propias que la
@@ -100,21 +97,32 @@ en el tipo, así que un backend anterior deja la vacante como antes. ⚠️ `pro
 Casi todos los campos son **texto libre con saltos de línea**, y varios pueden venir en nulo. El
 maquetado tiene que aguantar tanto una vacante con tres campos llenos como una con diez.
 
-Desde el 25/09/2026 la portada enseña **solo las 3 más recientes**, en sus tarjetas de pie, y un
-botón **«Ver las N vacantes»** que lleva a `/vacantes`. La cinta de la portada cuenta las
-ciudades del catálogo, sin «Fuera del Perú». La pestaña del navegador dice «Inicio».
+El campo «¿Qué buscas?» muestra «Puesto o empresa». El índice sigue consultando
+también el propósito de la empresa. «Ciudad» permite acotar el catálogo.
+El recuento usa todas las vacantes publicadas y aparece cuando hay datos y algún criterio.
+«Buscar vacantes» abre `/vacantes` con la consulta y el código de ciudad. Sin filtros abre la
+lista completa. El vuelo de la hormiga es decorativo y se puede pausar.
 
-**El bloque de ejemplo del recorrido ya no promete cinco etapas** (25/11/2026, V95): decía «Cinco
-etapas para conocer cómo trabajas» y dice **«Cada vacante arma su recorrido con estas etapas»**.
-Debajo siguen las etapas del catálogo con su texto corto, como antes: así explica por qué una
-vacante puede tener menos y sigue siendo cierto el día que se agregue una etapa.
+Justo debajo del vuelo aparecen las **tres vacantes más recientes**. La cabecera del
+listado muestra los totales de puestos y ciudades del catálogo, sin contar «Fuera del Perú»
+como ciudad. El enlace a todas las vacantes abre `/vacantes`.
+
+«Sigue de cerca tu postulación» presenta un ejemplo de seguimiento. El visitante puede
+alternar entre Historial, con cambios y fechas, y Pendientes, con la tarea disponible.
+El puesto y las fechas son ilustrativos. El ejemplo usa los textos de los estados del
+portal y funciona sin iniciar sesión. «Ver mis procesos» abre `/procesos` para consultar
+las postulaciones reales, cada una con el recorrido configurado para su vacante.
+
+«Por qué este proceso es distinto» explica el objetivo de conectar personas y empresas
+que comparten una visión. El postulante puede conocer el propósito de una empresa antes
+de crear su cuenta y valorar si quiere sumarse a su equipo.
 
 ### 2.1b Buscar vacantes — pública, sin cuenta (25/09/2026)
 `/vacantes` · la misma `GET /portal/vacantes`. **Buscar, filtrar y ordenar pasa en el
 navegador**, sobre la lista entera: el backend no tiene parámetros de búsqueda.
 
-- **El buscador** mira el título, la empresa, la modalidad, la ciudad y la zona; no la
-  descripción ni los requisitos. Sin mayúsculas ni tildes. Encima de la lista, cuántas quedan.
+- **El buscador** mira el título, el nombre y el propósito de la empresa, la modalidad, la
+  ciudad y la zona. Excluye la descripción y los requisitos. Sin mayúsculas ni tildes. Encima de la lista, cuántas quedan.
 - **Filtros, siempre con su cantidad**: Ciudad, Modalidad y Publicada (cualquier fecha, últimas
   24 horas, 7 días o 30 días) se ven siempre, aunque no separen nada; «Sin indicar» cuenta las
   que no dicen ese dato. **Empresa** solo aparece si hay más de una.
@@ -126,23 +134,23 @@ navegador**, sobre la lista entera: el backend no tiene parámetros de búsqueda
 - **La dirección guarda la búsqueda** (`?q=…&ciudad=1501&publicada=7d`) sin llenar el
   historial; el orden solo viaja si es `orden=recientes`. Un enlace con un filtro que hoy no
   tiene vacantes lo enseña igual como etiqueta, para poder quitarlo.
-- **La pantalla es más ancha que el resto del portal** (06/10/2026): la cabecera se estira al
-  entrar.
+- **La cabecera y el pie** mantienen el diseño de inicio. El título y el buscador
+  comparten una banda baja con la hormiga y el paisaje.
 - **Desde 1024 px, los filtros en una columna a la izquierda**, todos abiertos y con su número,
   como en Computrabajo o Indeed: cada grupo se pliega desde su título y, con más de cinco
   opciones, enseña cinco y «Ver N más». A su lado, la lista. **Desde 1280 px**, a la derecha, la
   vacante elegida entera —con su «Postular», que se queda arriba al bajar por una vacante
   larga—, sin salir de la página. Pulsar otra tarjeta la cambia; la elegida viaja en la
-  dirección (`?vacante=27`). Sin elegir, se ve la primera. **De 1024 a 1279** no hay panel: la
+  dirección (`?vacante=27`). «Ver ficha completa» abre el detalle. Sin elegir, se ve la primera. **De 1024 a 1279** no hay panel: la
   tarjeta abre la ficha.
-- **De 641 a 1023 px**, una barra con el botón negro «Filtros», que abre todos los grupos
+- **De 641 a 1023 px**, una barra con el botón «Filtros», que abre todos los grupos
   juntos, y el orden; la lista a todo el ancho, y la tarjeta abre la ficha. **En el teléfono**
   los filtros se pliegan tras «Filtrar (n)».
-- **La tarjeta** dice la empresa con su avatar de color, el puesto —con «Nueva» si es de los
-  últimos tres días—, cuándo se publicó, la modalidad en una pastilla de color, la ciudad y el
-  sueldo —en verde si está publicado; si no, «Sueldo sin publicar»—. El horario está en el
-  panel y en la ficha. Las etiquetas de los filtros activos y «Quitar filtros» van **encima de
-  las tarjetas**.
+- **La tarjeta** muestra el logo o las iniciales, el puesto, la empresa y la fecha.
+  Lleva «Nueva» si se publicó hoy o en los tres días anteriores. También aparecen
+  modalidad, ciudad y sueldo. Si la empresa lo reserva, se indica «Sueldo sin publicar».
+  El horario figura en el panel y en la ficha. Las etiquetas activas y «Quitar filtros»
+  van encima de las tarjetas.
 - **Teclado**: buscador, borrar, «Buscar», filtros, orden, etiquetas, tarjetas y, desde 1280
   px, el panel. **Cada tarjeta es una sola parada de Tab**: su enlace, con el título por
   nombre; con Intro sobre una tarjeta, con el panel, el foco pasa al título del panel.
@@ -155,8 +163,9 @@ navegador**, sobre la lista entera: el backend no tiene parámetros de búsqueda
 `GET /portal/vacantes/{id}` · los mismos campos, más las etapas del proceso (texto de producto,
 no dato del backend).
 
-Dónde es el puesto se pinta como **«Modalidad · Ciudad · Zona · Horario»**, con lo que haya, y
-sin repetir la zona si dice lo mismo que la ciudad; sin ciudad, solo la zona.
+La ficha muestra el puesto, el logo o las iniciales de la empresa y la fecha de publicación
+cuando se conoce. El resumen reúne sueldo, modalidad, ciudad con zona y horario. Si la zona
+repite la ciudad, aparece una sola vez.
 
 **Acción única:** postular. Si no hay cuenta, lleva a crearla recordando a qué vacante.
 
@@ -247,9 +256,9 @@ registro todavía no hay ninguna— y ahora es el de la **plataforma**, el permi
 que cubre la cuenta, el perfil, la IA y los proveedores. El de cada empresa se firma al
 postular, en su formulario.
 
-**Dos casillas, y esta pantalla ya no pide ningún texto al backend** (15/09/2026). Cada casilla
-lleva **un título corto y un enlace**: «Acepto el tratamiento de mis datos», con un enlace a
-`/politica-de-privacidad#el-texto-que-aceptas`, y «Quiero que me avisen de futuras vacantes».
+**Dos casillas independientes.** La obligatoria dice «Acepto la política de privacidad».
+Solo «política de privacidad» abre `/politica-de-privacidad#el-texto-que-aceptas` en otra pestaña
+sin marcar la casilla. «Quiero que me avisen de futuras vacantes» sigue siendo opcional.
 Antes cada una traía el texto legal entero plegado bajo un «Leer el texto completo», con su
 propio scroll: **ese plegable se quitó**. Nadie lee un documento de miles de caracteres dentro de
 una caja en un formulario, y lo que hace todo el mundo es casilla más hipervínculo. Con eso se
@@ -362,8 +371,9 @@ volvía al día siguiente, cambiaba de navegador o vaciaba el almacenamiento.
 
 #### Si olvidó la contraseña (22/09/2026)
 
-«¿Olvidaste tu contraseña?», en `/ingresar`, lleva a **`/clave`**, que ya no es una pantalla que
-solo explica: pide el correo y manda un enlace. El recorrido:
+«¿Olvidaste tu contraseña?», en `/ingresar`, lleva a **`/clave`**. Si llegó desde una vacante,
+la solicitud de enlace conserva el identificador para volver a entrar o crear una cuenta.
+El correo de recuperación sigue abriendo el enlace de restablecimiento independiente.
 
 1. Escribe su correo y pulsa «Enviar enlace» (`POST /portal/auth/recuperacion`). Un correo mal
    escrito se marca en el campo y no se manda nada.
@@ -396,6 +406,11 @@ y no le llega nada; por eso la línea de talento se queda. Y **sin el correo enc
 backend no le llega a nadie** (ver [PENDIENTES.md](PENDIENTES.md)).
 
 ### 2.5 Postular — con cuenta
+
+«Tu avance» permite ir directamente al currículum y al logro. Si la vacante publica
+sueldo o pide confirmar requisitos, incorpora también esos apartados al recuento.
+Las etapas del proceso de selección se muestran por separado en «Mis procesos».
+
 `POST /portal/postulaciones` (multipart): `cv` (PDF o Word, máx. 10 MB), `resultadoOrgulloso`
 (texto obligatorio), `portafolio`/`linkedin`/`github` (opcionales), y `requisitosConfirmados`.
 
@@ -412,27 +427,28 @@ cuenta. Lo que queda es lo de esa empresa —que ella publica la vacante, que el
 permiso no alcanza a las demás del portal—, y es **el mismo texto para todas**, con el nombre de
 la suya puesto dentro.
 
-⚠️ **Aquí ya no hay casilla de consentimiento** (15/09/2026). Se retiró. Lo último antes del
-botón es una frase que dice quién va a recibir la candidatura y enlaza el texto entero, en
-`/politica-de-privacidad?vacante={id}#el-texto-que-aceptas` —con el `?vacante=` para que se lea
-con el nombre de esa empresa y no con un genérico—. Enviar la candidatura a una empresa que se
-eligió, después de leer quién la recibe, es el acto afirmativo; una casilla encima no añade
-voluntad, añade fricción, y el candidato ya viene de marcar dos en el registro.
+El nombre de la empresa en el encabezado del formulario de postulación abre
+`/politica-de-privacidad?vacante={id}#el-texto-que-aceptas` en otra pestaña.
+Si la vacante incluye ese nombre, también aparece en el botón de envío.
 
-**Lo que no se retiró es la constancia**: al enviar se sigue guardando la firma a nombre de esa
-empresa con el texto, la fecha y la dirección, y el backend **sigue exigiendo `aceptaTratamiento`
-en `true`** para cortarle el paso a quien llame a la API por su cuenta. Lo que cambió es cómo se
-da el permiso, no que se dé.
+El envío mantiene `aceptaTratamiento` en `true`. El backend guarda la constancia
+del proceso con la empresa, el texto, la fecha y la dirección IP. Esta constancia
+es independiente de la aceptación de plataforma registrada al crear la cuenta.
 
-⚠️ **Y es la pieza que más necesita el visto bueno del abogado**: se pasa de «consentimiento
-expreso por casilla» a «consentimiento por acto inequívoco». Las dos se defienden y no son lo
-mismo.
+La revisión del texto y del modo de aceptación se sigue por separado en
+[PENDIENTES.md](PENDIENTES.md).
 
 Lo que la pantalla sí necesita es el nombre de la empresa, y **ese ya viene con la vacante**: la
 llamada a `GET /portal/vacantes/{id}/consentimiento` se fue de aquí y vive ahora en la política
 de privacidad, que es donde se lee el texto.
 
-**Después de enviar**, el portal lo lleva a «Mis procesos», siempre. Del 07/10 al 12/10/2026, en
+**Después de enviar**, el portal lo lleva a «Mis procesos». Al llegar ve «Postulación
+enviada» y, cuando la lista incluye el código que devolvió el envío, un enlace directo
+a la ficha de esa postulación. La confirmación solo acompaña la llegada tras enviar.
+Filtrar, recargar o volver a la lista no reproduce la animación. Si el proceso
+ya terminó, «Ver resultado» sustituye a «Seguir mi postulación».
+
+Del 07/10 al 12/10/2026, en
 una vacante sin banco con pase automático, la prueba se abría al postular y el portal saltaba a su
 portada; **desde la V72 (12/10/2026) ya no hay prueba al instante**: el pase espera a que la IA
 termine la nota del currículum y solo se da si llega a la mínima de la vacante, y entonces le
@@ -447,6 +463,13 @@ ya no pinta desde la V92: WhatsApp se ajusta para toda la cuenta en «Ajustes de
 y, desde el 25/11/2026 (V95), `etapas`: el recorrido de su vacante, `[{codigo, nombre}]` en su
 orden.
 
+La página muestra primero las tareas del postulante y permite filtrar por **Todas**,
+**Pendientes**, **En espera** y **Finalizadas**. Los recuentos se calculan sobre la lista
+completa. `?vista=pendientes`, `?vista=espera` y `?vista=finalizadas` conservan la selección
+al volver del detalle. Cada tarjeta muestra el puesto, la empresa cuando está disponible,
+la fecha de postulación y un enlace al detalle. El recorrido se puede desplegar durante
+una espera. Al finalizar se muestra el resultado y se consulta el historial en el detalle.
+
 **«Tu recorrido» tiene un tramo por etapa de su vacante, en su orden** (V95). Tres etapas son tres
 tramos que llenan el ancho (`Seguimiento` pasa el número en `--tramos` y la banda pinta
 `repeat(var(--tramos), minmax(0, 1fr))`), y el texto de debajo dice
@@ -454,7 +477,7 @@ cuántas son: «Las tres etapas del proceso, con la fecha en que llegaste a cada
 del proceso, con la fecha en que llegaste» con una sola (`entradillaDelRecorrido`). Cumplida, en
 curso o pendiente se decide por la posición en ese recorrido (`recorridoDe(estado, etapas, corte)`
 en `src/dominio/estados.ts`): en Perfil → Simulación → Prueba se pinta en ese orden. En el
-teléfono la barra conserva su comportamiento con cualquier número de tramos. Un código de etapa
+teléfono los tramos se apilan en el mismo orden. Un código de etapa
 que el portal no conoce no se pinta, y una postulación sin `etapas` —un backend anterior— se pinta
 con las cinco de siempre.
 
@@ -485,8 +508,7 @@ ahí quien mira es el dueño de esa clasificación, y saber que un 95 arrastra u
 justo lo que hay que ver antes de llamar a alguien. Son dos sesiones con dos tokens distintos;
 lo que no puede pasar es que el dato cruce de una a la otra.
 
-Lo que hay que resolver aquí: separar visualmente **lo que le toca** de las esperas, y que el
-candidato entienda `diasSinCambio` sin que parezca abandono.
+Las tareas muestran el tiempo desde el último cambio (`diasSinCambio`) junto al botón de acción.
 
 **La campana avisa de cada cambio de etapa** (07/10/2026). Cada paso que le manda correo —le toca
 algo, la prueba está disponible, no continúa, se cerró, confirmamos tu retiro— le deja también un
@@ -497,6 +519,10 @@ el primero, porque el Perfil Integral no tiene fecha— y de la prueba sin empez
 una prueba que no completó, con el mismo texto que el correo y el WhatsApp. Si el equipo lo movió sin avisarle, no aparece nada. La campana se vuelve a pedir al
 abrirla y después de entregar la evaluación, postular o retirarse, sin esperar a recargar la
 página.
+
+Cuando la empresa confirma la contratación, «¡Te contrataron!» se publica en la campana
+con el título de la vacante y abre el detalle del proceso. Se respetan las preferencias
+del postulante y los movimientos sin aviso. Este aviso no genera un correo adicional.
 
 **El recuadro de espera dice «No tienes que hacer nada.» una sola vez** (13/10/2026). En «Estamos
 revisando tu postulación» salía dos veces, porque el texto del momento ya la traía y el recuadro
@@ -575,34 +601,20 @@ de marcar novedades. Tus procesos siguen mostrando su estado.». Los correos de 
 recuperar la clave, el borrado) salen siempre. Con la beta apagada (`whatsapp.disponible` falso) no
 hay fila de WhatsApp, ni puntito en la tuerca, ni paso 3 en la guía; correo y portal siguen.
 
-**La guía de la primera vez** (V93). La primera vez que una cuenta entra en «Mis procesos» con al
-menos una postulación sale una guía de tres pasos con foco sobre la campana (un velo con un agujero
-y un anillo azul claro alrededor de lo señalado, y una burbuja con su pico):
+**Guía de avisos.** En la confirmación de envío se ofrece «Cómo recibir
+avisos» sin cubrir el resultado. En una entrada normal a «Mis procesos» con
+postulaciones, la guía puede abrirse automáticamente si la cuenta aún no la vio.
 
-1. Foco en la campana: «Aquí te avisamos de todo» / «Cada vez que tu proceso avanza, la campana se
-   marca con un número.» [Saltar guía] [Siguiente].
-2. La campana se abre y el foco pasa a la tuerca: «Con la tuerca eliges por dónde» / «Enciende o
-   apaga cada canal cuando quieras.», con las chapas WhatsApp, Correo y En el portal. [Atrás]
-   [Siguiente].
-3. «Recibe tus avisos por WhatsApp» / «Y pregúntanos tus dudas. Correo y portal ya están
-   encendidos.», el botón verde «Activar WhatsApp» con el consentimiento debajo, y [Atrás]
-   [Ahora no]. «Activar WhatsApp» abre los ajustes y lo enciende como el interruptor: un clic, sin
-   abrir ningún chat (sin número, abre los ajustes con el foco en el campo del celular).
+1. «Tus avisos, en un solo lugar» señala la campana.
+2. «Elige dónde recibir avisos» abre la campana y señala los ajustes.
+3. Con WhatsApp disponible, «Recibe tus avisos por WhatsApp» permite activarlo.
+   Si falta el celular, el foco llega al campo de los ajustes. Si ya está activo,
+   el paso dice «Todo listo». Sin WhatsApp la guía termina en el segundo paso.
 
-Variantes: con WhatsApp ya activo, el paso 3 es «Todo listo» / «Te avisamos de todos tus procesos y
-puedes escribirnos tus dudas.» con un solo «Entendido». Sin WhatsApp disponible hay solo dos pasos
-y el segundo termina en «Entendido». Hasta el 09/12/2026 había una tercera variante, «Termina de
-activar WhatsApp» con «Abrir WhatsApp», para quien esperaba enviar su mensaje: se fue con ese
-camino.
-
-**Sale una vez por cuenta**, en cualquier dispositivo: «Saltar guía», «Ahora no», «Activar
-WhatsApp», «Entendido» o Esc la dan por vista (`POST /portal/notificaciones/guia-vista`, y
-`guiaVista` en el GET). Es un diálogo modal: el foco empieza en el botón principal de cada paso, no
-sale de la burbuja y al terminar vuelve a la campana. En el teléfono la burbuja va a todo el ancho
-bajo la cabecera y, en los pasos 2 y 3, encima de la hoja. Con movimiento reducido el foco cambia de
-sitio sin deslizarse. La pide `Procesos.tsx` (`usePedirLaGuiaAlEntrar`) y la pinta la campana
-(`src/ui/notificaciones/Guia.tsx`), una sola vez por visita aunque llegue otra respuesta del
-servidor.
+Finalizar o saltar la guía registra `POST /portal/notificaciones/guia-vista`.
+El foco comienza en la acción principal y vuelve a la campana al terminar.
+La persona puede repetir la guía desde los avisos. En móvil la primera burbuja
+aparece bajo la cabecera y las siguientes encima de la hoja cuando caben.
 
 El mensaje flotante que pedía la spec y su contador (`mensaje` en el GET, `POST …/mensaje-visto`)
 están en el backend, pero el portal no los usa.
@@ -615,7 +627,22 @@ número ya está en otra cuenta. Usa otro o entra con esa cuenta.».
 `GET /portal/postulaciones/{uuid}` → el resumen anterior —con sus `etapas` desde la V95— más
 `historial`: una lista de `estadoAnterior`, `estadoNuevo`, `fueElSistema`, `ocurridaEn`.
 
-Es historial **real**, no inventado. Se puede pintar como línea de tiempo.
+**Resultados.** Al contratar, el detalle usa la escena de cumbre y una
+felicitación con el nombre disponible en la sesión. Con los avisos del portal
+activos, una nueva contratación comunicada deja `CONTRATACION_CONFIRMADA`
+en `GET /portal/avisos`. Abrir la campana conserva el contador. Al pulsar el
+aviso se registra la lectura y `postulacionUuid` lleva al detalle correcto.
+
+Con `NO_CONTINUA` se agradece la participación y se muestran hasta tres vacantes
+recientes. Se omiten combinaciones de empresa y puesto ya presentes en sus
+procesos y anuncios duplicados. Si faltan datos, sigue disponible «Ver todas las
+vacantes». `CERRADA` conserva su mensaje de cierre.
+
+Las fechas de entrada a cada etapa y el punto donde terminó la postulación se calculan a
+partir del historial. «Cómo llegaste hasta aquí» muestra cada movimiento con fecha, hora
+y quién lo registró. Si falta el historial, se indica que todavía no hay movimientos.
+Las condiciones económicas reúnen la remuneración publicada y la pretensión del postulante.
+El monto se destaca si la empresa lo actualizó después de la postulación.
 
 **Acción:** retirarse (`POST .../retiro`). Retirarse ≠ borrar datos: son cosas distintas y hay
 que decirlo.
@@ -914,7 +941,9 @@ Reglas:
 `GET /portal/simulacion/{uuid}` → la sesión elegida, con sus `tramos` (código, nombre, minuto de
 inicio y de fin) y el `enunciado`.
 
-Son **dos pantallas en una ruta**: elegir fecha, y —ya inscrito— la agenda de la sesión.
+Primero se elige una fecha. Tras confirmar, la misma ruta muestra la agenda y
+las indicaciones de asistencia presencial o remota. El número de etapa depende
+del recorrido de la vacante. Si falta ese dato, el título solo indica «Simulación».
 
 🚫 No viaja la matriz de información crítica: es justo lo que se espera que el candidato descubra
 o pregunte por su cuenta.
@@ -922,26 +951,28 @@ o pregunte por su cuenta.
 ⚠️ Las plazas se agotan y las sesiones se cancelan **desde fuera**: la postulación puede volver
 sola a `SIMULACION_POR_HABILITAR`. La pantalla tiene que aguantar quedarse sin fechas.
 
-### 2.11 Validación — sin pantalla propia
-`VALIDACION_TURNO_CANDIDATO` tiene botón ("Ver detalle") que **lleva al mismo sitio donde ya
-está**. No hay endpoint de portal para la validación: ni métricas, ni días restantes, ni el
-responsable. El rediseño tiene que decidir qué se enseña aquí en vez de heredar el placeholder.
+### 2.11 Validación
 
-### 2.12 Decisión ámbar — sin API
-`DECISION_TURNO_CANDIDATO` existe en el backend, pero **no hay ninguna ruta en `/api/v1/portal`**
-para leer qué evidencia se pide ni para enviarla. Hoy la pantalla explica la situación y remite a
-un correo. Es una decisión de producto pendiente: o se pide la ruta al backend, o el diseño asume
-que ese contacto se hace fuera del portal.
+La vista `/procesos/:uuid/validacion` puede mostrar el puesto y la fecha
+de inicio del historial. El portal aún carece de la API de días acordados,
+métricas y responsable. Se mantiene fuera de la navegación habitual.
 
-### 2.13 Privacidad — tres cosas distintas que se confunden
-| Acción | Ruta | Qué hace |
-|---|---|---|
-| Retirar una postulación | `POST /postulaciones/{uuid}/retiro` | Sale de **esa** vacante. No borra datos |
-| Retirar futuros contactos | `POST /consentimientos/futuros/retiro` | Sale del radar de talento |
-| Pedir borrado de datos | `POST /solicitudes-borrado` | Borra todo |
+### 2.12 Decisión con solicitud de evidencia
 
-Se parecen y no son lo mismo. Es un sitio donde el candidato se equivoca si el diseño no las
-separa con claridad.
+`/procesos/:uuid/decision` permite contactar al equipo. El formulario de
+evidencia explica su indisponibilidad y mantiene los campos desactivados
+mientras falten las operaciones de consulta y envío.
+
+### 2.13 Privacidad
+
+`/privacidad` separa tres acciones. El retiro y la solicitud de borrado
+tienen ventanas de confirmación propias.
+
+| Acción | Ruta dentro del portal | Alcance |
+| --- | --- | --- |
+| Retirarme de una postulación | `POST /postulaciones/{uuid}/retiro` | Solo el proceso elegido |
+| No avisarme de futuras vacantes | `POST /consentimientos/futuros/retiro` | Permiso de contacto para futuras vacantes |
+| Borrar todos mis datos | `POST /solicitudes-borrado` | Solicitud de eliminación de la cuenta y sus datos |
 
 ### 2.14 Política de privacidad — pública, y no es la misma pantalla que la de arriba
 `/politica-de-privacidad` **solo cuenta**: quién responde por los datos con su RUC y su
@@ -1050,7 +1081,7 @@ la lectura del currículum no las propone ni las toca, y ninguna IA las lee. Via
 |---|---|
 | Cabecera | El rótulo «Logros clave» y la lista numerada, debajo de las señas y de la línea de reseñas y antes de los enlaces. Cada logro ocupa **como mucho dos líneas** y, si no cabe, termina en «…»; el lector de pantalla lo lee entero. En el teléfono va debajo de la foto, a todo el ancho de la tarjeta |
 | «Acerca de ti» | Los mismos, con el mismo rótulo, número y orden, entre el texto de «En pocas palabras» y «Lo que sabes hacer». Aquí van **enteros** |
-| «Acerca de ti» → «Editar lo tuyo» | Debajo de «En pocas palabras», el bloque «Tus logros clave» con la ayuda «Hasta tres resultados por los que deberían contratarte…» y tres cajas de una línea, numeradas y opcionales. Cada caja corta en 100 caracteres lo que se teclea o se pega y, pasado el 80 %, enseña «81 de 100 caracteres», como «En pocas palabras». Al volver a editar vienen con lo guardado |
+| «Acerca de ti» → «Editar lo tuyo» | Debajo de «En pocas palabras», el bloque «Tus logros clave» con la ayuda «Cuenta hasta tres resultados concretos de tu trabajo.» y tres cajas de una línea, numeradas y opcionales. Cada caja corta en 100 caracteres lo que se teclea o se pega y, pasado el 80 %, enseña «81 de 100 caracteres», como «En pocas palabras». Al volver a editar vienen con lo guardado |
 
 **Sin logros no sale nada** en ninguno de los dos sitios: ni rótulo ni hueco. Con alguno, «Acerca
 de ti» ya no cuenta como vacía y deja de enseñar el aviso «Cuéntale al equipo…».
@@ -1070,7 +1101,15 @@ La **descarga de mis datos** los lleva. El panel los recibe con el perfil del ca
 ninguna pantalla del panel los pinta todavía. **El medidor «Tu perfil N %» no los cuenta**: ver
 [PENDIENTES](PENDIENTES.md).
 
-### 2.17 Mi cuenta · el celular (13/10/2026)
+### 2.17 Mi cuenta y edición del perfil
+
+«Editar perfil» y «Editar lo tuyo» abren el mismo formulario en `/perfil?editar=perfil`.
+El enlace solo identifica la vista. El borrador se mantiene en memoria y al guardar
+se envían juntos todos los campos, incluidos los logros y las aptitudes. Cancelar
+recupera los datos guardados. El editor de cada empleo, estudio, certificación,
+idioma y enlace toma el foco al abrirse y lo devuelve al cerrar.
+
+#### El celular (13/10/2026)
 
 «Mi cuenta» lleva a `/perfil`, y el celular va en un bloque propio, **«Tu cuenta»**, justo encima
 del pie de la página: es un dato de la cuenta y no del perfil que ven las empresas
@@ -1118,30 +1157,12 @@ falla, pero el 403 es posible y las pantallas de simulación deberían saber pin
 
 ---
 
-## 4. Lo que hay que arreglar en el rediseño
+## 4. Reglas de la experiencia del postulante
 
-| # | Problema de hoy | Por qué importa |
-|---|---|---|
-| 1 | 13 estados de espera se pintan igual que las 5 acciones | El candidato no sabe si tiene algo que hacer. En el camino B, la **primera** pantalla tras postular ya es una espera |
-| 2 | 50–85 ítems, una pregunta por pantalla, sin vista de conjunto natural | Es la queja real que ya llegó |
-| 3 | La prueba tiene dos formas y un solo layout | En el cuestionario sobran secciones vacías |
-| 4 | Validación y Decisión con botones que no llevan a nada | Prometen una acción que no existe |
-| 5 | Tres acciones de privacidad que suenan iguales | Riesgo de borrar datos por error |
-| 6 | "Te avisaremos por correo" | ⚠️ El correo sale con `transporte: log` **por defecto**: hoy no sale. Es una promesa que el sistema puede no cumplir. Desde el 07/10/2026 el texto dice «por correo y en la campana», y la campana sí recibe cada cambio de etapa; que el correo llegue en producción **falta comprobarlo** |
-| 7 | El saludo depende de un nombre que puede no existir | **Resuelto**: al entrar, el portal pide `GET /auth/sesion` (`quienSoy`), que trae el nombre, también desde otro navegador |
-| 8 | Consentimientos con poco sitio | **Resuelto de otra manera** (15/09/2026): el texto ya no se pinta dentro del formulario. Las casillas llevan un título corto y un enlace a la política, que los enseña enteros. Lo que hay que vigilar ahora es el enlace: si se rompe, el consentimiento deja de estar informado |
-
----
-
-## 5. Estado del portal actual (qué se conserva y qué se tira)
-
-**Lo único que sobrevive como archivo:** el nombre **EX** y el **logotipo**
-(`src/ui/Marca.tsx`) — entonces, la palabra EX con la hormiga dentro de la X, incluida la
-variante en champagne; desde el 28/09/2026 es otro dibujo, ver [DESIGN.md](../DESIGN.md) › El
-logotipo. Todo lo demás se puede borrar: CSS, páginas, armazón, capa de datos, componentes.
-
-**Pero cinco comportamientos hay que reimplementar**, cada uno porque saltarlo ya costó un fallo
-real. Los archivos pueden morir; estas reglas no:
+La lista distingue el turno del postulante de los tiempos de espera y los
+resultados. La vista de evaluación incluye un mapa para consultar las preguntas.
+El [plan de QA](QA-DESPEGUE.md) comprueba foco, edición, guardado y regreso al
+proceso. Los criterios visuales se mantienen en [DESIGN.md](../DESIGN.md).
 
 | Regla que el rediseño hereda | Por qué |
 |---|---|
@@ -1155,32 +1176,3 @@ Dos trampas técnicas que también hay que respetar aunque se reescriba todo: lo
 backend llegan como `application/problem+json` (comprobar con `includes('json')`, no
 `'application/json'`, o se pierde el mensaje del servidor), y hay que mirar el **estado** de la
 respuesta antes que el cuerpo.
-
-**Modo claro, y ya no hay nada que limpiar.** ~~`src/app/Tema.tsx`~~, ~~`ProveedorTema`~~, el
-bloque `html[data-theme="dark"]` y ~~`variables.css`~~ **se borraron**; `index.html` abre en
-claro. El champagne `#816220` que aquí se citaba tampoco existe: el mundo visual se sustituyó
-cuatro veces desde entonces y hoy es «Northstar» —papel casi blanco, tinta casi negra y un solo
-azul `#1E3A8A` para la acción y para «te toca a ti»—. Ver [DESIGN.md](../DESIGN.md).
-
-⚠️ **Lo que sigue vigente de este documento es el contrato de datos**: los dieciocho estados,
-qué ve el candidato en cada uno y de quién se espera algo. Eso sale del backend y no ha
-cambiado. Lo que dice de color o de archivos de tema está viejo y se deja tachado a propósito,
-para que nadie lo reimplemente.
-
----
-
-## 6. Propuesta: en qué deberían diferenciarse las 3 variaciones
-
-El layout de la portada o del formulario de registro tiene poco margen. Donde de verdad se decide
-si el candidato se pierde es en dos sitios, y ahí deberían separarse las variaciones:
-
-1. **Cómo se recorren los 50–85 ítems** de la evaluación: una por pantalla con mapa · por bloques
-   agrupados · lista con progreso fijo.
-2. **Cómo el centro del portal separa "te toca a ti" de las 13 esperas**: panel destacado ·
-   bandeja de tareas · línea de tiempo del proceso.
-3. **Qué se le enseña a quien no tiene nada que hacer** (camino B, y las 13 esperas en general):
-   una espera puede ser una pantalla vacía con un mensaje, o el sitio donde se le cuenta qué viene
-   después y cómo prepararse.
-
-Si las tres variaciones solo cambian dónde va la cabecera, no responden a la pregunta que
-importa.

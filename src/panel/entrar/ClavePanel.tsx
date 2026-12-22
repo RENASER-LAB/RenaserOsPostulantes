@@ -16,40 +16,27 @@ import { pedirRecuperacionPanel } from '@/panel/api/panel'
 import { rutas } from '@/rutas'
 import { PedirEnlace } from '@/ui/recuperacion/PedirEnlace'
 import { useTituloDelPanel } from '../titulo'
-import estilos from './Entrar.module.css'
+import { IconoFlechaDerecha } from '@/ui/Iconos'
+import estilos from '@/ui/acceso/Acceso.module.css'
 
 export function ClavePanel() {
   useTituloDelPanel('Recuperar la contraseña')
 
-  /*
-   * Una tarjeta centrada, como `/admin/entrar`, desde el 25/09/2026. Era una
-   * columna con un titular de dos lineas a 60 px y el formulario en su propia
-   * superficie, y en un portatil de 768 px de alto se podia desplazar. «Si el
-   * correo no llega» entra en la tarjeta como `alternativa`: asi sale tambien en
-   * el estado de enviado, que es justo cuando alguien lo necesita.
-   */
   return (
-    <div className={estilos.paginaEntrar}>
+    <div>
       <div className={estilos.tarjeta}>
-        <div className={estilos.vuelta}>
-          <Link className={estilos.volver} to={rutas.adminEntrar()}>
-            ← Volver a entrar
-          </Link>
-        </div>
-
+        <Link className={estilos.volver} to={rutas.adminEntrar()}>
+          <IconoFlechaDerecha tamano={17} /> Volver a entrar
+        </Link>
         <PedirEnlace
           pedir={pedirRecuperacionPanel}
-          titulo="Recupera tu acceso al panel."
-          bajada="Escribe el correo de tu cuenta del panel y te enviamos un enlace para elegir una contraseña nueva."
+          titulo={<>Recupera el acceso <span className={estilos.acento}>al panel</span></>}
+          bajada="Escribe el correo de tu empresa para recibir un enlace y elegir una contraseña nueva."
           alternativa={
-            <section className={estilos.notaEnTarjeta}>
-              <h2 className={estilos.tituloCamino}>Si el correo no llega</h2>
-              <p className={estilos.queEsEnTarjeta}>
-                Espera un minuto y pide otro. Si sigue sin llegar, pídele a quien administra tu
-                equipo que te invite de nuevo: la invitación también te deja poner una
-                contraseña.
-              </p>
-            </section>
+            <p className={estilos.ayuda}>
+              Si el correo no llega, espera un minuto y vuelve a pedirlo. También puedes
+              pedirle a quien administra tu equipo que te invite de nuevo.
+            </p>
           }
         />
       </div>

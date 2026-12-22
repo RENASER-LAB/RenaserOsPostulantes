@@ -123,7 +123,7 @@ function pintar(entrada = '/vacantes') {
       <MemoryRouter initialEntries={['/', entrada]} initialIndex={1}>
         <Routes>
           <Route path="/" element={<p>La portada</p>} />
-          <Route path="/vacantes" element={<BuscarVacantes />} />
+          <Route path="/vacantes" element={<main><BuscarVacantes /></main>} />
           <Route path="/vacantes/:vacanteId" element={<p>La ficha</p>} />
         </Routes>
         <Direccion />
@@ -512,8 +512,7 @@ describe('Lo que se anuncia', () => {
 describe('El teclado (punto 38)', () => {
   /** Lo que Tab recorre en la pantalla, en orden de documento, con el nombre que se oye. */
   function recorridoDeTab() {
-    // Desde el 06/10/2026 el titular va en su propio bloque dentro de la banda: la pantalla está un nivel más arriba.
-    const pagina = screen.getByRole('heading', { level: 1, name: 'Vacantes abiertas' }).parentElement!.parentElement!.parentElement!
+    const pagina = screen.getByRole('main')
     return Array.from(pagina.querySelectorAll<HTMLElement>('*'))
       .filter((e) => e.tabIndex >= 0 && !e.hasAttribute('disabled'))
       .map((e) => {
@@ -651,6 +650,33 @@ describe('Desde 1280 px, la pantalla partida: los filtros en su columna, la list
         screen.getByRole('heading', { level: 2, name: 'Líder de operaciones' }),
       ),
     )
+  })
+
+  it('Intro también da acceso al panel si la vacante ya estaba elegida', async () => {
+    ventanaDe(1280)
+    pintar('/vacantes?vacante=6')
+    const panel = await screen.findByRole('region', { name: 'Líder de operaciones' })
+    fireEvent.click(screen.getByRole('link', { name: 'Líder de operaciones' }), { detail: 0 })
+    expect(document.activeElement).toBe(within(panel).getByRole('heading', { level: 2 }))
+  })
+
+  it('la ficha completa abre la elegida y atrás conserva el filtro, el orden y la selección', async () => {
+    ventanaDe(1366)
+    const desplazar = vi.fn()
+    vi.stubGlobal('scrollTo', desplazar)
+    pintar('/vacantes?ciudad=1501&orden=recientes')
+    const usuario = userEvent.setup()
+    await usuario.click(await screen.findByRole('link', { name: 'Asistente Administrativo' }))
+    const panel = await screen.findByRole('region', { name: 'Asistente Administrativo' })
+    const ficha = within(panel).getByRole('link', { name: 'Ver ficha completa' })
+    expect(ficha.getAttribute('href')).toBe('/vacantes/9')
+    expect(within(panel).getByRole('link', { name: 'Postular a este puesto' }).getAttribute('href')).toBe('/registro?vacante=9')
+    await usuario.click(ficha)
+    expect(await screen.findByText('La ficha')).toBeTruthy()
+    await usuario.click(screen.getByRole('button', { name: 'Atrás del navegador' }))
+    expect(await screen.findByRole('region', { name: 'Asistente Administrativo' })).toBeTruthy()
+    expect(direccion()).toBe('/vacantes?ciudad=1501&orden=recientes&vacante=9')
+    await waitFor(() => expect(desplazar).toHaveBeenCalledOnce())
   })
 
   it('filtrar conserva la elegida en la dirección; si el filtro la deja fuera, el panel pasa a la primera que queda', async () => {

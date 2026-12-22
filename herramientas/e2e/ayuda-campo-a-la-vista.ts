@@ -25,7 +25,7 @@ interface Informe {
   fallos: string[]
 }
 
-export async function loEnfocadoSeVeEntero(page: Page, donde: string): Promise<void> {
+export async function loEnfocadoSeVeEntero(page: Page, donde: string, mensaje: 'error' | 'ayuda' = 'error'): Promise<void> {
   const informe: Informe = await page.evaluate(async () => {
     // El foco y el desplazamiento van en el fotograma siguiente al error.
     await new Promise<void>((listo) => requestAnimationFrame(() => requestAnimationFrame(() => listo())))
@@ -44,7 +44,8 @@ export async function loEnfocadoSeVeEntero(page: Page, donde: string): Promise<v
     for (const etiqueta of etiquetas ? Array.from(etiquetas) : []) piezas.push(['etiqueta', etiqueta])
     piezas.push(['campo', campo])
     for (const e of porId(campo.getAttribute('aria-describedby'))) {
-      piezas.push([e.id.endsWith('-error') ? 'error' : `descripción #${e.id}`, e])
+      const nombre = e.id.endsWith('-error') ? 'error' : e.id.endsWith('-ayuda') ? 'ayuda' : `descripción #${e.id}`
+      piezas.push([nombre, e])
     }
     const esOpcion = campo instanceof HTMLInputElement && (campo.type === 'radio' || campo.type === 'checkbox')
     const grupo = campo.closest('fieldset')
@@ -80,7 +81,7 @@ export async function loEnfocadoSeVeEntero(page: Page, donde: string): Promise<v
   })
 
   expect(informe.fallos, `${donde}: nada de lo enfocado queda tapado`).toEqual([])
-  expect(informe.vistas, `${donde}: se ve el mensaje de error`).toContain('error')
+  expect(informe.vistas, `${donde}: se ve el mensaje de ${mensaje}`).toContain(mensaje)
   expect(
     informe.vistas.some((n) => n === 'etiqueta' || n === 'leyenda'),
     `${donde}: se ve la etiqueta (o la leyenda del grupo)`,

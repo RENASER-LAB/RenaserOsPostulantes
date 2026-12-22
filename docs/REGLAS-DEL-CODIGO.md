@@ -5,6 +5,20 @@ que ya costaron un fallo y las convenciones de escritura.
 
 ---
 
+## Controles compartidos de Despegue
+
+- `data-despegue` delimita el portal y las entradas del equipo. Revisa también
+  el panel privado al tocar `piezas.module.css`, los campos o los diálogos.
+  [DESIGN.md](../DESIGN.md) recoge las medidas, colores y comportamientos.
+- Los controles fijos que ocupen espacio de lectura se identifican con
+  `data-pegada-arriba` o `data-pegada-abajo`. Para el primer error se usa
+  `enfocarSinTapar`. Prueba una ventana baja y navegación en ambos sentidos.
+- Evita aplicar `transform` a antecesores de elementos fijos. Una transformación
+  temporal en la cabecera ancla la hoja de avisos a la propia barra. El grupo
+  de acciones y la ventana lateral usan transiciones de opacidad.
+- Las ilustraciones de fondo son decorativas. Mantén títulos, estados y acciones
+  en HTML, y verifica la misma tarea con movimiento reducido.
+
 ## Reglas que el código nuevo hereda
 
 Los archivos se pueden reescribir enteros. Estos comportamientos no: cada uno costó un fallo

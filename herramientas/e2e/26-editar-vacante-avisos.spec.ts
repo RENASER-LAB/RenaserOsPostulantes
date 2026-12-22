@@ -173,7 +173,7 @@ test.describe('Editar una vacante publicada y avisar a quien sigue en carrera', 
       },
     })
     expect(conEspacios.estado).toBe(200)
-    expect(conEspacios.cuerpo).toEqual({ huboCambios: false, postulantesAvisados: 0 })
+    expect(conEspacios.cuerpo).toEqual({ huboCambios: false, postulantesAvisados: 0, cvsABuscar: 0 })
     expect(idsDeAvisos()).toHaveLength(avisosAntes)
     expect(auditoriasDe(escenario.publicada)).toHaveLength(auditoriasAntes)
 
@@ -352,7 +352,7 @@ test.describe('Editar una vacante publicada y avisar a quien sigue en carrera', 
       metodo: 'PUT',
       cuerpo: { ...formulario, titulo: nuevo },
     })
-    expect(guardado.cuerpo).toEqual({ huboCambios: true, postulantesAvisados: 2 })
+    expect(guardado.cuerpo).toEqual({ huboCambios: true, postulantesAvisados: 2, cvsABuscar: 0 })
     tituloActual = nuevo
 
     const candidato = escenario.enCarrera[0]!

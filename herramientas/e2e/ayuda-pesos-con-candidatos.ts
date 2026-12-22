@@ -135,8 +135,9 @@ export function crearVersionDePesos(marca: string, nombre: string, r: Reparto): 
  * mínima espera a que el equipo lo mueva.
  */
 export async function vacanteConPreguntasYPrueba(equipo: string, marca: string, nombre: string,
-                                                 versionPesos: number): Promise<number> {
+                                                 versionPesos: number, etapas?: string[]): Promise<number> {
   const vacante = await crearVacante(equipo, nombre, await lugarDe(equipo), undefined, marca)
+  if (etapas) await exigir(`/panel/vacantes/${vacante}/etapas`, equipo, 'PUT', { etapas })
   await escribirBorrador(equipo, vacante, [
     {
       nombre: 'General',

@@ -228,3 +228,15 @@
     animation: none;
   }
 }
+
+:root [data-despegue] .marco {
+  width: min(100%, 680px);
+  padding: var(--aire-paso);
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  background: white;
+  box-shadow: var(--sombra-tarjeta);
+}
+:root [data-despegue] main > .marco { width: min(680px, 100% - 32px); }
+:root [data-despegue] .marco .titulo { font: 540 clamp(24px, 3vw, 34px)/1.14 var(--fuente); letter-spacing: -.04em; }
+:root [data-despegue] .marco .eti, :root [data-despegue] .tituloDetalle { text-transform: none; font-size: 14px; font-weight: 540; letter-spacing: -.01em; color: var(--activo); }

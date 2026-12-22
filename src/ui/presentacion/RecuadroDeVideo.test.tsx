@@ -29,6 +29,9 @@ describe('el recuadro del video', () => {
     expect(reproductor.getAttribute('allow')).toBe('autoplay; fullscreen; picture-in-picture; encrypted-media')
     // El enlace de fuera sigue debajo.
     expect(screen.getByRole('link', { name: 'Ver en YouTube' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar video' }))
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Reproducir/ }))
   })
 
   it('AC-11 · QA-PROP-02: el video oculto de Vimeo se reproduce con su clave, dnt=1 y el permiso encrypted-media', () => {

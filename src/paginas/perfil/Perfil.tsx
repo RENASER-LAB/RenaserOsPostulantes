@@ -22,8 +22,8 @@
  * perdidas en la evaluación.
  */
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   descargarMisDatos,
@@ -35,6 +35,7 @@ import {
 import type { PerfilCompleto } from '@/api/tipos'
 import { useSesion } from '@/app/Sesion'
 import { rutas } from '@/rutas'
+import { IconoCandado, IconoDescargar, IconoLapiz, IconoVisto } from '@/ui/Iconos'
 import { useAviso } from '@/ui/Avisos'
 import { AreaTexto, Campo } from '@/ui/campos/Campo'
 import { enfocarPrimerCampoConError } from '@/ui/campos/enfocarSinTapar'
@@ -113,9 +114,21 @@ function SalirDeLaCuenta() {
 
 export function Perfil() {
   const avisar = useAviso()
-  // Vive aquí y no dentro de `Cabecera` porque quien abre el formulario es el
-  // botón «Editar perfil» de la cabecera de identidad, que es otro componente.
-  const [editandoCabecera, setEditandoCabecera] = useState(false)
+  // Ambas entradas al editor comparten la URL. El borrador se mantiene en el formulario.
+  const [parametros, cambiarParametros] = useSearchParams()
+  const editandoCabecera = parametros.get('editar') === 'perfil'
+  function setEditandoCabecera(abierto: boolean) {
+    if (abierto && editandoCabecera) {
+      const seccion = document.getElementById(anclaDe('Acerca de ti'))
+      seccion?.focus({ preventScroll: true })
+      seccion?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      return
+    }
+    const nuevos = new URLSearchParams(parametros)
+    if (abierto) nuevos.set('editar', 'perfil')
+    else nuevos.delete('editar')
+    cambiarParametros(nuevos, { replace: true })
+  }
 
   const consulta = useQuery({
     queryKey: ['perfil'],
@@ -206,10 +219,6 @@ export function Perfil() {
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.procesos()}>
-        ← Volver a mis procesos
-      </Link>
-
       <CabeceraDelPerfil perfil={perfil} onEditar={() => setEditandoCabecera(true)} />
 
       {/*
@@ -224,10 +233,6 @@ export function Perfil() {
           : ''}
       </p>
 
-      {/*
-        El único violeta de la pantalla. Sale solo si hay algo que revisar, que
-        es lo que lo mantiene significando «te toca a ti».
-      */}
       {porRevisar > 0 && (
         <section className={estilos.porRevisar}>
           {/*
@@ -242,9 +247,8 @@ export function Perfil() {
               : `Te quedan ${porRevisar} datos por revisar`}
           </h2>
           <p className={estilos.porRevisarTexto}>
-            Los sacamos de tu currículum con un sistema automático, así que pueden estar mal.
-            Búscalos abajo —van marcados como <b>sin confirmar</b>— y dinos si están bien o
-            corrígelos.
+            Revisa los datos que leímos de tu currículum. Los encontrarás marcados como <b>sin confirmar</b>.
+            Puedes corregirlos antes de confirmarlos.
           </p>
         </section>
       )}
@@ -256,7 +260,7 @@ export function Perfil() {
       {consulta.isError && (
         <p className={estilos.desactualizado} role="status">
           No pudimos comprobar si hay algo nuevo. Lo que ves es lo último que
-          sabemos; sigue funcionando y puedes seguir editando.{' '}
+          sabemos. Puedes seguir editando.{' '}
           <button
             type="button"
             className={estilos.reintentarEnLinea}
@@ -271,47 +275,45 @@ export function Perfil() {
 
       {/*
         Dos columnas: lo que se lee a la izquierda, lo que acompaña a la derecha.
-        Por debajo de 900 px se apilan y la lateral sube — el aviso de «te toca a
+        Por debajo de 820 px se apilan y la lateral sube — el aviso de «te toca a
         ti» no puede quedar al final del todo en un teléfono.
       */}
       <div className={estilos.cuerpo}>
         <div className={estilos.principal}>
-        <Cabecera
-          perfil={perfil}
-          editando={editandoCabecera}
-          setEditando={setEditandoCabecera}
-        />
-        {/*
-          ⚠️ **Una sola cronología, no tres listas.** Empleos, estudios y
-          certificaciones comparten el mismo raíl ordenado por fecha: es la
-          estructura que el usuario fijó el 06/09/2026. Ver `Trayectoria.tsx`.
-        */}
-        <Trayectoria
-          experiencia={perfil.experiencia}
-          educacion={perfil.educacion}
-          niveles={educativos.data ?? []}
-        />
-        <Certificaciones filas={perfil.certificaciones} />
+          <Cabecera
+            perfil={perfil}
+            editando={editandoCabecera}
+            setEditando={setEditandoCabecera}
+          />
+          {/*
+            Empleos y estudios comparten una cronología. Las certificaciones tienen su propia sección.
+          */}
+          <Trayectoria
+            experiencia={perfil.experiencia}
+            educacion={perfil.educacion}
+            niveles={educativos.data ?? []}
+          />
+          <Certificaciones filas={perfil.certificaciones} />
 
-        {/*
-          ⚠️ Si el catálogo de niveles no llega, «Idiomas» queda **inservible**:
-          el nivel es obligatorio en el backend y el selector se quedaría sin
-          opciones que ofrecer. Antes se tragaba el fallo con un `?? []` y cada
-          intento rebotaba con un 400 sin explicar por qué.
-        */}
-        <Idiomas
-          filas={perfil.idiomas}
-          niveles={idiomas.data ?? []}
-          catalogoCaido={idiomas.isError}
-        />
-        <Enlaces filas={perfil.enlaces} />
-        {/*
-          Al final de la columna principal: lo que opinan las empresas que la
-          contrataron no es algo que la persona escriba ni revise, así que va
-          detrás de todo lo que sí es suyo. Sale también sin reseñas, para que
-          sepa que existe.
-        */}
-        <ResenasDelPerfil />
+          {/*
+            ⚠️ Si el catálogo de niveles no llega, «Idiomas» queda **inservible**:
+            el nivel es obligatorio en el backend y el selector se quedaría sin
+            opciones que ofrecer. Antes se tragaba el fallo con un `?? []` y cada
+            intento rebotaba con un 400 sin explicar por qué.
+          */}
+          <Idiomas
+            filas={perfil.idiomas}
+            niveles={idiomas.data ?? []}
+            catalogoCaido={idiomas.isError}
+          />
+          <Enlaces filas={perfil.enlaces} />
+          {/*
+            Al final de la columna principal: lo que opinan las empresas que la
+            contrataron no es algo que la persona escriba ni revise, así que va
+            detrás de todo lo que sí es suyo. Sale también sin reseñas, para que
+            sepa que existe.
+          */}
+          <ResenasDelPerfil />
         </div>
 
         <Lateral perfil={perfil} />
@@ -330,14 +332,15 @@ export function Perfil() {
         dato de la cuenta y no del perfil que ven las empresas, así que va con lo
         demás de la cuenta, justo encima del pie.
       */}
-      <MiCelular />
-
-      <div className={estilos.pie}>
-        <button className={estilos.descargar} type="button" onClick={() => void descargar()}>
-          Descargar todos mis datos
-        </button>
-        <Link to={rutas.privacidad()}>Privacidad y tratamiento de datos</Link>
-        <SalirDeLaCuenta />
+      <div className={estilos.cuenta}>
+        <MiCelular />
+        <div className={estilos.pie}>
+          <button className={estilos.descargar} type="button" onClick={() => void descargar()}>
+            <IconoDescargar tamano={17} /> Descargar todos mis datos
+          </button>
+          <Link to={rutas.privacidad()}><IconoCandado tamano={17} /> Privacidad y tratamiento de datos</Link>
+          <SalirDeLaCuenta />
+        </div>
       </div>
     </div>
   )
@@ -364,9 +367,9 @@ function EstadoDeLaLectura({ perfil }: { perfil: PerfilCompleto }) {
       // ⚠️ Este texto decía «cuando postules subirás tu currículum», y desde que
       // se puede guardar aquí eso era mentira: mandaba a postular a alguien que
       // tenía el botón de subirlo a la derecha de la misma pantalla.
-      titulo: 'Todavía no hemos leído ningún currículum tuyo',
+      titulo: 'Completa tu perfil con tu currículum',
       texto:
-        'Súbelo en «Tu currículum» y sacaremos lo que podamos para ahorrarte escribirlo. También puedes llenar tu perfil a mano, o dejarlo para cuando postules.',
+        'Sube tu archivo en «Tu currículum» para importar tus datos. También puedes escribirlos a mano o completar tu perfil más adelante.',
     },
     EN_CURSO: {
       titulo: 'Estamos leyendo tu currículum',
@@ -476,11 +479,14 @@ function Cabecera({
     }
   }, [perfil, editando])
 
-  // El botón que abre esto vive arriba del todo, en la cabecera de identidad, y
-  // el formulario aparece más abajo: sin traer la vista, pulsar «Editar perfil»
-  // no parecía hacer nada.
-  useEffect(() => {
-    if (editando) suSitio.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Al abrir o cerrar el formulario, la sección queda visible y el foco no se pierde.
+  const estabaEditando = useRef(false)
+  useLayoutEffect(() => {
+    if (editando || estabaEditando.current) {
+      suSitio.current?.focus({ preventScroll: true })
+      suSitio.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+    estabaEditando.current = editando
   }, [editando])
 
   const guardado = useMutation({
@@ -599,9 +605,9 @@ function Cabecera({
          la primera entrada del índice era un enlace muerto y el observador
          nunca podía marcarla. Solo se pinta una rama a la vez, así que el id
          no se duplica. */
-      <section className={estilos.seccion} id={anclaDe('Acerca de ti')} ref={suSitio}>
+      <section className={estilos.seccion} id={anclaDe('Acerca de ti')} ref={suSitio} tabIndex={-1} aria-labelledby="titulo-acerca">
         <div className={estilos.tituloSeccion}>
-          <h2>Acerca de ti</h2>
+          <h2 id="titulo-acerca">Acerca de ti</h2>
         </div>
 
         {/*
@@ -644,10 +650,13 @@ function Cabecera({
             */}
             {perfil.pretension && (
               <p className={estilos.pretension}>
-                <span className={estilos.etiquetaPretension}>Pretensión</span>
-                {perfil.pretension.moneda} {perfil.pretension.min}–{perfil.pretension.max}
+                <span className={estilos.etiquetaPretension}><IconoCandado tamano={16} /> Pretensión salarial</span>
+                <span>
+                  {perfil.pretension.moneda === 'PEN' ? 'S/' : perfil.pretension.moneda}{' '}
+                  {perfil.pretension.min.toLocaleString('es-PE')} – {perfil.pretension.max.toLocaleString('es-PE')}
+                </span>
                 <span className={estilos.notaPretension}>
-                  Solo la ve quien tiene permiso, y nunca sale en las listas.
+                  Solo pueden verla las personas autorizadas para negociar tu sueldo.
                 </span>
               </p>
             )}
@@ -665,26 +674,26 @@ function Cabecera({
           onClick={() => setEditando(true)}
           data-rotulo={vacia ? 'Escribir sobre ti' : 'Editar lo tuyo'}
         >
-          {vacia ? 'Escribir sobre ti' : 'Editar lo tuyo'}
+          <IconoLapiz tamano={16} /> {vacia ? 'Escribir sobre ti' : 'Editar lo tuyo'}
         </button>
       </section>
     )
   }
 
   return (
-    <section className={estilos.seccion} id={anclaDe('Acerca de ti')} ref={suSitio}>
+    <section className={estilos.seccion} id={anclaDe('Acerca de ti')} ref={suSitio} tabIndex={-1} aria-labelledby="titulo-acerca">
       <div className={estilos.tituloSeccion}>
-        <h2>Acerca de ti</h2>
+        <h2 id="titulo-acerca">Editar perfil</h2>
       </div>
       <p className={estilos.explicacion}>
-        Esto es lo primero que lee el equipo cuando abre tu candidatura. Lo de aquí arriba —tu
-        titular, dónde estás— también se edita en este formulario.
+        Elige qué quieres contarle al equipo que revisa tu postulación. Todos los campos son opcionales.
       </p>
 
-      <form className={estilos.formulario} onSubmit={enviar} noValidate>
+      <form className={estilos.editor} onSubmit={enviar} noValidate aria-labelledby="titulo-acerca">
         <Campo
           etiqueta="Titular"
-          ayuda="Una línea que diga a qué te dedicas. Por ejemplo: «Analista de procesos»."
+          ayuda="Describe a qué te dedicas en una línea."
+          placeholder="Analista de procesos"
           maxLength={200}
           value={valores.titular}
           onChange={(e) => cambiar('titular', e.target.value)}
@@ -707,8 +716,7 @@ function Cabecera({
         <fieldset className={estilos.grupo}>
           <legend className={estilos.etiqueta}>Tus logros clave</legend>
           <p className={estilos.ayuda}>
-            Hasta tres resultados por los que deberían contratarte. Mejor si llevan una cifra:
-            «Reduje de 10 a 4 días el cierre contable»
+            Cuenta hasta tres resultados concretos de tu trabajo.
           </p>
           <div className={estilos.cajasDeLogros}>
             {logros.map((logro, i) => (
@@ -719,6 +727,7 @@ function Cabecera({
                 <Campo
                   etiqueta={`Logro ${i + 1}`}
                   etiquetaOculta
+                  placeholder={i === 0 ? 'Reduje de 10 a 4 días el cierre contable' : `Logro ${i + 1}`}
                   maximo={LARGO_DE_UN_LOGRO}
                   value={logro}
                   onChange={(e) => cambiarLogro(i, e.target.value)}
@@ -735,32 +744,35 @@ function Cabecera({
           onPendiente={setAptitudPendiente}
         />
 
-        <div className={estilos.pareja}>
-          <Campo
-            etiqueta="Experiencia, en meses"
-            ayuda="Ocho años son 96 meses."
-            type="number"
-            min={0}
-            max={720}
-            value={valores.experienciaMeses}
-            onChange={(e) => cambiar('experienciaMeses', e.target.value)}
-            error={errores.experienciaMeses}
-          />
-          <Campo
-            etiqueta="Dónde estás"
-            maxLength={200}
-            value={valores.ubicacion}
-            onChange={(e) => cambiar('ubicacion', e.target.value)}
-          />
-        </div>
+        <fieldset className={estilos.grupo}>
+          <legend className={estilos.etiqueta}>Experiencia y disponibilidad</legend>
+          <div className={estilos.pareja}>
+            <Campo
+              etiqueta="Experiencia, en meses"
+              placeholder="96"
+              type="number"
+              min={0}
+              max={720}
+              value={valores.experienciaMeses}
+              onChange={(e) => cambiar('experienciaMeses', e.target.value)}
+              error={errores.experienciaMeses}
+            />
+            <Campo
+              etiqueta="Dónde estás"
+              maxLength={200}
+              value={valores.ubicacion}
+              onChange={(e) => cambiar('ubicacion', e.target.value)}
+            />
+          </div>
 
-        <Campo
-          etiqueta="Desde cuándo puedes empezar"
-          ayuda="Por ejemplo: «Inmediata» o «A partir de octubre»."
-          maxLength={200}
-          value={valores.disponibilidad}
-          onChange={(e) => cambiar('disponibilidad', e.target.value)}
-        />
+          <Campo
+            etiqueta="Desde cuándo puedes empezar"
+            placeholder="Inmediata o a partir de octubre"
+            maxLength={200}
+            value={valores.disponibilidad}
+            onChange={(e) => cambiar('disponibilidad', e.target.value)}
+          />
+        </fieldset>
 
         {/*
           `fieldset` + `legend` y no un `span`: son dos campos que solo
@@ -771,8 +783,7 @@ function Cabecera({
         <fieldset className={estilos.grupo}>
           <legend className={estilos.etiqueta}>Lo que esperas ganar</legend>
           <p className={estilos.ayuda}>
-            Opcional, y solo lo ve quien negocia — nunca aparece junto a tus notas. Van los dos
-            números o ninguno.
+            Solo lo verá quien negocie tu sueldo. Completa ambos montos o déjalos en blanco.
           </p>
           <div className={estilos.pareja}>
             <Campo
@@ -808,20 +819,15 @@ function Cabecera({
           </div>
         </fieldset>
 
-        {fallo && (
-          <p className={estilos.fallo} role="alert">
-            {fallo}
-          </p>
-        )}
-
-        <div className={estilos.pieFormulario}>
+        <div className={estilos.pieEditor} data-pegada-abajo="">
+          {fallo && <p className={estilos.fallo} role="alert">{fallo}</p>}
           <button
             className={estilos.guardar}
             type="submit"
             disabled={guardado.isPending}
             data-rotulo={guardado.isPending ? 'Guardando…' : 'Guardar'}
           >
-            {guardado.isPending ? 'Guardando…' : 'Guardar'}
+            <IconoVisto tamano={18} /> {guardado.isPending ? 'Guardando…' : 'Guardar'}
           </button>
           <button
             className={estilos.cancelar}
@@ -833,9 +839,8 @@ function Cabecera({
               setEditando(false)
             }}
             disabled={guardado.isPending}
-            data-rotulo="Dejarlo"
           >
-            Dejarlo
+            Cancelar
           </button>
         </div>
       </form>

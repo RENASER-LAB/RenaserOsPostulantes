@@ -8,61 +8,41 @@ adaptive
 
 ## Users
 
-**Quien postula a un empleo.** Cualquier persona que busca trabajo, sin segmentar: el portal
-funciona como un Indeed, abierto a quien quiera aplicar. Los puestos van de operativo a
-directivo —el banco de evaluación tiene tres niveles— pero **el contenido y el recorrido son
-los mismos para todos**: nada cambia según el puesto al que se postule.
+**Quien postula** puede buscar trabajo desde su teléfono o computadora,
+conocer a la empresa y decidir si quiere participar. Tras enviar su postulación,
+necesita saber qué le toca, qué cambió y quién debe actuar.
 
-Su situación: está buscando trabajo y acaba de encontrar una vacante. Lo que necesita del
-portal es entender qué le piden, hacerlo sin perderse, y saber en qué punto está su proceso
-sin tener que preguntar.
-
-**El equipo de Talento también es usuario, desde el 25/08**, aunque de otra cara: su panel
-vive en `/admin`, dentro de este mismo repositorio. Debería estar integrado en RENASER OS y
-ese sigue siendo el plan; está aquí mientras se termina lo que permitirá a otras empresas
-crear sus propias vacantes. Lo que ve el equipo no lo ve el candidato, y al revés: son dos
-sesiones con dos tokens distintos.
+**El equipo de Talento** administra la selección en `/admin`. Usa una sesión
+independiente de la del postulante.
 
 ## Product Purpose
 
-Es la cara pública del proceso de selección de Renaser: la persona elige una vacante, postula
-con su currículum, responde una evaluación escrita, rinde una prueba del puesto cronometrada,
-asiste a una sesión de trabajo, trabaja un periodo corto de validación, y al final una persona
-decide.
-
-El proceso dura semanas y tiene cinco etapas. **Éxito** es que quien postula llegue al final
-sin haber tenido que escribir a nadie para preguntar qué pasa con su candidatura, y sin haber
-perdido una sola respuesta por el camino.
+EX busca conectar personas y empresas que comparten una visión, intereses o
+propósito. Una persona puede leer el propósito del puesto y el de la empresa,
+su misión y su visión cuando se publican, y decidir dónde postular.
+El buscador y las oportunidades tras un proceso finalizado facilitan explorar.
+La plataforma deja la elección de vacante en manos del postulante.
 
 ## Positioning
 
-**Aquí no se decide por el currículum.** El proceso mira cómo trabaja la persona: una prueba
-del puesto con reloj, una sesión de trabajo observada y un periodo trabajando de verdad. El
-currículum entra, pero por diseño **no descarta a nadie**.
-
-Eso es lo que un portal de empleo convencional no puede copiar: no publica vacantes y recoge
-CVs, sostiene un proceso largo de evidencia. Y tiene una consecuencia directa sobre la
-interfaz — quien postula invierte semanas y varias horas de trabajo real, así que el portal
-le debe una explicación honesta de en qué punto está y qué falta.
-
-El proceso **ya existe y Renaser lo lleva a mano**. No se está inventando un método; se está
-digitalizando uno que usan.
+La experiencia combina una búsqueda pública con seguimiento privado. La portada
+muestra un ejemplo de historial y pendientes. En «Mis procesos», la siguiente
+acción, el estado de espera y la respuesta final corresponden a datos reales
+de la postulación. La comunicación distingue los requisitos indispensables de
+la evaluación, la ayuda de la IA y la decisión de una persona.
 
 ## Operating Context
 
-**El recorrido son cinco etapas** —Perfil Integral, Prueba del puesto, Simulación, Validación,
-Decisión— y dieciocho estados con nombre. Cada estado responde a una sola pregunta: de quién
-se espera algo.
+**Cada vacante tiene su recorrido.** Perfil Integral abre el proceso y puede
+ser su única etapa. La empresa puede incluir Prueba del puesto, Simulación y
+Validación en el orden que defina. Decisión queda al final cuando se incluye.
+El portal utiliza los códigos y el orden recibidos del backend. Los dieciocho
+estados se interpretan en `src/dominio/estados.ts`.
 
-**Trece de los dieciocho estados no piden nada al candidato.** Solo cinco le dan trabajo. La
-experiencia real del portal es, en su mayor parte, esperar — y saber que se está esperando
-bien.
-
-**Hay dos recorridos distintos**, según la vacante:
-
-- Con evaluación: postular → evaluación escrita → espera → prueba con entregables.
-- Sin evaluación: postular → **espera sin ninguna acción** → prueba en forma de cuestionario.
-  En este camino, la primera pantalla que ve alguien tras postular no tiene nada que hacer.
+La primera tarea después de postular depende de la vacante. «Postulación
+enviada» confirma la recepción. Un proceso puede pasar a evaluación, quedar
+en espera o haberse cerrado. La persona siempre puede consultar el detalle
+cuando se dispone del identificador.
 
 **El backend sí dice cómo se llama el candidato, desde el 05/09/2026.** Entrar —con contraseña
 o con el enlace del correo— devuelve `nombre` y `apellidos` junto al token, y
@@ -81,17 +61,18 @@ sin ella. **A quien ya tiene cuenta no se le pregunta nunca**, ni al postular ni
 postulaciones anteriores a esa fecha no traen ciudad, y cualquier pantalla que la use tiene que
 contar con que falte.
 
-**Los tiempos y los plazos son reales y los manda el servidor.** La evaluación tiene 14 días
-por defecto. La prueba del puesto lleva un cronómetro que arranca al abrirla y no se detiene
-al cerrar el navegador.
-
-**Está previsto** hacer más adelante una aplicación móvil para Play Store. Mientras tanto, el
-portal web tiene que funcionar bien en teléfono y en computadora: la gente entra por los dos.
+Los plazos los fija el servidor. La ficha previa permite conocer la prueba
+antes de confirmar el inicio. Cerrar el navegador después de empezar deja
+el reloj en marcha. El proyecto también incluye la envoltura Android con
+Capacitor. Los recorridos web y la entrega de una versión de Android se
+validan por separado.
 
 ## Capabilities and Constraints
 
-**Lo que el candidato puede hacer sin cuenta:** ver las vacantes abiertas, leer una ficha
-completa y leer los textos legales. Todo lo demás exige entrar.
+Sin cuenta se puede buscar, ordenar y filtrar vacantes, leer su ficha, abrir
+el perfil público de la empresa y consultar la política de privacidad.
+Postular, editar el perfil, atender las etapas, gestionar avisos y controlar
+los datos requieren sesión.
 
 **La evaluación** son entre 50 y 85 preguntas según el nivel del puesto, en orden fijo, con
 **ocho formatos de respuesta** distintos: elegir una opción, escribir, marcar la que más y la
@@ -99,12 +80,14 @@ que menos se parece, calificar cada opción del 1 al 5, ordenar cinco pasos, mar
 rellenar los campos de un caso. Se responde en varias sesiones y se puede volver atrás a
 corregir.
 
-**La prueba del puesto tiene dos formas** que llegan por el mismo sitio: un reto con
-entregables (archivo o enlace, obligatorios y opcionales) más un cambio inesperado a mitad, o
-un cuestionario de veinte preguntas sin entregables.
+La etapa técnica puede usar una plantilla, la prueba propia de la empresa
+o un cuestionario técnico. La duración, las preguntas y los entregables
+dependen del instrumento. La interfaz avisa antes de enviar una postulación
+con un requisito indispensable incumplido.
 
-**Confirmar los requisitos indispensables al postular es el único descarte automático de todo
-el sistema.** Un requisito activo sin confirmar cierra la postulación en el acto.
+Al terminar, `CONTRATADO` muestra la bienvenida y `NO_CONTINUA` ofrece hasta
+tres vacantes recientes que no coinciden con las postulaciones conocidas.
+La persona decide si quiere abrirlas. `CERRADA` conserva su explicación propia.
 
 **Lo que nunca puede llegar a la pantalla del candidato:** el grupo de prioridad —clasificación
 interna del equipo, aunque viaje en la respuesta de sus postulaciones—, las claves y puntajes de
@@ -137,63 +120,52 @@ puntuó; y no ve la matriz, que es justamente lo que se espera que descubra o pr
 - **Decisión ámbar** y **Validación** están maquetadas completas, pero el backend **no tiene
   ninguna ruta** para ellas: ni para leer qué evidencia se pide, ni para enviarla, ni para
   consultar días, responsable o métricas.
-- **Los textos de consentimiento van a crecer**: todavía no nombran a las empresas que
-  procesan los datos, y tienen que hacerlo antes del primer candidato real.
-- La figura contractual de la validación y el responsable del periodo son datos que Renaser
-  aún no ha definido.
+- El registro recoge la aceptación de la política de privacidad. El contacto
+  para futuras vacantes es opcional. Cada envío registra aparte el permiso
+  para la empresa que publica el puesto. El seguimiento de la revisión de
+  estos textos está en [Pendientes](docs/PENDIENTES.md).
 
 ## Brand Commitments
 
 - **El nombre es EX.** Su logotipo es, desde el 28/09/2026, una «E» maciza y una «X» de trazos
   huecos cruzada por una hormiga de perfil; sustituyó a la palabra «EX» con la hormiga vista
   desde arriba posada sobre la X. Es el PNG que entregó el usuario y se usa tal cual, sin
-  vectorizar ni redibujar. Va siempre monocromo, en la tinta del texto —gris cuando hace de
-  marca de agua—, nunca en índigo ni animado. El favicon y el icono de la app llevan el
-  logotipo entero: no hay una versión que sea solo la hormiga.
+  vectorizar ni redibujar. El logo es negro en la cabecera y cambia a azul Despegue
+  `#05187F` solo al pasar el cursor. Va en blanco en el pie oscuro y en gris como marca
+  de agua. La pestaña lleva la hormiga blanca sobre azul y el icono de Android mantiene
+  el logotipo completo.
 - **Solo tema claro**, por petición del cliente.
-- **La paleta y la tipografía de la plantilla SaaSly de TailGrids**, elegidas por el cliente el
-  25/09/2026: la escala gris fría de Tailwind v4, **un solo acento índigo `#615FFF`** para la
-  acción, el destino actual y el turno, y **Geist**. Sustituyó a la de OriginX —crema, acción
-  negra y coral para «te toca a ti»—, que rigió del 10 al 25/09. ⚠️ Es una plantilla comercial:
-  se replicaron medidas y valores, no se trajo ninguno de sus archivos. Desde el 27/09, el
-  cielo es una imagen propia generada con IA, reservada a la entrada y al cierre de la portada;
-  las secciones intermedias alternan blanco y gris claro. Su procedencia está en
-  `herramientas/cielo/GENERACION.md`.
-- **Todo en español**, incluidos los nombres del código.
-- Al cliente le gusta la estética de Apple, pero pidió expresamente que no fuera su azul.
+- **Despegue** combina el azul `#05187F`, Onest, fondos claros y un pie negro.
+  La hormiga del logo aparece en ilustraciones SVG adaptadas a cada tarea.
+  Solo vuela en Inicio. La animación admite pausa y movimiento reducido.
+- El acceso de empresa comparte Despegue. El panel privado mantiene Northstar.
+  Los detalles de uso viven en [DESIGN.md](DESIGN.md).
+- El contenido visible se escribe en español.
 
 ## Evidence on Hand
 
-- **El maquetado aprobado**, 17 pantallas: `maquetado/` (ver `maquetado/LEEME.md`). Define qué
-  información va en cada pantalla y con qué palabras. Es la especificación de contenido.
-- **Qué ve el candidato pantalla por pantalla**, sacado de los contratos del backend:
-  `docs/02-QUE-VE-EL-CANDIDATO.md`.
-- **Estado del rediseño y decisiones tomadas**: `docs/03-ESTADO-DEL-REDISENO.md`.
-- **Vacantes reales** servidas por el backend desplegado.
-- **Cinco pruebas del puesto reales** en el repositorio del backend, tal como se enviaron a
-  candidatos: valen como modelo de contenido y de tono.
-
-**Lo que no existe y no se puede inventar:** testimonios de candidatos, número de personas
-contratadas por el sistema, tiempos medios del proceso, logos de clientes, y cualquier métrica
-de resultados. El sistema todavía no ha pasado por su primer candidato real.
+- [Pantallas y contrato de datos](docs/02-QUE-VE-EL-CANDIDATO.md).
+- [Cobertura del rediseño](docs/03-ESTADO-DEL-REDISENO.md) y [casos de QA](docs/QA-DESPEGUE.md).
+- El maquetado de 17 pantallas queda como antecedente. El ejemplo de Inicio
+  es ilustrativo. Las métricas del catálogo proceden de la API. Evita presentar
+  ejemplos, testimonios o cifras de contratación como resultados sin verificar.
 
 ## Product Principles
 
 1. **El estado dice de quién se espera algo, y la pantalla tiene que decirlo primero.** Antes
-   que cualquier otra cosa, quien entra debe saber si le toca a él o no. Trece de dieciocho
-   estados son esperas: si se pintan igual que las acciones, el portal miente.
+   que cualquier otra cosa, quien entra debe saber si le toca a él o no. Se distinguen las tareas,
+   los periodos de espera y los resultados finales.
 
 2. **Nada se da por guardado hasta que el servidor lo confirma.** Vale para la respuesta de una
    pregunta y para cualquier indicador que diga que algo está a salvo. Se perdieron respuestas
    por no cumplir esto.
 
-3. **Lo mismo para todos.** El contenido y el recorrido no cambian según el puesto ni el nivel
-   de quien postula. Un texto que solo entiende un perfil concreto está mal escrito.
+3. **Lenguaje común, recorrido propio.** Muestra los nombres y el orden de
+   las etapas de la vacante con instrucciones que se entiendan en cualquier puesto.
 
-4. **No prometer lo que el sistema no cumple.** Si una evidencia no se puede enviar todavía,
-   no se finge un formulario. **El correo sí sale desde el 10/09/2026** —confirmado—, así que
-   «te avisaremos por correo» ya es cierto; pero la pantalla sigue sin tratarlo como la única
-   vía, porque un correo puede acabar en spam y «Mis procesos» tiene que bastar por sí solo.
+4. **Explicar lo disponible.** Si falta una tarea o una integración, presenta el
+   siguiente paso real. «Mis procesos» debe bastar para conocer el estado aunque
+   la persona tenga desactivados los avisos o no consulte el correo.
 
 5. **Lo interno se queda dentro, y «dentro» se mide desde la sesión del candidato.** El grupo de
    prioridad, las claves de las preguntas y la matriz de la simulación no llegan al portal. No
@@ -213,4 +185,5 @@ posterior. Dos sitios lo exigen de forma concreta: **ordenar los cinco pasos** d
 tiene que poder hacerse sin ratón, y **el cronómetro de la prueba** no puede ser la única
 señal de que queda poco tiempo.
 
-Sin auditoría formal contra un estándar mientras no lo pida nadie.
+El plan de QA incluye teclado, foco, ventanas pequeñas y movimiento reducido.
+Estas comprobaciones no constituyen una auditoría formal de accesibilidad.

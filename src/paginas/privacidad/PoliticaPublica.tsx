@@ -39,6 +39,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { consentimientoDeVacante, textosConsentimiento } from '@/api/portal'
 import { rutas } from '@/rutas'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './PoliticaPublica.module.css'
 
 /**
@@ -160,21 +161,21 @@ export function PoliticaPublica() {
 
   return (
     <div className={estilos.pagina}>
-      <header className={estilos.encabezado} data-seccion="Legal / Política de privacidad">
+      <Horizonte escena="refugio" variante="paso">
         {/*
-          Se llama distinto que `/privacidad` a proposito. Aquella se anuncia en
-          el pie como «Privacidad y tratamiento de datos» y es el panel de
-          acciones; esta es el documento. Con el mismo titulo, dos paginas con
-          acceso distinto se leerian como la misma y la de la sesion parecerian
-          un error.
-        */}
+            Se llama distinto que `/privacidad` a proposito. Aquella se anuncia en
+            el pie como «Privacidad y tratamiento de datos» y es el panel de
+            acciones; esta es el documento. Con el mismo titulo, dos paginas con
+            acceso distinto se leerian como la misma y la de la sesion parecerian
+            un error.
+          */}
         <h1 className={estilos.titular}>Política de privacidad</h1>
         <p className={estilos.bajada}>
           Qué datos te pedimos, para qué los usamos, quién más los ve y cómo pides que los
           borremos. Escrito para que se entienda; el texto que firmas, palabra por palabra,
           está al final.
         </p>
-      </header>
+      </Horizonte>
 
       <section className={estilos.seccion}>
         <h2>Quién responde por tus datos</h2>

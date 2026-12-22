@@ -1,8 +1,7 @@
 /*
  * El aviso flotante: «postulación retirada», «asistencia confirmada».
  *
- * Va en tinta sobre papel invertido y sin radio, como una etiqueta pegada. No
- * lleva el acento: no es algo que haya que hacer, es algo que ya pasó.
+ * El proveedor se monta junto al portal. El contexto de color viene del body.
  */
 
 .aviso {
@@ -12,6 +11,7 @@
   z-index: 110;
   max-width: min(24rem, calc(100vw - 2 * var(--e5)));
   background: var(--tinta);
+  border-radius: var(--radio-aviso, 0);
   color: var(--nube);
   padding: var(--e3) var(--e4);
   font-size: var(--t-apoyo);
@@ -28,6 +28,30 @@
 .aviso.visible {
   opacity: 1;
   transform: none;
+}
+
+:global(body:has([data-despegue])) .aviso {
+  background: var(--activo);
+  color: white;
+  border-radius: 18px;
+  box-shadow: var(--sombra-aviso);
+  padding: 15px 20px;
+  font: 510 15px/1.45 var(--fuente);
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
+  bottom: calc(var(--e4) + env(safe-area-inset-bottom, 0px));
+  transition-duration: 130ms;
+}
+
+:global(body:has([data-despegue])) .aviso.visible {
+  transition-duration: 190ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(body:has([data-despegue])) .aviso {
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {

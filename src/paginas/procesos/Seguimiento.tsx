@@ -1,22 +1,5 @@
-/**
- * El recorrido de una postulacion, tramo por tramo.
- *
- * Es la pieza que define el mundo del portal: un tramo por etapa del recorrido de
- * SU vacante, en fila y en su orden (V95), y **lo formado se queda formado**,
- * porque lo que el candidato ya demostro es suyo.
- * El estado de cada tramo se dice con el grosor y el relleno de su franja, no
- * con el color — el porque de cada forma esta en `Seguimiento.module.css`.
- *
- * La accion vive en el panel que cuelga del tramo abierto, y ese panel es el
- * unico coral de la pantalla: asi «donde estoy» y «que hago» son la misma
- * mirada. No va dentro del tramo porque un tramo mide una fraccion del ancho y
- * ahi no cabe ni el titulo.
- *
- * Aqui no hay fechas por etapa, y no es un olvido: la lista de postulaciones no
- * trae historial —eso solo llega en el detalle— y una fecha inventada seria
- * peor que ninguna.
- */
-
+/** Un hito por etapa de la vacante, en el orden del servidor. Solo el detalle conoce
+ * las fechas de entrada y el punto de cierre. La lista usa etiquetas breves. */
 import { Link } from 'react-router-dom'
 import type { MiPostulacion } from '@/api/tipos'
 import {
@@ -28,6 +11,8 @@ import {
   type Hito,
 } from '@/dominio/estados'
 import { describirAntiguedad, formatearFechaCorta } from '@/dominio/reloj'
+import { rutas } from '@/rutas'
+import { IconoFlechaDerecha, IconoReloj, IconoSello, IconoVisto, IconoInformacion } from '@/ui/Iconos'
 import estilos from './Seguimiento.module.css'
 
 /** Como suena cada estado de tramo para quien no ve la pantalla. */
@@ -66,9 +51,10 @@ interface Props {
   fechas?: Partial<Record<Etapa, string>>
   /** Donde se detuvo una postulacion terminada, si se sabe. */
   etapaDeCorte?: Etapa
+  compacto?: boolean
 }
 
-export function Seguimiento({ postulacion, fechas, etapaDeCorte }: Props) {
+export function Seguimiento({ postulacion, fechas, etapaDeCorte, compacto = false }: Props) {
   const hitos = recorridoDe(postulacion.estado, postulacion.etapas, etapaDeCorte)
   const momento = momentoDeLaEtapa(
     postulacion.estado,
@@ -85,17 +71,19 @@ export function Seguimiento({ postulacion, fechas, etapaDeCorte }: Props) {
   const enCurso = hitos.find((h) => h.paso === 'en_curso')
 
   return (
-    <div className={estilos.recorrido}>
+    <div className={estilos.recorrido} data-compacto={compacto}>
       {/* Tantos tramos como etapas tiene su vacante: llenan el ancho entre todos. */}
       <ol
         className={estilos.banda}
         role="list"
+        aria-label="Etapas de la postulación"
         style={{ ['--tramos' as string]: Math.max(hitos.length, 1) }}
       >
         {hitos.map((hito) => (
           <Tramo
             key={hito.clave}
             hito={hito}
+            compacto={compacto}
             esSiguiente={hito.clave === siguiente}
             fecha={fechas?.[hito.clave]}
             leToca={leToca}
@@ -111,103 +99,105 @@ export function Seguimiento({ postulacion, fechas, etapaDeCorte }: Props) {
       */}
       {enCurso && !final && leToca && momento.accion && (
         <div className={estilos.abierto}>
-          <h3 className={estilos.abiertoTitulo}>{momento.titulo}</h3>
-          <p className={estilos.abiertoAyuda}>{momento.ayuda}</p>
+          <div>
+            <h3>{momento.titulo}</h3>
+            <p>{momento.ayuda}</p>
+          </div>
           <div className={estilos.abiertoPie}>
-            <Link
-              className={estilos.accion}
-              to={momento.accion.destino(postulacion.uuid)}
-              data-rotulo={momento.accion.etiqueta}
-            >
-              {momento.accion.etiqueta}
+            <Link className={estilos.accion} to={momento.accion.destino(postulacion.uuid)}>
+              {momento.accion.etiqueta} <IconoFlechaDerecha tamano={18} />
             </Link>
             <span className={estilos.plazo}>
-              {describirAntiguedad(postulacion.diasSinCambio)}
+              <IconoReloj tamano={14} /> {describirAntiguedad(postulacion.diasSinCambio)}
             </span>
           </div>
         </div>
       )}
-
-      {enCurso && !final && !leToca && (
-        <div className={estilos.espera}>
-          <h3 className={estilos.esperaTitulo}>{momento.titulo}</h3>
-          <p className={estilos.esperaAyuda}>
-            {momento.ayuda} <b>No tienes que hacer nada.</b>
-          </p>
-        </div>
-      )}
+      {!compacto && !final && !leToca && <Espera postulacion={postulacion} />}
     </div>
   )
 }
 
-function Tramo({
-  hito,
-  esSiguiente,
-  fecha,
-  leToca,
-  final,
-}: {
+function Tramo({ hito, esSiguiente, fecha, leToca, final, compacto }: {
   hito: Hito
   esSiguiente: boolean
   fecha?: string
   leToca: boolean
   final: boolean
+  compacto: boolean
 }) {
   const enCurso = hito.paso === 'en_curso'
-  // Un tramo en curso que no le toca al candidato espera a otra persona: la
-  // banda se queda a medias, y sin boton.
-  /*
-   * ⚠️ **`cumplida` no tiene clase, y es correcto**: la franja maciza en tinta
-   * es el estado por defecto de `.franja::before`. Pero `estilos['cumplida']`
-   * devuelve `undefined` y la plantilla lo escribia literal, asi que el DOM
-   * llevaba `class="_tramo_1a2b3 undefined"`. Se filtra.
-   */
-  const forma = enCurso ? (leToca ? estilos.viva : estilos.esperando) : estilos[hito.paso]
-  const clases = [estilos.tramo, forma].filter(Boolean).join(' ')
-
   return (
-    <li className={clases}>
-      {/* La franja es decorativa para un lector de pantalla: su estado va en el
-          texto de abajo, no en la forma. */}
-      <span className={estilos.franja} aria-hidden="true" />
-
+    <li className={estilos.tramo} data-paso={hito.paso} aria-current={enCurso ? 'step' : undefined}>
+      <span className={estilos.punto} aria-hidden="true">
+        {hito.paso === 'cumplida' && <IconoVisto tamano={16} />}
+        {enCurso && !leToca && <IconoReloj tamano={16} />}
+      </span>
       <div>
-        <p className={estilos.nombre}>{QUE_PASA_EN[hito.clave] ?? hito.etiqueta}</p>
-
-        <span className={estilos.soloLectores}>{comoSeOye(hito.paso, leToca)}</span>
-
-        {hito.paso === 'cumplida' && (
-          <p className={estilos.detalle}>
-            {fecha ? (
-              <>
-                Superada el <time dateTime={fecha}>{formatearFechaCorta(fecha)}</time>
-              </>
-            ) : (
-              'Superada'
+        <p className={estilos.nombre}>{compacto ? hito.etiqueta : QUE_PASA_EN[hito.clave] ?? hito.etiqueta}</p>
+        <span className="solo-lectores">{comoSeOye(hito.paso, leToca)}</span>
+        {!compacto && (
+          <>
+            {fecha && (
+              <p className={estilos.detalle}>
+                <time dateTime={fecha}>{formatearFechaCorta(fecha)}</time>
+              </p>
             )}
-          </p>
-        )}
-
-        {/* En un proceso terminado no se anuncia lo que venia despues: decirle
-            a quien ya no continua que le esperaba una sesion de trabajo es
-            cruel y no sirve para nada. */}
-        {hito.paso === 'pendiente' && !final && esSiguiente && (
-          <p className={estilos.detalle}>{QUE_LE_ESPERA[hito.clave]}</p>
-        )}
-
-        {hito.paso === 'cortada' && (
-          <p className={estilos.detalle}>
-            {fecha ? (
-              <>
-                Llegaste el <time dateTime={fecha}>{formatearFechaCorta(fecha)}</time>. El
-                proceso terminó aquí.
-              </>
-            ) : (
-              'El proceso terminó en esta etapa.'
+            {hito.paso === 'pendiente' && !final && esSiguiente && (
+              <p className={estilos.detalle}>{QUE_LE_ESPERA[hito.clave]}</p>
             )}
-          </p>
+            {hito.paso === 'cortada' && <p className={estilos.detalle}>El proceso terminó aquí.</p>}
+          </>
         )}
       </div>
     </li>
+  )
+}
+
+export function Espera({ postulacion }: { postulacion: MiPostulacion }) {
+  const momento = momentoDeLaEtapa(
+    postulacion.estado, postulacion.instrumentoEtapaTecnica, postulacion.pruebaSinCompletar,
+  )
+  return (
+    <div className={estilos.espera}>
+      <IconoReloj tamano={22} />
+      <div>
+        <h3>{momento.titulo}</h3>
+        <p>{momento.ayuda} <b>No tienes que hacer nada.</b></p>
+      </div>
+    </div>
+  )
+}
+
+const COMO_TERMINO: Record<string, { titulo: string; texto: string; bien?: true }> = {
+  CONTRATADO: {
+    titulo: 'Te damos la bienvenida',
+    texto: 'La empresa te contrató. Abre el detalle para ver el resultado y tu recorrido.',
+    bien: true,
+  },
+  NO_CONTINUA: {
+    titulo: 'Gracias por participar',
+    texto:
+      'Tu postulación no continúa en esta ocasión. En el detalle puedes revisar tu recorrido y explorar otras vacantes.',
+  },
+  CERRADA: {
+    titulo: 'Esta postulación está cerrada',
+    texto:
+      'Terminó sin llegar a una decisión y ya no recibirás avisos de esta vacante. Cerrarla no elimina tus datos: eso se pide por separado.',
+  },
+}
+
+export function Cierre({ estado }: { estado: string }) {
+  const termino = COMO_TERMINO[estado]
+  if (!termino) return null
+  return (
+    <div className={estilos.cierre} data-bienvenida={termino.bien}>
+      {termino.bien ? <IconoSello tamano={26} /> : <IconoInformacion tamano={22} />}
+      <div>
+        <h3>{termino.titulo}</h3>
+        <p>{termino.texto}</p>
+        {!termino.bien && <Link to={rutas.vacantes()}>Ver las vacantes abiertas</Link>}
+      </div>
+    </div>
   )
 }

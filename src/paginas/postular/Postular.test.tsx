@@ -1,25 +1,7 @@
-/**
- * El permiso de tratamiento de datos, ahora sin casilla.
- *
- * Aqui habia una casilla obligatoria y se retiro: enviar la candidatura a una
- * empresa que la persona eligio, despues de leer quien la recibe, es el acto
- * afirmativo que la ley 29733 pide. Lo que sigue es lo que una edicion de estilo
- * puede llevarse por delante sin que nada deje de compilar:
- *
- *   1. **Que el aviso nombre a la empresa.** Sin eso, la persona envia su
- *      curriculum sin saber a quien. Es lo unico que la casilla aportaba de
- *      verdad, y por eso el aviso va pegado al boton y no al principio.
- *   2. **Que el enlace lleve al texto** que se esta a punto de firmar.
- *   3. **Que se siga mandando el permiso.** El backend guarda la firma a nombre
- *      de esa empresa, con el texto, la fecha y la IP: sin este dato no hay
- *      constancia, y la constancia es lo que NO se retiro.
- *   4. **Que la casilla no vuelva sola.**
- */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { ProveedorAvisos } from '@/ui/Avisos'
 import { Postular } from './Postular'
 
@@ -50,6 +32,11 @@ vi.mock('@/api/portal', () => ({
   },
 }))
 
+function Destino() {
+  const { state } = useLocation()
+  return <p>Mis procesos · {state?.postulacionEnviada}</p>
+}
+
 function montar() {
   const datos = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -60,6 +47,7 @@ function montar() {
         <MemoryRouter initialEntries={['/vacantes/7/postular']}>
           <Routes>
             <Route path="/vacantes/:vacanteId/postular" element={<Postular />} />
+            <Route path="/procesos" element={<Destino />} />
           </Routes>
         </MemoryRouter>
       </ProveedorAvisos>
@@ -100,20 +88,13 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('el permiso de tratamiento de datos', () => {
-  it('dice quién va a recibir la candidatura, justo encima del botón', async () => {
+  it('identifica al destinatario sin repetir los avisos del formulario', async () => {
     montar()
-    await screen.findByRole('button', { name: /enviar mi postulación/i })
-
-    // El nombre de la empresa es lo único que la casilla aportaba de verdad, y
-    // sigue ahí: sin él, la persona manda su currículum sin saber a quién.
-    const aviso = screen.getByText(/Al enviar,/)
-    expect(aviso.textContent).toContain('Clínica San Juan')
-    expect(aviso.textContent).toContain('quedará registrado tu permiso')
-
-    const enlace = screen.getByRole('link', { name: /política de privacidad/i })
-    // Con la vacante dentro: la política tiene que enseñar el texto de ESTA empresa,
-    // que puede haber publicado el suyo y entonces es el que se firma. Sin esto, el
-    // enlace llevaría al general y no habría dónde leer el de verdad.
+    await screen.findByRole('button', { name: 'Enviar mi postulación a Clínica San Juan' })
+    expect(screen.queryByText(/quedará registrado tu permiso|Guardamos ambas versiones|Si respondes «No»/i)).toBeNull()
+    expect(screen.getByText(/Ocultamos tu edad/i)).toBeTruthy()
+    const enlace = screen.getByRole('link', { name: /Clínica San Juan · Política de privacidad/i })
+    expect(enlace.getAttribute('target')).toBe('_blank')
     expect(enlace.getAttribute('href')).toBe(
       '/politica-de-privacidad?vacante=7#el-texto-que-aceptas',
     )
@@ -159,8 +140,46 @@ describe('el permiso de tratamiento de datos', () => {
     fireEvent.click(screen.getByRole('button', { name: /enviar mi postulación/i }))
 
     await waitFor(() =>
-      expect(screen.getByText(/Esta postulación se va a cerrar/i)).toBeTruthy(),
+      expect(screen.getByRole('dialog', { name: /Esta postulación se va a cerrar/i })).toBeTruthy(),
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Volver y revisar' }))
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'No' }))
     expect(enviados).toHaveLength(0)
+  })
+})
+
+describe('el avance de esta vacante', () => {
+  it('incluye los requisitos y dirige al primer campo pendiente de cada apartado', async () => {
+    montar()
+    const avance = await screen.findByRole('progressbar')
+    expect(avance.getAttribute('aria-valuemax')).toBe('3')
+    expect(avance.getAttribute('aria-valuenow')).toBe('0')
+    fireEvent.click(screen.getByRole('button', { name: 'Currículum, pendiente' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Buscar en mi equipo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Logro, pendiente' }))
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /cuéntalo/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Requisitos, pendiente' }))
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Sí' }))
+
+    await rellenarElFormulario()
+    expect(avance.getAttribute('aria-valuenow')).toBe('3')
+    expect(avance.closest('[data-listo]')?.getAttribute('data-listo')).toBe('true')
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }))
+    expect(avance.closest('[data-listo]')?.getAttribute('data-listo')).toBe('false')
+    expect(enviados).toHaveLength(0)
+  })
+
+  it('conserva los enlaces al plegar y confirma el envío al volver a Mis procesos', async () => {
+    montar()
+    await screen.findByRole('progressbar')
+    await rellenarElFormulario()
+    fireEvent.click(screen.getByText('Enlaces opcionales'))
+    fireEvent.change(screen.getByLabelText('Portafolio'), { target: { value: 'https://ejemplo.test/' } })
+    fireEvent.click(screen.getByText('Enlaces opcionales'))
+    expect(screen.getByText('1 enlace incluido')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /enviar mi postulación/i }))
+
+    expect(await screen.findByText('Mis procesos · uuid-de-prueba')).toBeTruthy()
+    expect(enviados[0]).toMatchObject({ portafolio: 'https://ejemplo.test/' })
   })
 })

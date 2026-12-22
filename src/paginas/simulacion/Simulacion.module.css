@@ -16,10 +16,6 @@
   composes: volver from '../../estilos/piezas.module.css';
 }
 
-.encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
 .titular {
   composes: titular from '../../estilos/pagina.module.css';
 }
@@ -59,8 +55,8 @@
   border-radius: var(--radio);
 }
 
-.fecha:hover {
-  border-color: var(--tinta2);
+@media (hover: hover) and (pointer: fine) {
+  .fecha:not(.llena, .elegida):hover { border-color: #95aad8; }
 }
 
 /*
@@ -191,6 +187,7 @@
   color: var(--tinta2);
 }
 
+.porCorreo b { display: block; color: var(--activo); margin-bottom: 4px; font-weight: 550; }
 .fallo {
   border: 1px solid var(--mal-regla);
   border-radius: var(--radio);
@@ -225,8 +222,7 @@
 }
 
 /*
- * Verde porque el sistema ya usa el verde para «hecho», y esto lo esta. El
- * circulo relleno lo dice tambien sin color.
+ * El texto y la marca de verificación se leen también sin color.
  */
 .asistira {
   flex: none;
@@ -242,12 +238,7 @@
   border-radius: var(--radio);
 }
 
-.asistira::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  background: var(--bien);
-}
+.asistira svg { stroke-width: 2; }
 
 .detalleSesion {
   flex: 1 1 100%;
@@ -278,11 +269,16 @@
 }
 
 .enlaceSesion {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-top: var(--e2);
+  gap: 8px;
   font-size: var(--t-prosa);
-  overflow-wrap: anywhere;
+  font-weight: 530;
+  color: var(--activo);
 }
+.enlaceSesion svg { flex: none; }
 
 /* ---------- La agenda de la sesión ---------- */
 
@@ -352,12 +348,31 @@
     padding: calc(var(--e4) - 1px);
   }
 
-  .enviar {
-    width: 100%;
-  }
+  .confirmar { flex-direction: column-reverse; align-items: stretch; }
+  .porCorreo { flex: none; }
+  .enviar { width: 100%; }
 
   .bloque,
   .confirmada {
     padding: var(--e4);
   }
+}
+
+.fecha, .confirmada, .bloque {
+  min-width: 0;
+  box-shadow: var(--sombra-tarjeta);
+  background: white;
+  border-color: var(--regla);
+}
+.fecha { transition: border-color 150ms ease, background-color 150ms ease; }
+.fecha .cuando { min-width: 0; }
+.fecha.elegida { box-shadow: 0 0 0 3px #05187f0d; }
+.fecha.elegida .dia, .cuandoGrande { color: var(--activo); }
+.confirmada, .bloque { padding: var(--aire-paso); border-radius: var(--radio-paso); }
+.asistira { padding: 7px 12px; background: var(--bien-bruma); color: var(--bien); border-radius: 30px; }
+.marca { border-radius: 50%; }
+@media (max-width: 580px) {
+  .fecha { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 9px 12px; }
+  .fecha .marca { align-self: start; margin-top: 3px; }
+  .fecha .plazas { grid-column: 2; justify-self: start; }
 }

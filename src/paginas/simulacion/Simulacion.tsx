@@ -10,7 +10,7 @@
  * sesion. Nada de esto se escribe a mano.
  */
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { inscribirse, miSesion, sesionesDisponibles } from '@/api/simulacion'
@@ -20,9 +20,17 @@ import { usePantallaAbierta } from '@/paginas/procesos/useVacanteRetirada'
 import { rutas } from '@/rutas'
 import { useAviso } from '@/ui/Avisos'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
+import { IconoAbrirFuera, IconoVisto } from '@/ui/Iconos'
 import { Vacio } from '@/ui/Vacio'
+import { useInicioDeEtapa } from '../unaPorPantalla/useInicioDeEtapa'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Simulacion.module.css'
 import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
+
+function lugarDeSesion({ lugar, modalidad }: { lugar: string | null; modalidad: string }) {
+  const tipo = modalidad === 'REMOTA' ? 'Remota' : modalidad === 'PRESENCIAL' ? 'Presencial' : modalidad
+  return [lugar, tipo].filter(Boolean).join(' · ')
+}
 
 export function Simulacion() {
   const { uuid = '' } = useParams()
@@ -46,6 +54,8 @@ export function Simulacion() {
   })
 
   const yaInscrito = inscripcion.isSuccess
+  const tituloConfirmacion = useRef<HTMLHeadingElement>(null)
+  useInicioDeEtapa(yaInscrito, tituloConfirmacion)
 
   const disponibles = useQuery({
     queryKey: ['sesiones', uuid],
@@ -88,20 +98,19 @@ export function Simulacion() {
 
   if (yaInscrito) {
     const s = inscripcion.data
-    const donde = [s.lugar, s.modalidad].filter(Boolean).join(' · ')
+    const donde = lugarDeSesion(s)
 
     return (
       <div className={estilos.pagina}>
-        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-          ← Volver a mi proceso
-        </Link>
-
-        <div className={estilos.encabezado} data-seccion={rotulo}>
-          <h1 className={estilos.titular}>Tu fecha está reservada.</h1>
+        <Horizonte variante="paso" escena="conversar">
+          <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+            ← Volver a mi proceso
+          </Link>
+          <h1 ref={tituloConfirmacion} tabIndex={-1} className={estilos.titular} data-seccion={rotulo}>Tu fecha está reservada.</h1>
           <p className={estilos.bajada}>
-            La simulación de trabajo es la cuarta etapa de tu proceso.
+            Revisa la hora y los datos de tu sesión de simulación.
           </p>
-        </div>
+        </Horizonte>
 
         {/*
           Sin acento: aqui ya no hay nada que hacer hasta el dia de la sesion, y
@@ -109,7 +118,7 @@ export function Simulacion() {
         */}
         <div className={estilos.confirmada}>
           <h2 className={estilos.cuandoGrande}>{formatearFechaLarga(s.fechaHora)}</h2>
-          <span className={estilos.asistira}>Asistencia confirmada</span>
+          <span className={estilos.asistira}><IconoVisto tamano={17} /> Asistencia confirmada</span>
           <p className={estilos.detalleSesion}>
             {donde ? `${donde} · ` : ''}
             {s.duracionMinutos} minutos
@@ -119,12 +128,13 @@ export function Simulacion() {
         <div className={`${estilos.bloque} ${estilos.hundido}`}>
           <h2 className={estilos.tituloBloque}>Qué llevar</h2>
           <p className={estilos.textoBloque}>
-            Tu documento de identidad y tu computadora con cargador. Llega diez minutos
-            antes.
+            {s.modalidad === 'REMOTA'
+              ? 'Ten a mano tu documento de identidad. Comprueba tu conexión y entra diez minutos antes.'
+              : 'Tu documento de identidad y tu computadora con cargador. Llega diez minutos antes.'}
           </p>
           {s.enlace && (
             <a className={estilos.enlaceSesion} href={s.enlace} target="_blank" rel="noreferrer">
-              {s.enlace}
+              Abrir enlace de la sesión <IconoAbrirFuera tamano={16} />
             </a>
           )}
         </div>
@@ -169,21 +179,22 @@ export function Simulacion() {
 
   if (retirada === 'retirada') return <VacanteRetirada />
 
-  // ---------- Todavia tiene que elegir ----------
+  // La lista puede cambiar mientras la persona decide. Se confirma únicamente una
+  // fecha que sigue disponible y coincide con la que tiene a la vista.
+  const seleccion = disponibles.data?.find((s) => s.id === elegida && s.plazasLibres > 0)
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-        ← Volver a mi proceso
-      </Link>
-
-      <div className={estilos.encabezado} data-seccion={rotulo}>
-        <h1 className={estilos.titular}>Elige tu fecha.</h1>
+      <Horizonte variante="paso" escena="conversar">
+        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+          ← Volver a mi proceso
+        </Link>
+        <h1 className={estilos.titular} data-seccion={rotulo}>Elige tu fecha.</h1>
         <p className={estilos.bajada}>
           La simulación de trabajo es una sesión grupal, y trabajarás en tu propia pantalla
           dentro del sistema.
         </p>
-      </div>
+      </Horizonte>
 
       {(disponibles.isPending || (disponibles.isError && retirada === 'comprobando')) && (
         <Cargando que="Buscando fechas disponibles…" />
@@ -203,11 +214,11 @@ export function Simulacion() {
           </Vacio>
         ) : (
           <>
-            <div className={estilos.fechas}>
+            <div className={estilos.fechas} role="radiogroup" aria-label="Fechas de simulación">
               {disponibles.data.map((s) => {
                 const llena = s.plazasLibres <= 0
-                const marcada = elegida === s.id
-                const donde = [s.lugar, s.modalidad].filter(Boolean).join(' · ')
+                const marcada = seleccion?.id === s.id
+                const donde = lugarDeSesion(s)
                 return (
                   <label
                     className={[
@@ -224,7 +235,7 @@ export function Simulacion() {
                       type="radio"
                       name="fecha"
                       checked={marcada}
-                      disabled={llena}
+                      disabled={llena || inscripcionNueva.isPending}
                       onChange={() => {
                         setElegida(s.id)
                         setFallo(null)
@@ -264,17 +275,22 @@ export function Simulacion() {
               <button
                 className={estilos.enviar}
                 type="button"
-                disabled={elegida === null || inscripcionNueva.isPending}
+                disabled={!seleccion || inscripcionNueva.isPending}
+                aria-describedby="fecha-a-confirmar"
                 onClick={() => {
-                  if (elegida === null) return
-                  inscripcionNueva.mutate(elegida)
+                  if (seleccion) inscripcionNueva.mutate(seleccion.id)
                 }}
                 data-rotulo={inscripcionNueva.isPending ? 'Confirmando…' : 'Confirmar asistencia'}
               >
                 {inscripcionNueva.isPending ? 'Confirmando…' : 'Confirmar asistencia'}
               </button>
-              <span className={estilos.porCorreo}>
-                Te llegará un correo con la confirmación. Para cambiar la fecha después
+              <span className={estilos.porCorreo} id="fecha-a-confirmar">
+                <b>
+                  {seleccion
+                    ? formatearFechaLarga(seleccion.fechaHora)
+                    : elegida === null ? 'Elige una fecha para confirmar.' : 'Esta fecha ya no tiene cupo. Elige otra.'}
+                </b>
+                Recibirás la confirmación por correo. Para cambiar de fecha después,
                 tendrás que escribirle al equipo.
               </span>
             </div>

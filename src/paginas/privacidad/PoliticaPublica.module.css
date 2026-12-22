@@ -15,10 +15,6 @@
   composes: hojaProsa from '../../estilos/pagina.module.css';
 }
 
-.encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
 .titular {
   composes: titular from '../../estilos/pagina.module.css';
 }
@@ -196,3 +192,21 @@
   line-height: 1.5;
   color: var(--tinta2);
 }
+
+.pagina .seccion {
+  background: white;
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  padding: var(--aire-paso);
+  box-shadow: var(--sombra-tarjeta);
+  margin-top: 20px;
+}
+.seccion h2 { font-size: clamp(20px, 2vw, 24px); margin-bottom: 16px; }
+.seccion :is(li,p) { max-width: 68ch; }
+.seccion > :last-child { margin-bottom: 0; }
+.tablaEnvoltorio { border-radius: 12px; border: 1px solid var(--regla); }
+.tabla thead th { background: var(--nube-hundida); color: var(--activo); border-bottom-width: 1px; }
+.tabla tr:last-child td, .tabla tbody tr:last-child th { border-bottom: none; }
+.textoLegal { background: #fbfcff; }
+.seccion .literal { font-size: 15px; }
+.contacto { padding: var(--aire-paso); }

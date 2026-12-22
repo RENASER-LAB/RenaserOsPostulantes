@@ -21,17 +21,20 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { verPostulacion } from '@/api/portal'
+import { numeroDeEtapa, rotuloDeEtapa } from '@/dominio/estados'
+import { IconoDesplegar, IconoSobre } from '@/ui/Iconos'
 import { rutas } from '@/rutas'
 import { esPuertaCerrada } from '@/paginas/procesos/useVacanteRetirada'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Decision.module.css'
 
 const CORREO = 'talento@renaser.pe'
 
 const QUE_PASA_DESPUES = [
-  'El equipo lee lo que mandes.',
-  'Si con eso basta, cierran la decisión.',
-  'Si queda algo, te preguntan una vez más — y solo una.',
+  'El equipo revisa tu respuesta.',
+  'Si resuelve la duda, toma una decisión.',
+  'Si hace falta, puede pedirte una última aclaración.',
 ]
 
 export function Decision() {
@@ -51,56 +54,58 @@ export function Decision() {
     return <Fallo error={consulta.error} reintentar={() => void consulta.refetch()} />
   }
 
-  const vacante = consulta.data.resumen.vacante
+  const { vacante, etapas } = consulta.data.resumen
+  const rotulo = rotuloDeEtapa(numeroDeEtapa('DECISION', etapas), 'Decisión')
   const asunto = encodeURIComponent(`Evidencia adicional · ${vacante}`)
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-        ← Volver a mi proceso
-      </Link>
-
-      {/* Sin coral: la pantalla ya pinta ambar mas abajo, y dos colores no
-          marcan el doble. Lo que separa esto del resto es el titular. */}
+      <Horizonte variante="paso" escena="faro">
+        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+          ← Volver a mi proceso
+        </Link>
+        <h1 className={estilos.titulo} data-seccion={rotulo}>Una pregunta más sobre tu postulación</h1>
+        <p>{vacante}</p>
+      </Horizonte>
       <section className={estilos.cabeza}>
-        <span className={estilos.eti}>Decisión · te pedimos una cosa más</span>
-        <h1 className={estilos.titulo}>Queremos resolver una duda antes de decidir.</h1>
         <p className={estilos.explicacion}>
-          Llegaste al final del proceso para <b>{vacante}</b>. Antes de cerrarlo hay un
-          punto que queremos ver mejor. <b>No es un rechazo</b>: si no nos interesaras, no
-          te lo pediríamos.
+          <b>Revisa tu correo.</b> El equipo quiere aclarar un punto antes de decidir.
+          Responde al mensaje que recibiste o escríbenos si no lo encuentras.
         </p>
         <a
           className={estilos.escribir}
           href={`mailto:${CORREO}?subject=${asunto}`}
-          data-rotulo="Escribirle al equipo"
         >
-          Escribirle al equipo
+          <IconoSobre tamano={19} /> Escribirle al equipo
         </a>
       </section>
 
       <div className={estilos.reparto}>
         <div className={estilos.columna}>
           <section className={estilos.bloque}>
-            <h2 className={estilos.tituloBloque}>Lo que necesitamos ver</h2>
+            <h2 className={estilos.tituloBloque}>Cómo responder</h2>
             <p className={estilos.texto}>
-              La duda concreta te la escribe por correo el equipo que llevó tu proceso,
-              con sus palabras y diciendo por qué. No la redacta un sistema.
+              En el mensaje encontrarás la pregunta y por qué es importante para el puesto.
+              Cuenta qué hiciste y cuál fue el resultado. Si ayuda, adjunta un documento,
+              una captura o un enlace.
             </p>
             <p className={estilos.texto}>
-              Si no te ha llegado o no la encuentras, escríbenos y te la repetimos.
+              Por ahora recibimos tu respuesta por correo. Si no encuentras el mensaje,
+              indica el nombre del puesto al escribir a
             </p>
             <a className={estilos.correo} href={`mailto:${CORREO}?subject=${asunto}`}>
               {CORREO}
             </a>
           </section>
 
-          <section className={estilos.bloque}>
-            <h2 className={estilos.tituloBloque}>Tu respuesta</h2>
+          <details className={estilos.vistaPrevia}>
+            <summary>
+              <span>Formulario del portal <small>Aún no disponible</small></span>
+              <IconoDesplegar />
+            </summary>
 
             <p className={estilos.todaviaNo} id="por-que-no-envia" role="status">
-              Todavía no puedes mandarla desde el portal: estamos terminando esta parte.
-              Por ahora respóndenos por correo y queda igual de registrada.
+              Este formulario es una vista previa. Envía tu respuesta por correo.
             </p>
 
             {/*
@@ -160,16 +165,16 @@ export function Decision() {
                 Enviar respuesta
               </button>
             </div>
-          </section>
+          </details>
         </div>
 
         <aside className={estilos.columna}>
           <section className={`${estilos.bloque} ${estilos.hundido}`}>
             <h2 className={estilos.tituloBloque}>Qué pasa después</h2>
-            <ol className={estilos.pasos}>
+            <ol className={estilos.pasos} role="list">
               {QUE_PASA_DESPUES.map((paso, i) => (
                 <li className={estilos.paso} key={paso}>
-                  <b className={estilos.numeroPaso}>{i + 1}.</b>
+                  <b className={estilos.numeroPaso} aria-hidden="true">{i + 1}</b>
                   {paso}
                 </li>
               ))}

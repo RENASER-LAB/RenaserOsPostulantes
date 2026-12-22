@@ -162,6 +162,12 @@
   animation: cajaEntra 220ms var(--salida) both;
 }
 
+/* Las guías del panel lateral usan coordenadas de la ventana. Animar el
+   transform del panel las desplaza una segunda vez, incluso al terminar. */
+:global(html:not(.mundo-panel)) .caja:where(.cajaLateral) {
+  animation-name: fondoEntra;
+}
+
 :global(html:not(.mundo-panel)) .fondo {
   animation: fondoEntra 200ms var(--curva-control) both;
 }
@@ -192,4 +198,47 @@
   :global(html:not(.mundo-panel)) .fondo {
     animation: none;
   }
+}
+
+:global(body:has([data-despegue])) .caja:not(.cajaLateral) {
+  border-color: var(--regla);
+  max-height: min(88dvh, 52rem);
+  overflow: hidden;
+  border-radius: var(--radio-paso);
+}
+:global(body:has([data-despegue])) .titulo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 555 clamp(20px, 2vw, 24px)/1.22 var(--fuente);
+  letter-spacing: -.032em;
+}
+:global(body:has([data-despegue])) .cuerpo {
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+:global(body:has([data-despegue])) .cerrar {
+  border-radius: 50%;
+  background: var(--nube-hundida);
+  color: var(--activo);
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(body:has([data-despegue])) .cerrar:hover { background: #e4ebff; }
+}
+@media (max-width: 640px) {
+  /* La hoja ocupa la ventana. El desplazamiento de centrado del diálogo
+     de escritorio la empujaría fuera de la pantalla en el primer fotograma. */
+  :global(body:has([data-despegue])) .caja.cajaCompleta:not(.cajaLateral) {
+    max-height: 100dvh;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+    animation-name: fondoEntra;
+  }
+  :global(body:has([data-despegue])) .pie { gap: 8px; }
+}
+@media (max-width: 385px) {
+  :global(body:has([data-despegue])) .pie > button { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(body:has([data-despegue])) .cerrar:active { transform: none; }
+  :global(body:has([data-despegue])) .caja.cajaCompleta:not(.cajaLateral) { animation: none; }
 }

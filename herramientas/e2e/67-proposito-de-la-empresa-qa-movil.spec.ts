@@ -185,13 +185,15 @@ test('AC-16: con todos los datos el bloque cabe a lo ancho, el video ocupa el an
   // Al final de la página, la barra fija de «Postular» no tapa el último enlace ni «Ver perfil…».
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForTimeout(300)
-  const postular = page.getByRole('link', { name: /postular/i }).last()
-  await expect(postular).toBeVisible()
+  const postular = page.getByRole('link', { name: 'Postular a este puesto' })
+  await expect(postular).toBeInViewport({ ratio: 1 })
   const cajaPostular = await caja(postular)
   const ultimo = await caja(enlaces.last())
   const verPerfil = await caja(bloque.getByRole('link', { name: `Ver perfil de ${NOMBRE_LARGO} →` }))
   expect(ultimo.y + ultimo.height).toBeLessThanOrEqual(cajaPostular.y)
   expect(verPerfil.y + verPerfil.height).toBeLessThanOrEqual(cajaPostular.y)
+  const pie = await caja(page.getByRole('contentinfo').getByRole('link').last())
+  expect(pie.y + pie.height).toBeLessThanOrEqual(cajaPostular.y)
   expect(pedidas).toEqual([])
   await evidencia(page, 'movil-vacante-completa')
 
@@ -232,7 +234,8 @@ test('AC-27 en el teléfono: el perfil con portada y logo va en una columna, la 
   await expect(logo).toBeVisible()
   expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
   const cajaPortada = await caja(portada)
-  expect(Math.abs(cajaPortada.height - 120)).toBeLessThanOrEqual(2)
+  // La portada ocupa la cabecera móvil de Despegue.
+  expect(Math.abs(cajaPortada.height - 163)).toBeLessThanOrEqual(2)
   expect(cajaPortada.x).toBeLessThanOrEqual(1)
   expect(cajaPortada.width).toBeGreaterThanOrEqual(388)
   await expect(page.getByText('Consultoría de talento · 11–50 colaboradores · Fundada en 2019')).toBeVisible()

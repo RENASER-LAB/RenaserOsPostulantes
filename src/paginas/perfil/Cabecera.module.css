@@ -1,590 +1,187 @@
-/*
- * La cabecera de identidad del perfil.
- *
- * ⚠️ **La portada no lleva texto encima.** Es la regla del canto: el color vive
- * en el borde y el campo donde se lee se queda en nube. El nombre va debajo,
- * sobre blanco, donde su contraste no depende de la imagen que suba nadie.
- *
- * ⚠️ **Aquí no hay violeta.** El acento significa «te toca a ti» y en esta
- * pantalla lo tiene el panel de datos por revisar. «Editar perfil» es un botón
- * secundario, y lo es a propósito: no es la acción que le toca a nadie.
- */
-
-.cabecera {
-  margin-top: var(--e4);
-}
-
-/* ---------- La portada ---------- */
-
-.zonaPortada {
-  position: relative;
-}
-
-/*
- * A sangre en el móvil y con las esquinas del bloque en escritorio.
- *
- * Los márgenes negativos son los del carril de la página: la portada rompe el
- * ancho de lectura porque es lo único de la pantalla que puede hacerlo sin
- * dejar una línea de prosa de dos metros.
- */
-/*
- * La banda de identidad de la cabecera.
- *
- * ⚠️ **Los cinco fondos eran del espectro del canto y se repintaron el
- * 10/09/2026.** Al retargetear los tokens, cuatro de las cinco opciones se
- * volvieron tonos del mismo coral —la galeria dejo de ofrecer colores
- * distintos— y una era exactamente `--activo-regla`, o sea que el candidato
- * podia ponerse de fondo el color que significa «te toca a ti».
- *
- * Ahora son cinco neutros que se distinguen por temperatura y profundidad, no
- * por tono: ninguno puede confundirse con el coral ni con el semaforo.
- *
- * **Un solo degradado y cinco lineas.** Antes eran cinco degradados de cinco
- * lineas cada uno, identicos salvo el token. Cada opcion aporta `--tono-base` y
- * la forma vive aqui.
- */
-.portada {
-  height: 168px;
-  border-radius: var(--radio) var(--radio) 0 0;
-  background-color: var(--nube-hundida);
-  background-size: cover;
-  background-position: center;
-}
-
-/*
- * El lavado: la base se abre hacia el cielo. Nunca sale a fondo pleno — es la
- * banda de un perfil, no una pieza que reclame nada.
- */
-.portada-CANTO_MENTA,
-.portada-CANTO_AQUA,
-.portada-CANTO_ROSA,
-.portada-CANTO_VIOLETA,
-.portada-BRUMA {
-  background-image: linear-gradient(
-    115deg,
-    color-mix(in oklab, var(--tono-base) 38%, var(--cielo)) 0%,
-    color-mix(in oklab, var(--tono-base) 16%, var(--cielo)) 45%,
-    var(--cielo) 100%
-  );
-}
-
-/*
- * Las cinco bases. Son mas oscuras de lo que parece la banda **a proposito**:
- * el disco de las iniciales sale del mismo token y ahi el blanco tiene que
- * aguantar 4,5:1. Medidos contra blanco: arena 5,78:1, pizarra 5,85:1,
- * humo 5,33:1, carbon 8,86:1.
- */
+/* Los tonos corresponden al catálogo de portadas que ya guarda la cuenta. */
 .portada-CANTO_MENTA {
-  --tono-base: #6f6455;
+  --cielo-portada: linear-gradient(110deg, #fffaf4, #ffe1ca);
+  --filtro-portada: sepia(.65) saturate(1.45);
+  --muestra: #d2a475;
 }
-
-.portada-CANTO_AQUA {
-  --tono-base: #5b6672;
-}
-
+.portada-CANTO_AQUA { --muestra: #647ebc; }
 .portada-CANTO_ROSA {
-  --tono-base: #6b6b6b;
+  --cielo-portada: linear-gradient(110deg, #fbfbfe, #dddde9);
+  --filtro-portada: grayscale(.72) brightness(1.1);
+  --muestra: #9094a6;
 }
-
 .portada-CANTO_VIOLETA {
-  --tono-base: #4a4a4a;
+  --cielo-portada: linear-gradient(110deg, #f6f7fa, #b0bacc);
+  --filtro-portada: grayscale(.78) contrast(1.18) brightness(.76);
+  --muestra: #364462;
 }
-
 .portada-BRUMA {
-  --tono-base: var(--regla2);
+  --cielo-portada: linear-gradient(110deg, #f6faff, #dfefff);
+  --filtro-portada: saturate(.8) brightness(1.12);
+  --muestra: #a0c7e8;
 }
-
-@media (max-width: 700px) {
-  .portada {
-    height: 120px;
-    border-radius: 0;
-    /* La que declara `.pagina`, no un número copiado: ver el comentario de allí. */
-    margin-inline: calc(var(--margen-de-la-pagina) * -1);
-  }
+.cabecera { --lado: 114px; }
+.zonaPortada { position: relative; }
+.volver {
+  composes: texto from './BasePerfil.module.css';
+  margin: -15px 0 4px;
+  --tamano-boton: 14px;
+  padding-inline: 0;
 }
-
-/*
- * Los cinco fondos de la casa.
- *
- * Cada uno es su tono del espectro difuminándose hacia la bruma. ⚠️ **Van
- * difusos y sin tramos a propósito**: el mismo gradiente, escalonado, es el que
- * dibuja el avance por etapas en «Mis procesos», y repetirlo aquí sugeriría un
- * progreso que en el perfil no existe.
- */
-.botonPortada {
-  position: absolute;
-  right: var(--e4);
-  bottom: var(--e4);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  /* 44, como todos los controles del sistema. Encoger los que van sobre la
-     portada era la tentación —se ven más ligeros— y son justo los que se pulsan
-     con el pulgar sobre una imagen, sin nada alrededor que perdone el fallo. */
-  min-height: 44px;
-  padding: 0 var(--e4);
-  border: 1px solid var(--regla2);
-  border-radius: var(--radio-control);
-  /* Empañado, no macizo: la banda se sigue viendo detrás y el texto conserva su
-     fondo. Es el mismo material que la cabecera del armazón. */
-  background: rgb(255 255 255 / 0.82);
-  backdrop-filter: blur(12px) saturate(1.3);
+.volver svg { transform: rotate(180deg); }
+.cabecera .tituloCuenta {
   color: var(--tinta);
-  font-size: var(--t-menor);
-  cursor: pointer;
-  transition: background 0.15s var(--salida);
+  font: 530 clamp(37px, 3.5vw, 50px)/1.08 var(--fuente);
+  letter-spacing: -.05em;
+  margin: 0 0 36px;
 }
-
-@supports not (backdrop-filter: blur(1px)) {
-  .botonPortada {
-    background: var(--nube);
-  }
-}
-
-.botonPortada:hover {
-  background: var(--nube);
-}
-
-.menuPortada {
+.tituloCuenta span { color: var(--activo); }
+.controles {
   position: absolute;
-  right: var(--e4);
-  top: calc(100% + var(--e2));
-  z-index: 5;
-  /* Nunca más ancho que la pantalla menos sus dos márgenes: con las muestras a
-     44px de alto la fila mide 312, que en un teléfono de 375 cabía por trece
-     píxeles. Un idioma más largo o una muestra más y se salía. */
-  max-width: calc(100vw - var(--e6));
-  padding: var(--e4);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  background: var(--nube);
-  box-shadow: var(--sombra-aviso);
-}
-
-.tituloMenu {
-  margin: 0 0 var(--e3);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-}
-
-.galeria {
+  inset-inline: 0;
+  width: var(--ancho-util);
+  margin: 0 auto;
+  bottom: 40px;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2);
-  margin: 0 0 var(--e4);
-  padding: 0;
-  list-style: none;
+  justify-content: flex-end;
+  pointer-events: none;
 }
-
-.muestra {
-  width: 56px;
-  height: 44px;
-  border: 2px solid transparent;
-  border-radius: var(--radio-menor);
-  background-size: cover;
-  cursor: pointer;
-  transition: transform 0.15s var(--salida);
+.controles > * { pointer-events: auto; }
+.botonPortada {
+  composes: secundario from './BasePerfil.module.css';
+  border-color: transparent;
+  background: #fffffff2;
+  box-shadow: 0 3px 12px #0919521a;
+  --tamano-boton: 14px;
 }
-
-.muestra:hover {
-  transform: translateY(-2px);
-}
-
-/*
- * La elegida se marca con el contorno de tinta, no con el acento: cuál fondo
- * tienes puesto no es una acción pendiente.
- */
-.muestraElegida {
-  border-color: var(--tinta);
-}
-
-.accionesPortada {
-  display: flex;
-  gap: var(--e2);
-}
-
-/* Se aplica en el JSX: `composes` no vale en `.accionesPortada button`. */
-.accionMenor {
-  composes: secundario from '../../estilos/piezas.module.css';
-  padding: 0 var(--e4);
-  font-size: var(--t-menor);
-}
-
-/* ---------- La identidad ---------- */
-
 .identidad {
-  display: flex;
-  gap: var(--e5);
-  padding: 0 var(--e5) var(--e5);
-  border: 1px solid var(--regla);
-  border-top: none;
-  border-radius: 0 0 var(--radio) var(--radio);
-  background: var(--nube);
+  composes: tarjeta from './BasePerfil.module.css';
+  display: grid;
+  grid-template-columns: var(--lado) minmax(0, 1fr);
+  gap: 24px;
+  position: relative;
+  width: var(--ancho-util);
+  margin: -22px auto 0;
+  padding-top: 24px;
 }
-
-@media (max-width: 700px) {
-  .identidad {
-    flex-direction: column;
-    gap: var(--e3);
-    padding: 0 0 var(--e4);
-    border: none;
-    border-radius: 0;
-    background: transparent;
-  }
-}
-
-/* ---------- La foto ---------- */
-
 .zonaFoto {
   position: relative;
-  flex: none;
-  /* Sin esto la caja se estira a lo alto de la fila —es un flex— y el botón de la
-     cámara, que se ancla a su borde inferior, aparecía a la altura de los enlaces
-     en vez de sobre el disco. */
-  align-self: flex-start;
-  /* Sube sobre la portada: es lo que ata las dos piezas en una sola cabecera. */
-  margin-top: -48px;
+  width: var(--lado);
+  height: var(--lado);
+  margin-top: -54px;
 }
-
 .disco {
-  width: 128px;
-  height: 128px;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  border: 4px solid var(--nube);
   border-radius: 50%;
-  box-shadow: var(--sombra-nube);
-}
-
-@media (max-width: 700px) {
-  .zonaFoto {
-    margin-top: -40px;
-  }
-
-  .disco {
-    width: 96px;
-    height: 96px;
-  }
-}
-
-.imagen {
-  width: 100%;
   height: 100%;
-  object-fit: cover;
+  overflow: hidden;
+  box-shadow: 0 0 0 5px white, 0 6px 18px #11257417;
+  background: linear-gradient(135deg, #3e58be, var(--activo) 85%);
 }
-
-/*
- * Las iniciales de quien no tiene foto. Los cuatro tonos son del espectro del
- * canto y **no significan nada**: es identidad, no estado. Por eso puede tocar
- * cualquiera y por eso el texto va en blanco sobre un tono que aguanta 4,5:1.
- */
-.iniciales {
-  font-size: var(--t-cifra);
-  font-weight: 550;
-  letter-spacing: -0.02em;
-  color: var(--tinta-invertida);
-}
-
-/*
- * El disco de las iniciales, con el tono de la portada elegida.
- *
- * **Un solo degradado y cuatro lineas**, como la banda. La base es la misma que
- * la de la portada —de ahi que sean tonos medios y no lavados—: aqui el blanco
- * de las iniciales tiene que aguantar 4,5:1 sobre TODO el disco, no solo sobre
- * su lado claro, y por eso el extremo oscuro se saca del token mezclando hacia
- * la tinta plena.
- */
-.tono-menta,
-.tono-aqua,
-.tono-rosa,
-.tono-violeta {
-  background: linear-gradient(
-    140deg,
-    var(--tono-base),
-    color-mix(in oklab, var(--tono-base) 78%, var(--tinta-pulsado))
-  );
-}
-
-.tono-menta {
-  --tono-base: #6f6455;
-}
-
-.tono-aqua {
-  --tono-base: #5b6672;
-}
-
-.tono-rosa {
-  --tono-base: #6b6b6b;
-}
-
-.tono-violeta {
-  --tono-base: #4a4a4a;
-}
-
+.imagen { width: 100%; height: 100%; object-fit: cover; }
+.iniciales { font: 560 calc(var(--lado) * .36)/1 var(--fuente); color: white; letter-spacing: -.05em; }
 .botonFoto {
+  composes: secundario from './BasePerfil.module.css';
   position: absolute;
-  right: 0;
-  bottom: 4px;
-  display: grid;
-  place-items: center;
-  /* El disco de la cámara: 44 también. Es el que abre «añade tu foto», y en un
-     teléfono cae encima del avatar, donde fallar el toque abre otra cosa. */
+  bottom: -5px;
+  right: -5px;
   width: 44px;
-  height: 44px;
-  border: 1px solid var(--regla2);
-  border-radius: 50%;
-  background: var(--nube);
-  color: var(--tinta);
-  cursor: pointer;
-  box-shadow: var(--sombra-nube);
-  transition: background 0.15s var(--salida);
+  padding: 0;
+  border: 3px solid white;
+  box-shadow: 0 2px 9px #13296720;
+  background: #ebf1ff;
 }
-
-.botonFoto:hover:not(:disabled) {
-  background: var(--nube-hundida);
-}
-
-.botonFoto:disabled {
-  color: var(--tinta3);
-  cursor: default;
-}
-
-.menuFoto {
+.botonFoto[aria-expanded=true], .botonPortada[aria-expanded=true] { color: white; background: var(--activo); }
+.menuPortada, .menuFoto {
   position: absolute;
-  left: 0;
-  top: calc(100% + var(--e2));
   z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-  width: 15rem;
-  padding: var(--e4);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  background: var(--nube);
-  box-shadow: var(--sombra-aviso);
+  width: min(340px, var(--ancho-util));
+  padding: 19px;
+  border-radius: 19px;
+  border: var(--borde-tarjeta);
+  background: white;
+  box-shadow: 0 16px 50px -10px #0f215d35, 0 2px 6px #05187f0d;
 }
-
-.accionFoto {
-  composes: secundario from '../../estilos/piezas.module.css';
-  justify-content: flex-start;
-  font-size: var(--t-apoyo);
+.menuPortada { top: calc(100% + 8px); right: 0; transform-origin: top right; width: min(340px, 100%); }
+.menuFoto { left: 0; top: calc(100% + 13px); width: min(300px, 100vw - 88px); transform-origin: 30% top; }
+.cabecera .tituloMenu { margin: 0 0 12px; font-size: 17px; font-weight: 570; }
+.galeria { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px; list-style: none; padding: 0; margin: 0; }
+.muestra {
+  width: 100%;
+  height: 46px;
+  display: block;
+  background: linear-gradient(145deg, #ffffffc9, transparent 60%), var(--muestra);
+  border: 2px solid white;
+  border-radius: 12px;
+  cursor: pointer;
 }
-
-.pistaFoto {
+.muestraElegida { box-shadow: 0 0 0 2px var(--activo); }
+.accionesPortada { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 14px; }
+.accionMenor, .accionFoto { composes: texto from './BasePerfil.module.css'; }
+.accionFoto { width: 100%; justify-content: start; }
+.menuFoto .pistaFoto { font-size: 14px; line-height: 1.5; color: var(--tinta2); margin: 8px; }
+.entradaOculta, .soloLectores { composes: oculto from './BasePerfil.module.css'; }
+.datos { min-width: 0; }
+.nombreYAccion { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+:root .cabecera .nombre {
+  font: 560 clamp(27px, 2.6vw, 36px)/1.15 var(--fuente);
+  letter-spacing: -.044em;
   margin: 0;
-  font-size: var(--t-menor);
-  line-height: 1.45;
-  color: var(--tinta3);
+  text-wrap: balance;
 }
-
-.entradaOculta {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.editar { composes: primario from './BasePerfil.module.css'; flex: none; gap: 8px; }
+.cabecera .titular { font-size: clamp(17px, 1.5vw, 20px); letter-spacing: -.02em; margin: 3px 0 0; color: var(--tinta2); line-height: 1.42; }
+.senas, .enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
   padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  margin: 14px 0 0;
+  list-style: none;
+  color: var(--tinta2);
+  font-size: 15px;
 }
-
-/* ---------- Los datos ---------- */
-
-.datos {
-  flex: 1;
-  min-width: 0;
-  padding-top: var(--e4);
+.senas:empty { display: none; }
+.senas li, .enlaces a, .lineaResenas a { display: inline-flex; align-items: center; gap: 7px; }
+.senas svg, .punto { color: var(--activo); flex: none; }
+.punto { height: 8px; width: 8px; border-radius: 50%; background: #168367; box-shadow: 0 0 0 3px #e2f6f1; }
+.enlaces { margin: 7px 0 -10px; gap: 0 20px; }
+.enlaces a, .lineaResenas a { min-height: 42px; text-decoration: none; color: var(--activo); font-size: 15px; font-weight: 540; }
+.lineaResenas svg { color: #b46d14; }
+@media (hover: hover) and (pointer: fine) {
+  .cabecera :is(.volver, .enlaces a, .lineaResenas a):hover { text-decoration: underline; text-underline-offset: 4px; }
+  .muestra:not(.muestraElegida):hover { box-shadow: 0 0 0 2px #c5d2ee; }
+  .cabecera :is(.botonFoto, .botonPortada):hover { color: var(--activo); background: #f4f7ff; }
 }
-
+@media (prefers-reduced-motion: no-preference) {
+  .muestra:not(:focus-visible) { transition: box-shadow 150ms ease, transform 140ms var(--salida); }
+  .muestra:active:not(:focus-visible) { transform: scale(.97); }
+  :is(.botonFoto, .botonPortada):not(:focus-visible) + :is(.menuFoto, .menuPortada) {
+    animation: abrir 160ms var(--salida);
+  }
+}
+@keyframes abrir { from { opacity: 0; transform: translateY(-3px) scale(.98); } }
+@media (max-width: 900px) {
+  .cabecera { --lado: 92px; }
+  .identidad { gap: 19px; }
+  .nombreYAccion .editar { padding-inline: 15px; }
+}
 @media (max-width: 700px) {
-  .datos {
-    padding-top: var(--e2);
-  }
+  .cabecera { --lado: 78px; }
+  .cabecera .tituloCuenta { font-size: 31px; margin-bottom: 35px; }
+  .volver { margin-top: -14px; --tamano-boton: 13px; }
+  .identidad { display: block; margin-top: -14px; padding: 18px; }
+  .zonaFoto { margin: -46px 0 18px; }
+  .botonFoto { width: 40px; min-height: 40px; right: -7px; }
+  .nombreYAccion .editar { position: absolute; top: 13px; right: 16px; min-height: 43px; font-size: 14px; }
+  .senas { gap: 8px 16px; font-size: 14px; }
+  .controles { bottom: 31px; }
+  .botonPortada { width: 44px; padding-inline: 0; }
+  .botonPortada span { display: none; }
+  .nombreYAccion { display: block; }
 }
-
-.nombreYAccion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--e3) var(--e5);
-}
-
-/*
- * ⚠️ **Estrecho, el botón se va al final; no entre el nombre y el titular.**
- * Al envolver, «Editar perfil» caía en su propia línea justo encima de
- * «Analista de procesos» y partía en dos el bloque que presenta a la persona:
- * nombre → botón → titular → señas. `display: contents` disuelve el envoltorio
- * para que el nombre y el botón sean hijos directos de la columna, y ahí el
- * `order` puede mandar el botón detrás de todo lo demás.
- */
-@media (max-width: 640px) {
-  .datos {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .nombreYAccion {
-    display: contents;
-  }
-
-  .editar {
-    order: 9;
-    margin-top: var(--e4);
-  }
-}
-
-/*
- * ⚠️ **El nombre es la portada de esta pantalla.**
- *
- * Estaba a `--t-destacado`, o sea a 24px como máximo: exactamente el mismo
- * tamaño que la palabra «Idiomas». En una pantalla cuyo asunto es quién eres,
- * la persona pesaba lo mismo que un rótulo de sección. Y el sistema tiene una
- * escala de portada —`--t-portada`, con el peso 200 del titular— que esta
- * pantalla no usaba: DESIGN.md pide «uno por pantalla y ninguno más», y aquí
- * había cero.
- *
- * El peso 200 es el del titular del portal, no una elección propia. Por debajo
- * de 30px una Mulish de 200 deja de leerse cómoda, y el `clamp` ya empieza en 32.
- */
-.nombre {
-  margin: 0;
-  font-size: var(--t-pagina);
-  font-weight: 550;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
-  color: var(--tinta);
-  /* Un nombre largo parte por palabras, nunca por sílabas ni por letras. */
-  overflow-wrap: break-word;
-}
-
-/*
- * Secundario, nunca de acento. El violeta dice «te toca a ti» y editar tu perfil
- * no le toca a nadie: está ahí por si quieres.
- */
-.editar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  flex: none;
-}
-
-.titular {
-  margin: var(--e2) 0 0;
-  font-size: var(--t-entradilla);
-  line-height: 1.4;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-.senas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2) var(--e4);
-  margin: var(--e3) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--t-apoyo);
-  color: var(--tinta3);
-}
-
-.senas li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-}
-
-/*
- * «★ 4,5 · 3 reseñas» (V63), debajo de las señas. En una sola línea también en
- * el teléfono: partida en dos, la estrella se queda sola arriba y la cifra baja.
- * La estrella en tinta, como las de la sección: no es una acción.
- */
-.lineaResenas {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  white-space: nowrap;
-}
-
-.lineaResenas a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  min-height: 32px;
-  color: var(--tinta2);
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 3px;
-}
-
-.lineaResenas a:hover {
-  color: var(--tinta);
-  text-decoration-color: currentColor;
-}
-
-.lineaResenas svg {
-  color: var(--tinta);
-}
-
-/*
- * ⚠️ No lleva `--bien`. En todo el sistema ese verde significa «confirmado», y
- * la disponibilidad no la ha confirmado nadie: la escribió la persona como
- * escribió su titular. Un punto en tinta separa dos señas, que es su trabajo.
- */
-.punto {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--tinta3);
-}
-
-.enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2);
-  margin: var(--e4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/*
- * Píldoras, como cualquier control del mundo. Van en tinta y no en el acento:
- * son enlaces, no la acción pendiente de nadie.
- */
-.enlaces a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  /* 44, como todos los controles del sistema. Encoger los que van sobre la
-     portada era la tentación —se ven más ligeros— y son justo los que se pulsan
-     con el pulgar sobre una imagen, sin nada alrededor que perdone el fallo. */
-  min-height: 44px;
-  padding: 0 var(--e4);
-  border: 1px solid var(--regla2);
-  border-radius: var(--radio-control);
-  color: var(--tinta);
-  font-size: var(--t-menor);
-  text-decoration: none;
-  transition: background 0.15s var(--salida), border-color 0.15s var(--salida);
-}
-
-.enlaces a:hover {
-  border-color: var(--borde-control);
-  background: var(--nube-hundida);
-  text-decoration: none;
-}
-
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (max-width: 360px) {
+  .nombreYAccion .editar { font-size: 14px; gap: 6px; padding-inline: 11px; }
+  .volver { --tamano-boton: 12px; }
 }

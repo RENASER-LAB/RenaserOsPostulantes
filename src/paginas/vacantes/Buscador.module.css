@@ -1,0 +1,226 @@
+.formulario {
+  --borde: color-mix(in srgb, var(--activo) 12%, white);
+  --suave: color-mix(in srgb, var(--activo) 5%, white);
+  --secundario: #556078;
+  --icono: 20px;
+  --inicio: calc(var(--icono) + 35px);
+  --radio: 40px;
+  position: relative;
+  width: min(100%, 864px);
+  margin: clamp(22px, 3.6svh, 36px) auto 0;
+  text-align: left;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px;
+  gap: 6px;
+  background: white;
+  border: 1px solid var(--borde);
+  border-radius: calc(var(--radio) + 9px);
+  box-shadow:
+    0 0 0 5px #ffffff75,
+    0 2px 5px #0e24640a,
+    0 14px 32px -8px #0e246420,
+    0 30px 60px -20px #0e246414;
+}
+
+.texto, .campo {
+  position: relative;
+  min-width: 0;
+}
+
+.campo {
+  display: block;
+  color: var(--activo);
+  border-radius: var(--radio);
+  transition: background-color 150ms ease;
+}
+
+/* El control cubre también su rótulo y el icono. Toda la zona abre el selector. */
+.campo > svg, .campo > span {
+  position: absolute;
+  top: 50%;
+  left: var(--icono);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.campo > svg { stroke-width: 1.8; }
+.campo > span {
+  left: var(--inicio);
+  transform: translateY(-100%);
+  color: #151d38;
+  font: 600 14px/20px var(--fuente);
+  letter-spacing: -.018em;
+}
+.campo > svg:last-child { left: auto; right: var(--icono); color: var(--secundario); }
+
+.campo input, .campo select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 62px;
+  padding: 20px 14px 0 var(--inicio);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--tinta);
+  font: 480 16px/21px var(--fuente);
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+}
+
+.campo select { padding-right: calc(var(--icono) + 22px); }
+.campo input::placeholder { color: var(--secundario); opacity: 1; font-weight: 420; }
+.campo select:has(option[value=""]:checked) { color: var(--secundario); font-weight: 420; }
+.campo input::-webkit-search-cancel-button { appearance: none; }
+.campo input:not(:placeholder-shown) { padding-right: 50px; }
+.campo input:focus { text-overflow: clip; }
+.campo:has(select:disabled) { opacity: .65; }
+
+/* El separador desaparece al resaltar uno de los campos. */
+.barra > .campo::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 20%;
+  height: 60%;
+  width: 1px;
+  background: var(--borde);
+}
+
+.barra:has(:is(input:focus, select:focus, select:open)) > .campo::before { opacity: 0; }
+.campo:focus-within {
+  background: var(--suave);
+  outline: 2px solid var(--activo);
+  outline-offset: -2px;
+  transition: none;
+}
+:root .formulario .barra input[type=search]:focus-visible,
+.campo select:focus-visible { box-shadow: none; outline: none; }
+
+.borrar, .buscar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--radio);
+  border: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 140ms var(--salida);
+}
+.borrar {
+  position: absolute;
+  top: calc(50% - 22px);
+  right: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--secundario);
+}
+.borrar svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--suave);
+  stroke-width: 2;
+}
+.buscar {
+  gap: 14px;
+  padding: 0 27px;
+  min-height: 60px;
+  background: var(--activo);
+  color: white;
+  font: 570 16px var(--fuente);
+  letter-spacing: -.015em;
+  box-shadow: inset 0 1px 1px #ffffff40, 0 3px 7px -2px #05187f40;
+}
+.buscar svg { stroke-width: 1.9; }
+.buscar:focus-visible, .borrar:focus-visible { outline-offset: 2px; }
+
+.aviso {
+  position: absolute;
+  inset: calc(100% + 12px) 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  color: #273350;
+  font: 510 14px/1.4 var(--fuente);
+  text-align: center;
+  text-wrap: balance;
+}
+.aviso:not(:empty) { background: #ffffffed; padding: 4px 14px; border-radius: 20px; }
+/* La lista se abre sobre el recuento. Se conserva la región de avisos para el lector. */
+.formulario:has(select:open) .aviso { opacity: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .campo:not(:has(:disabled)):hover { background: var(--suave); }
+  .borrar:hover svg { background: var(--borde); color: var(--activo); }
+  .buscar:hover { background: var(--activo-pulsado); }
+
+  /* El selector sigue siendo nativo en táctiles y navegadores sin base-select. */
+  @supports (appearance: base-select) {
+    .campo select, .campo select::picker(select) { appearance: base-select; }
+    .campo select { display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+    .campo select::picker-icon { display: none; }
+    .campo select:open + svg { transform: translateY(-50%) rotate(180deg); }
+    .campo select::picker(select) {
+      margin-block: 20px;
+      padding: 6px;
+      border: 1px solid var(--borde);
+      border-radius: 20px;
+      background: white;
+      color: var(--tinta);
+      box-shadow: 0 12px 38px -10px #0e246434, 0 1px 5px #0e24640d;
+    }
+    .campo option {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font: 480 15px var(--fuente);
+      cursor: pointer;
+    }
+    .campo option::checkmark { order: 1; margin-inline-start: auto; }
+    .campo option:checked { color: var(--activo); font-weight: 600; }
+    .campo option:hover, .campo option:focus { background: var(--suave); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .barra button:active:not(:focus-visible) { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .buscar svg { transition: transform 200ms var(--salida); }
+    .buscar:hover svg { transform: translateX(3px); }
+  }
+}
+
+@media (min-width: 701px) and (max-width: 849px) {
+  .formulario { --icono: 13px; --inicio: 42px; }
+  .barra { grid-template-columns: minmax(0, 1fr) 218px auto; }
+  .buscar { padding-inline: 17px; font-size: 15px; gap: 8px; }
+  .campo input, .campo select { font-size: 15px; }
+}
+@media (min-width: 701px) and (max-width: 759px) {
+  .barra { grid-template-columns: minmax(0, 1fr) 208px auto; }
+  .buscar svg { display: none; }
+}
+@media (max-width: 700px) {
+  .formulario { width: min(100%, 440px); margin-top: 20px; --radio: 17px; --icono: 14px; --inicio: 48px; }
+  .barra { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .campo input, .campo select { height: 58px; }
+  .barra > .campo::before { height: 1px; width: auto; inset: -2px 16px auto; }
+  .buscar { min-height: 50px; margin-top: 2px; }
+  .aviso { font-size: 13px; }
+}
+@media (max-width: 367px) {
+  .formulario { --icono: 9px; --inicio: 37px; }
+  .campo input::placeholder { font-size: 14px; }
+  .aviso:not(:empty) { font-size: 12px; padding-inline: 8px; }
+}
+@media (max-width: 700px) and (max-height: 625px) {
+  .formulario { margin-top: 14px; }
+  .campo input, .campo select { height: 52px; }
+  .buscar { min-height: 46px; }
+}

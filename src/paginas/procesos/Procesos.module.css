@@ -1,383 +1,149 @@
-/*
- * «Mis procesos»: la pantalla a la que el candidato vuelve siempre.
- *
- * Lo primero que tiene que resolver, en menos de tres segundos: ¿me toca algo?
- * Por eso el titular es la respuesta a esa pregunta y no el nombre de la
- * pantalla, y la postulacion que pide algo va primera.
- *
- * ⚠️ **Aqui entraba el canto irisado a sangre por arriba, y se fue el
- * 10/09/2026.** Con el se fueron tres cosas que solo existian para hacerle
- * sitio: un relleno superior de `clamp(184px, 25vh, 272px)`, el
- * `position: relative` de la pagina y una regla que subia todo lo legible a
- * `z-index: 1` para que la prosa no quedara sobre la banda de color. En este
- * mundo la pantalla abre con el titular sobre el cielo, como las otras
- * dieciseis.
- */
-.pagina {
-  composes: hoja from '../../estilos/pagina.module.css';
-}
-
-/* El titular responde la pregunta con la que el candidato llega. */
-.titular {
-  composes: titular from '../../estilos/pagina.module.css';
-}
-
-.entrada {
-  margin-top: var(--e4);
-  font-size: var(--t-entradilla);
-  line-height: 1.55;
+.pagina { composes: pagina from './BaseProcesos.module.css'; --limite: 1050px; }
+.resalte { color: var(--activo); }
+.pagina .entrada {
   color: var(--tinta2);
-  max-width: var(--medida);
+  font-size: clamp(16px, 1.42vw, 19px);
+  letter-spacing: -.018em;
+  line-height: 1.45;
+  margin-top: 12px;
+  text-wrap: pretty;
 }
-
-.procesos {
-  margin-top: var(--e8);
-  display: flex;
-  flex-direction: column;
-  gap: var(--e5);
-}
-
-/*
- * Una postulacion es una superficie de nube sobre el cielo.
- *
- * No es una tarjeta de catalogo: cada una tiene su propio contenido y su propio
- * alto, y lo que la separa del fondo es que esta un punto mas clara que el
- * cielo, no un contorno grueso.
- *
- * ⚠️ **Va plana, y antes llevaba sombra en reposo.** La regla del plano por
- * defecto dice que una sombra aparece como respuesta a un estado, y una
- * postulacion en reposo no responde a nada. Ademas la sombra la lleva el panel
- * `.turno` que va dentro: si la caja entera ya flota, lo que reclama deja de
- * distinguirse de lo que no.
- */
-.proceso {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  background: var(--nube);
-}
-
-/*
- * La fecha va pegada al nombre de la vacante, no al otro extremo: son el mismo
- * dato —cuando postulaste a ESTO— y separarlos 600 px los convierte en dos.
- */
-.cabeceraProceso {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--e2) var(--e4);
-  margin-bottom: var(--e6);
-}
-
-.vacante {
-  font-size: var(--t-destacado);
-  font-weight: 550;
-  letter-spacing: -0.022em;
-}
-
-/*
- * De que empresa es este proceso. En tinta segunda, entre el puesto y la fecha:
- * pesa mas que cuando postulaste y menos que a que puesto.
- */
-.empresa {
-  font-size: var(--t-prosa);
-  font-weight: 550;
-  color: var(--tinta2);
-}
-
-.desde {
-  font-size: var(--t-apoyo);
-  color: var(--tinta3);
-  white-space: nowrap;
-}
-
-/*
- * La postulacion terminada sin continuar.
- *
- * Se distingue de una espera antes de leer nada por la franja dispersa —la
- * misma forma que el recorrido usa para «aqui se detuvo»— y no por el color.
- */
-.cierre {
-  composes: bloque from '../../estilos/pagina.module.css';
-  composes: bloqueHundido from '../../estilos/pagina.module.css';
-  margin-bottom: var(--e5);
-  max-width: 44rem;
-}
-
-/*
- * La postulacion que termino BIEN.
- *
- * ⚠️ **Se pintaba igual que el descarte, con la misma marca punteada.** Son los
- * dos estados mas distintos que el sistema puede producir —el final de semanas
- * de trabajo real— y compartian clase, fondo y glifo: al contratado se le
- * pintaba la forma de «aqui se detuvo».
- *
- * Va en verde porque `--bien` significa exactamente eso, «lo confirmado», y
- * estaba declarado sin que lo usara nadie. No rompe la regla del coral: el
- * coral marca lo que reclama, y aqui no reclama nada — ya termino.
- *
- * Contrastes: `--bien` sobre `--bien-bruma` da 4,70:1 para el glifo, que es
- * decoracion y solo pide 3:1; el texto va en `--tinta`, 11,24:1.
- */
-.cierre.bienvenida {
-  border-color: var(--bien);
-  background: var(--bien-bruma);
-}
-
-/* Maciza y entera, no punteada: es lo contrario de «se detuvo». */
-.bienvenida .marcaCortada {
-  background: var(--bien);
-}
-
-.tituloCerrado {
+.contenido { width: var(--ancho-util); margin: 32px auto 0; }
+:root .pagina .trasEnvio { font: 555 26px/1.2 var(--fuente); letter-spacing: -.034em; margin: 0 0 14px; }
+.barraFiltros, .filtros, .mas, .filtros button, .detalle, .plegable summary {
   display: flex;
   align-items: center;
-  gap: var(--e3);
 }
-
-/* La misma franja punteada del recorrido: el color se rompio aqui. */
-.marcaCortada {
-  flex: none;
-  width: 34px;
-  height: 8px;
-  border-radius: var(--radio-control);
-  background: repeating-linear-gradient(
-    90deg,
-    var(--tinta2) 0 4px,
-    transparent 4px 9px
-  );
-}
-
-.cierreTitulo {
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.008em;
-}
-
-/* La salida de quien no continua. Va dentro del cierre, no en el pie: quien la
-   necesita esta leyendo la noticia, no recorriendo la pagina. */
-.seguirBuscando {
-  margin-top: var(--e4);
-  font-size: var(--t-apoyo);
-}
-
-.seguirBuscando a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.cierreTexto {
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e2);
-  max-width: var(--medida);
-}
-
-.pieProceso {
-  margin-top: var(--e4);
-  font-size: var(--t-apoyo);
-}
-
-.pieProceso a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-/* ---------- Sin ninguna postulacion ---------- */
-
-.vacio {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e7);
-  background: var(--nube);
-}
-
-.vacioTexto {
-  font-size: var(--t-base);
-  line-height: 1.6;
-  color: var(--tinta2);
-  max-width: var(--medida-corta);
-}
-
-.vacioAccion {
-  composes: solido from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
-}
-
-/* ---------- Cargando y fallo ---------- */
-
-.estado {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e7);
-  background: var(--nube);
-}
-
-.estadoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.6;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida-corta);
-}
-
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
-}
-
-/* Las barras del esqueleto de carga: contenido que llega, no adorno. */
-.barra {
-  height: 12px;
-  border-radius: var(--radio-control);
-  background: var(--nube-honda);
-  margin-top: var(--e3);
-}
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
-/* ---------- El pie de la pagina ---------- */
-
-.gestion {
-  margin-top: var(--e8);
-  padding-top: var(--e3);
-  border-top: 1px solid var(--regla);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--e5);
-  font-size: var(--t-apoyo);
-}
-
-/* Controles de navegacion sueltos, no enlaces dentro de una frase: les toca el
-   minimo de 44px como a cualquier otro objetivo tactil. */
-.gestion a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-/*
- * ⚠️ **Aqui quedaba el ultimo hueco del canto, y era el peor.** Al borrar la
- * banda el 10/09/2026 se quito su relleno de escritorio pero no el de movil:
- * `clamp(168px, 24vh, 220px)` dejaba 195 px de gris vacio antes del titular en
- * un telefono, o sea un tercio de la pantalla. Se fue el mismo dia, mirandolo a
- * 375 px.
- */
-@media (max-width: 760px) {
-  .proceso {
-    padding: var(--e5) var(--e4);
-  }
-
-  .procesos {
-    margin-top: var(--e7);
-    gap: var(--e4);
-  }
-}
-
-/* Para lectores de pantalla y nada mas: la region que anuncia los cambios. */
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.barraFiltros { justify-content: space-between; gap: 10px; margin-bottom: 24px; }
+.filtros { gap: 4px; flex-wrap: wrap; }
+.filtros button, .mas, .detalle, .plegable summary {
   padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
   border: 0;
-}
-
-/* ---------- Una postulacion que no pide nada ---------- */
-
-/*
- * El tope de linea va aqui y no en los parrafos de dentro. Con el en el panel,
- * la medida tiene un solo dueño y el bloque no se queda con medio relleno vacio
- * al ensanchar la ventana.
- */
-.espera {
-  composes: panelDeEspera from '../../estilos/piezas.module.css';
-  padding: var(--e5);
-  max-width: 44rem;
-}
-
-.esperaTitulo {
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.008em;
-}
-
-.esperaTexto {
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e2);
-  max-width: var(--medida);
-}
-
-/* El recorrido, a peticion. `details` nativo: teclado y lector de pantalla ya
-   resueltos, y sin estado que mantener en JavaScript. */
-.plegable {
-  margin-top: var(--e4);
-}
-
-.resumen {
-  composes: volver from '../../estilos/piezas.module.css';
+  background: transparent;
+  font: 530 15px/1.35 var(--fuente);
+  letter-spacing: -.016em;
+  color: var(--activo);
   cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 0.22em;
+  min-height: 44px;
+  gap: 8px;
+  text-decoration: none;
 }
-
-.resumen::-webkit-details-marker {
-  display: none;
+.filtros button {
+  justify-content: center;
+  padding: 0 15px;
+  color: var(--tinta2);
+  border-radius: 24px;
 }
-
-.resumen::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-right: var(--e3);
-  border-right: 1.5px solid var(--tinta3);
-  border-bottom: 1.5px solid var(--tinta3);
-  transform: rotate(-45deg);
-  transition: transform 160ms var(--salida);
+.filtros button span {
+  display: inline-grid;
+  place-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  background: #e5ecfc;
+  border-radius: 15px;
 }
-
-.plegable[open] .resumen::before {
-  transform: rotate(45deg);
+.filtros button[aria-pressed=true] { background: var(--activo); color: white; }
+.filtros button[aria-pressed=true] span { background: #ffffff26; }
+.procesos { display: grid; gap: 22px; }
+.proceso { composes: tarjeta from './BaseProcesos.module.css'; }
+.cabeceraProceso {
+  --lado-logo: 52px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
 }
-
-.resumen:hover {
-  color: var(--tinta);
+:root .pagina .vacante {
+  font: 560 clamp(21px, 1.8vw, 25px)/1.2 var(--fuente);
+  letter-spacing: -.035em;
 }
-
-.desplegado {
-  padding-top: var(--e5);
-}
-
-/*
- * El punto de «hay algo nuevo en este proceso».
- *
- * Ambar y no coral: el coral significa una sola cosa en este portal, «te
- * toca a ti», y un aviso no le da ningun turno — le cuenta algo que puede
- * cambiar su decision, que es lo que `--duda` nombra.
- *
- * Nunca va solo: al lado hay un texto en `.solo-lectores` que dice cuantos
- * avisos hay. Un circulo de CSS no existe para quien no ve la pantalla.
- */
+.autor { composes: autor from './BaseProcesos.module.css'; }
 .puntoNovedad {
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-left: var(--e2);
-  border-radius: 50%;
-  background: var(--duda);
-  /* Alineado con la x del titulo y no con su base: pegado al texto, no colgando. */
   vertical-align: middle;
+  margin: 0 0 .12em 10px;
+  background: var(--activo);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #e9efff;
+}
+.detalle {
+  padding: 0 14px;
+  border: 1px solid #d6dff4;
+  border-radius: 24px;
+}
+.plegable { margin-top: 10px; }
+.plegable summary { width: fit-content; list-style: none; }
+.plegable summary::-webkit-details-marker { display: none; }
+.plegable[open] summary svg { transform: rotate(180deg); }
+.plegable[open] summary { margin-bottom: 10px; }
+.gestion { margin-top: 24px; font-size: 14px; text-align: center; }
+.gestion a { color: var(--tinta2); }
+.vacio {
+  composes: tarjeta from './BaseProcesos.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  align-items: center;
+  padding-block: clamp(44px, 6vw, 78px);
+  color: var(--tinta2);
+}
+.vacio > span { align-self: center; }
+:root .vacio h2 { font: 540 clamp(24px, 2.5vw, 32px)/1.2 var(--fuente); color: var(--tinta); }
+.vacioAccion { composes: boton from '../vacantes/Horizonte.module.css'; margin-top: 8px; }
+.reintentar { composes: boton from '../vacantes/Horizonte.module.css'; }
+.estado { composes: estado from './BaseProcesos.module.css'; }
+.barra { composes: barra from './BaseProcesos.module.css'; }
+.barraMedia { composes: barraMedia from './BaseProcesos.module.css'; }
+.barraCorta { composes: barraCorta from './BaseProcesos.module.css'; }
+
+@media (hover: hover) and (pointer: fine) {
+  .filtros button[aria-pressed=false]:hover, .detalle:hover { background: #e9effd; color: var(--activo); }
+  .mas:hover, .plegable summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .proceso:has(.detalle:hover) { border-color: #b7c6e9; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pagina :is(.mas, .detalle, .filtros button):not(:focus-visible) {
+    transition: transform 140ms var(--salida), background-color 160ms ease;
+  }
+  .pagina :is(.mas, .detalle, .filtros button):active:not(:focus-visible) { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .proceso { transition: border-color 160ms ease; }
+    :is(.mas, .detalle) svg { transition: transform 170ms var(--salida); }
+    :is(.mas, .detalle):hover svg { transform: translateX(3px); }
+  }
+}
+@media (max-width: 840px) {
+  .filtros button { padding: 0 10px; font-size: 14px; gap: 6px; }
+  .barraFiltros .mas { font-size: 14px; }
+}
+@media (max-width: 740px) {
+  .barraFiltros { flex-wrap: wrap; }
+  .barraFiltros .mas { margin-left: auto; }
+  .contenido { margin-top: 20px; }
+  .barraFiltros { margin-bottom: 14px; }
+  .cabeceraProceso { --lado-logo: 44px; gap: 10px; align-items: start; margin-bottom: 18px; }
+  .detalle { padding: 0; width: 44px; justify-content: center; }
+  .detalle span { display: none; }
+  .procesos { gap: 16px; }
+  .entrada { max-width: 60%; }
+}
+@media (max-width: 530px) {
+  .filtros { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .filtros button { background: #eaf0fd; justify-content: space-between; padding: 0 13px; }
+  .filtros button span { background: #ffffffb8; }
+  .barraFiltros { gap: 2px; margin-bottom: 6px; }
+  .barraFiltros .mas { margin-right: 4px; }
+  .entrada { max-width: 76%; }
+  :root .pagina .vacante { font-size: 19px; }
+}
+@media (max-width: 365px) {
+  .cabeceraProceso { --lado-logo: 38px; gap: 8px; }
+  .filtros button { padding: 0 9px; }
 }

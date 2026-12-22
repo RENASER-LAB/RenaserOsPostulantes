@@ -163,7 +163,7 @@ export const Campo = forwardRef<HTMLInputElement, PropsCampo>(function Campo(
       // El error y la ayuda se anuncian con el campo, no sueltos: sin esto,
       // quien navega con lector de pantalla oye el campo y nunca su error.
       aria-describedby={
-        [prefijo && idPrefijo, ayuda && idAyuda, error && idError].filter(Boolean).join(' ') ||
+        [prefijo && idPrefijo, resto['aria-describedby'], ayuda && idAyuda, error && idError].filter(Boolean).join(' ') ||
         undefined
       }
     />
@@ -316,15 +316,9 @@ export const Seleccion = forwardRef<HTMLSelectElement, PropsSeleccion>(function 
 
 interface PropsConsentimiento extends InputHTMLAttributes<HTMLInputElement> {
   titulo: string
-  /**
-   * Que se esta aceptando, en dos lineas y con el enlace al documento entero.
-   *
-   * ⚠️ **Lo esencial va aqui, no detras del enlace.** La ley 29733 pide que el
-   * consentimiento sea informado ANTES de marcar, asi que quien trata los datos,
-   * para que, y que salen del pais tienen que leerse sin abrir nada. Esto es la
-   * primera capa del aviso; el documento completo es la segunda.
-   */
-  explicacion: ReactNode
+  /** Completa el título sin que al abrir el enlace cambie la casilla. */
+  enlace?: ReactNode
+  explicacion?: ReactNode
   obligatorio?: boolean
   error?: string
   marcado?: boolean
@@ -346,7 +340,7 @@ interface PropsConsentimiento extends InputHTMLAttributes<HTMLInputElement> {
  */
 export const Consentimiento = forwardRef<HTMLInputElement, PropsConsentimiento>(
   function Consentimiento(
-    { titulo, explicacion, obligatorio, error, marcado, id, ...resto },
+    { titulo, enlace, explicacion, obligatorio, error, marcado, id, ...resto },
     ref,
   ) {
     const propio = useId()
@@ -370,6 +364,7 @@ export const Consentimiento = forwardRef<HTMLInputElement, PropsConsentimiento>(
             id={idCampo}
             ref={ref}
             className={estilos.casilla}
+            aria-labelledby={`${idCampo}-titulo`}
             // Mismo trato que los campos: el asterisco se ve y esto se oye. En una
             // casilla importa más todavía, porque aquí «obligatorio» quiere decir
             // que hay que MARCARLA, no que haya que pasar por ella.
@@ -387,15 +382,16 @@ export const Consentimiento = forwardRef<HTMLInputElement, PropsConsentimiento>(
               casilla de consentimiento que parece obligatoria se marca «por si
               acaso», y ese permiso no vale nada.
             */}
-            <label className={estilos.tituloConsentimiento} htmlFor={idCampo}>
-              {titulo}
+            <span className={estilos.tituloConsentimiento} id={`${idCampo}-titulo`}>
+              <label htmlFor={idCampo}>{titulo}</label>
+              {enlace && <> {enlace}</>}
               {obligatorio ? (
                 <Asterisco />
               ) : (
                 <span className={estilos.opcional}> · opcional</span>
               )}
-            </label>
-            <p className={estilos.textoConsentimiento}>{explicacion}</p>
+            </span>
+            {explicacion && <p className={estilos.textoConsentimiento}>{explicacion}</p>}
           </div>
         </div>
         {error && (

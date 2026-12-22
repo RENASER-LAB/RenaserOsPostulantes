@@ -82,11 +82,10 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Los radios del mundo: 8 en los controles, 12 en las superficies. */
+  /* Los radios siguen las variables del tema que rodea al componente. */
   --radius-sm: var(--radio-marca);
   --radius-md: var(--radio-control);
   --radius-lg: var(--radio-control);
-  /* Northstar: las tarjetas de /vacantes van casi rectas, como las celdas. */
   --radius-xl: var(--radio-menor);
 }
 

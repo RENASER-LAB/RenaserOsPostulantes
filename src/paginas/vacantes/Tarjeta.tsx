@@ -1,33 +1,11 @@
-/**
- * La tarjeta de una vacante, en sus dos formas: de pie en la portada y a lo
- * ancho en la búsqueda.
- *
- * Es un solo enlace cuyo nombre es el título —`aria-labelledby` al `h3`—: leída
- * con un lector de pantalla la tarjeta dice «Ingeniero Civil Builder Junior», no
- * «Presencial Arequipa Ingeniero Civil Builder Junior RENASER Sueldo sin publicar».
- * Y en las dos el título es el mismo `TituloQueViaja`, que cruza hasta el
- * titular de la ficha.
- *
- * **De pie** (la portada, tres en fila): arriba, si existen, modalidad · ciudad
- * (o la zona, si no hay ciudad); después el título, la empresa y un resumen de
- * tres líneas como mucho; y un pie con el horario, el sueldo o «Sueldo sin
- * publicar», y «Publicada hace…» si se pasa.
- *
- * **A lo ancho** (`/vacantes`, una por fila): a la izquierda «Publicada hace…»,
- * el título, la empresa y el resumen en dos líneas; a la derecha, tras una
- * línea fina, una columna de datos con su icono —dónde, modalidad, horario y
- * sueldo—, y el dato que falta no se pinta. Es la forma para escanear una lista
- * larga: el ojo baja por los títulos y los datos quedan siempre en la misma
- * columna. Cuando la tarjeta es estrecha los datos bajan debajo del resumen; eso
- * lo decide su propio ancho, no el de la ventana (ver la hoja).
- */
-
 import { Link } from 'react-router-dom'
 import type { VacantePublica } from '@/api/tipos'
+import { Insignia } from './Insignia'
 import { rutas } from '@/rutas'
-import { IconoBillete, IconoEdificio, IconoReloj, IconoUbicacion } from '@/ui/Iconos'
+import { IconoBillete, IconoFlechaDerecha, IconoEdificio, IconoReloj, IconoUbicacion } from '@/ui/Iconos'
 import { TarjetaQueResponde, TituloQueViaja } from '@/ui/movimiento'
 import { datosDeLaTarjeta, lineaDeLaTarjeta, recortado, resumenDe } from './busqueda'
+import { Panorama } from './Ilustraciones'
 import estilos from './Tarjeta.module.css'
 
 export function Tarjeta({
@@ -36,6 +14,7 @@ export function Tarjeta({
   desdeLaLista,
   alAbrir,
   forma = 'dePie',
+  vista = 0,
 }: {
   vacante: VacantePublica
   /** «Publicada hace 3 días», ya escrito, o nada. */
@@ -46,8 +25,10 @@ export function Tarjeta({
    */
   desdeLaLista?: boolean
   alAbrir?: () => void
-  /** `dePie` en la portada; `aLoAncho` en la lista de `/vacantes`. */
+  /** `dePie` en la portada. La lista de `/vacantes` usa `FilaDeVacante`. */
   forma?: 'dePie' | 'aLoAncho'
+  /** El fondo ilustrado depende de la posición en portada, no del lugar del puesto. */
+  vista?: number
 }) {
   // Casi todos los campos de la vacante pueden venir vacios —o con solo
   // espacios, que cuenta igual—, asi que se elige el primero que traiga algo en
@@ -111,38 +92,33 @@ export function Tarjeta({
   }
 
   const donde = lineaDeLaTarjeta(vacante)
-  const horario = recortado(vacante.horario)
-
-  // D · la tarjeta se levanta al pasar por encima.
+  const { horario, sueldo } = datosDeLaTarjeta(vacante)
   return (
-    <TarjetaQueResponde className={estilos.vacante}>
-      <Link className={estilos.enlaceVacante} {...enlace}>
-        {donde && <span className={estilos.etiqueta}>{donde}</span>}
-        {titulo}
-        {empresa && <span className={estilos.empresa}>{empresa}</span>}
-        {resumen && <p className={estilos.queSeHace}>{resumen}</p>}
-        <span className={estilos.pieVacante}>
-          {horario && <span>{horario}</span>}
-          {/*
-            ⚠️ **Aqui NO va el `<Remuneracion>` compartido, y es a proposito.**
-            Esa pieza es un bloque con su etiqueta, su matiz y su «actualizado
-            el …»: lo que hace falta en la ficha, donde el sueldo es la mitad de
-            un trato. En la tarjeta el sueldo es un dato mas del pie, al lado
-            del horario, y el bloque entero rompe la fila.
-
-            Lo que si se respeta es la regla de esa pieza: **`OCULTA` se nombra,
-            no se esconde** —un hueco donde deberia ir el numero se lee como un
-            fallo de carga—, y el monto **llega escrito del servidor**, asi que
-            aqui no se formatea ningun numero.
-          */}
-          <span className={estilos.paga}>
-            {!vacante.remuneracion || vacante.remuneracion.tipo === 'OCULTA'
-              ? 'Sueldo sin publicar'
-              : vacante.remuneracion.texto}
-          </span>
+    <TarjetaQueResponde className={estilos.portada}>
+      <Link className={estilos.enlaceVacante} {...enlace} data-vista={vista}>
+        <div className={estilos.panorama}>
+          <Panorama vista={vista} />
+          <span className={estilos.flecha}><IconoFlechaDerecha tamano={19} /></span>
+        </div>
+        <div className={estilos.contenido}>
+          <div className={estilos.autor}>
+            <Insignia empresa={empresa} logo={vacante.empresa?.logo} />
+            {empresa && <span>{empresa}</span>}
+          </div>
+          {titulo}
+          {donde && <span className={estilos.donde}><IconoUbicacion tamano={17} />{donde}</span>}
+          {resumen && <p className={estilos.queSeHace}>{resumen}</p>}
+          <div className={estilos.pieVacante}>
+            <span className={sueldo.publicado ? estilos.sueldoPublicado : undefined}>
+              <IconoBillete tamano={17} />{sueldo.texto}
+            </span>
+            {horario && <span><IconoReloj tamano={17} />{horario}</span>}
+          </div>
           {publicada && <span className={estilos.fecha}>{publicada}</span>}
-        </span>
+        </div>
       </Link>
     </TarjetaQueResponde>
   )
 }
+
+/** El nombre de la empresa ya aparece en texto junto al logo. */

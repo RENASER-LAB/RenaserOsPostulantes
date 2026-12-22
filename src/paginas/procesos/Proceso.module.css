@@ -1,392 +1,163 @@
-/*
- * El detalle de una postulacion.
- *
- * Es la unica pantalla del portal donde el recorrido lleva fechas: el historial
- * solo llega aqui. Por eso la linea de hitos es lo que manda, y el registro
- * completo va debajo para quien quiera el detalle exacto.
- */
-
-.pagina {
-  composes: hoja from '../../estilos/pagina.module.css';
-}
-
+.pagina { composes: pagina from './BaseProcesos.module.css'; }
 .volver {
-  composes: volver from '../../estilos/piezas.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 530 14px/1.3 var(--fuente);
+  color: var(--activo);
+  min-height: 44px;
+  margin: -12px 0 14px;
+  text-decoration: none;
 }
-
+.volver svg { transform: rotate(180deg); }
+.pagina > .volver { display: flex; width: var(--ancho-util); margin: 0 auto 14px; }
 .encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
+  --lado-logo: 66px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
 }
-
-.titular {
-  composes: titular from '../../estilos/pagina.module.css';
+.autor { composes: autor from './BaseProcesos.module.css'; }
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(275px, 27vw, 332px);
+  grid-template-areas: "ruta trato" "historial retirada";
+  gap: clamp(18px, 2vw, 27px);
+  width: var(--ancho-util);
+  align-items: start;
+  margin: clamp(22px, 3vw, 38px) auto 0;
 }
-
-.desde {
-  display: block;
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  color: var(--tinta3);
+.recorrido { composes: tarjeta from './BaseProcesos.module.css'; grid-area: ruta; }
+.historial { composes: tarjeta from './BaseProcesos.module.css'; grid-area: historial; }
+.trato {
+  composes: tarjeta from './BaseProcesos.module.css';
+  grid-area: trato;
+  --tamano-monto: clamp(19px, 9.5cqi, 26px);
 }
-
-/* ---------- El estado, arriba del todo ---------- */
-
-/*
- * El cierre de una postulacion terminada.
- *
- * ⚠️ **Esta pantalla no pinta coral, y no es una decision de gusto.** Este panel
- * **solo se renderiza cuando el proceso termino** —ver `Proceso.tsx`—, y un
- * proceso terminado no es nunca «te toca a ti». Mientras esta vivo, quien
- * reclama es el hito abierto del recorrido, que `Seguimiento` ya pinta con su
- * panel coral: repetirlo aqui daba dos paneles identicos con dos botones
- * «Abrir prueba», y en movil a pantalla y media de distancia.
- *
- * Aqui hubo ademas un `.estadoActual.turno` que **nadie aplicaba**: `estilos.turno`
- * no aparece en el TSX, asi que ese panel coral no se llego a ver nunca y lo
- * unico que hacia la regla era arrastrar la sombra violeta del mundo anterior.
- *
- * Va hundido, como el cierre de «Mis procesos»: es la misma cosa dicha en la
- * otra pantalla.
- */
-.estadoActual {
-  composes: bloque from '../../estilos/pagina.module.css';
-  composes: bloqueHundido from '../../estilos/pagina.module.css';
-  margin-top: var(--e6);
-}
-
-.estadoTitulo {
-  font-size: var(--t-titulo);
-  letter-spacing: -0.018em;
+.trato > p:first-child { container-type: inline-size; text-wrap: pretty; }
+:root .contenido h2, :root .aviso h2 {
+  font: 560 clamp(22px, 2vw, 26px)/1.2 var(--fuente);
   margin: 0;
+  letter-spacing: -.034em;
 }
-
-.estadoAyuda {
-  font-size: var(--t-prosa);
+.pagina .entradilla { font-size: 15px; line-height: 1.55; color: var(--tinta2); margin: 7px 0 24px; }
+.recorrido h2 + div { margin: 18px 0; }
+.trato .pretension {
+  display: grid;
+  gap: 5px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: var(--borde-tarjeta);
+  font-size: 15px;
   line-height: 1.5;
   color: var(--tinta2);
-  margin-top: var(--e2);
-  max-width: var(--medida);
 }
-
-.accion {
-  composes: acentoMenor from '../../estilos/piezas.module.css';
-  margin-top: var(--e4);
-}
-
-/* ---------- Bloques de la pagina ---------- */
-
-.seccion {
-  margin-top: var(--e7);
-}
-
-.tituloSeccion {
-  margin-bottom: var(--e2);
-}
-
-.entradilla {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-  max-width: var(--medida);
-  margin-bottom: var(--e5);
-}
-
-/* ---------- El registro completo ---------- */
-
-.registro {
-  display: flex;
-  flex-direction: column;
-}
-
+.montoPretension { color: var(--tinta); font-weight: 540; font-size: 20px; letter-spacing: -.03em; }
+.pagina .registro { margin-top: 22px; }
 .cambio {
+  position: relative;
   display: grid;
-  grid-template-columns: 9px 1fr;
-  column-gap: var(--e4);
+  align-items: start;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 12px;
 }
-
+.cambio:not(:last-child) { padding-bottom: 21px; }
+.cambio:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  width: 2px;
+  height: 100%;
+  background: #dae3fa;
+}
 .punto {
   position: relative;
-  display: flex;
-  justify-content: center;
-  padding-top: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #edf2ff;
+  color: var(--activo);
 }
-
-.punto::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background: var(--regla2);
-  flex: none;
-}
-
-.punto::after {
-  content: '';
-  position: absolute;
-  top: 15px;
-  bottom: -4px;
-  width: 1px;
-  background: var(--regla);
-}
-
+.punto svg { stroke-width: 2.4; }
 .cambio:last-child .punto::after {
-  display: none;
+  content: '';
+  background: currentColor;
+  width: 11px;
+  height: 11px;
+  border-radius: inherit;
 }
-
-/* El ultimo cambio es donde esta la postulacion ahora. */
-.cambio:last-child .punto::before {
-  background: var(--tinta);
-  width: 9px;
-  height: 9px;
+.cambio p { font-size: 16px; font-weight: 510; letter-spacing: -.018em; line-height: 1.4; }
+.cambio:last-child p { color: var(--activo); font-weight: 580; }
+.cambio div span, .cambio time { font: 420 13px/1.5 var(--fuente); color: var(--tinta3); }
+.cambio time { padding-top: 2px; font-size: 14px; color: var(--tinta2); font-variant-numeric: tabular-nums; }
+.retirada { grid-area: retirada; color: var(--tinta2); font: 420 14px/1.55 var(--fuente); padding-inline: 6px; }
+.botonRetirar, .confirmarRetiro {
+  border: 0;
+  color: #9c313b;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font: 540 15px/1.35 var(--fuente);
+  cursor: pointer;
 }
-
-.textoCambio {
-  padding-bottom: var(--e5);
-  min-width: 0;
-}
-
-.cambio:last-child .textoCambio {
-  padding-bottom: 0;
-}
-
-.queParso {
-  font-size: var(--t-prosa);
-  font-weight: 550;
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.cuando {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-  margin-top: 2px;
-}
-
-.sinRegistro {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-}
-
-/* ---------- Retirarse ---------- */
-
-.retirada {
-  margin-top: var(--e8);
-  padding-top: var(--e5);
-  border-top: 1px solid var(--regla);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e4);
-}
-
-.retiradaTexto {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-  max-width: var(--medida-corta);
-}
-
-.botonRetirar {
-  composes: peligrosoContorno from '../../estilos/piezas.module.css';
-}
-
-/* ---------- El aviso de confirmacion ---------- */
-
-/* `dialog` nativo: el foco atrapado, la tecla de escape y el papel de fondo ya
-   vienen resueltos por el navegador, sin dependencias ni estado propio. */
+.botonRetirar { margin-top: 4px; }
 .aviso {
-  width: min(30rem, calc(100vw - 2rem));
-  padding: var(--e6);
-  border: 1px solid var(--regla);
-  background: var(--nube);
+  position: fixed;
+  margin: auto;
+  padding: clamp(22px, 3vw, 32px);
+  width: min(480px, 100% - 32px);
+  background: white;
   color: var(--tinta);
-  border-radius: var(--radio);
+  overflow-wrap: anywhere;
+  border: none;
+  border-radius: 24px;
   box-shadow: var(--sombra-aviso);
 }
-
-.aviso::backdrop {
-  background: var(--velo);
-}
-
-.avisoTitulo {
-  margin: 0;
-}
-
-.avisoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-}
-
-.avisoBotones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e3);
-  margin-top: var(--e6);
-}
-
-.seguir {
-  composes: solido from '../../estilos/piezas.module.css';
-}
-
-.confirmarRetiro {
-  composes: peligrosoMenor from '../../estilos/piezas.module.css';
-}
-
-.confirmarRetiro:disabled {
-  color: var(--tinta3);
-  cursor: default;
-}
-
-.fallo {
-  margin-top: var(--e4);
-  border: 1px solid var(--mal-regla);
-  background: var(--mal-bruma);
-  padding: var(--e3) var(--e4);
-  font-size: var(--t-apoyo);
-  color: var(--mal);
-  border-radius: var(--radio);
-}
-
-/* ---------- Cargando y fallo de la pagina ---------- */
-
-.marco {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e6);
-}
-
-.marcoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida-corta);
-}
-
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
-}
-
-.barra {
-  height: 12px;
-  background: var(--nube-honda);
-  margin-top: var(--e3);
-}
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (max-width: 640px) {
-  .retirada {
-    align-items: flex-start;
+.aviso::backdrop { background: #10193769; }
+.aviso .avisoTexto { color: var(--tinta2); margin: 16px 0 22px; font-size: 16px; line-height: 1.5; }
+.avisoBotones { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.seguir { composes: boton from '../vacantes/Horizonte.module.css'; }
+.aviso .fallo { margin-bottom: 18px; color: #9c313b; }
+.confirmarRetiro:disabled { opacity: .65; cursor: wait; }
+.marco { composes: estado from './BaseProcesos.module.css'; }
+.barra { composes: barra from './BaseProcesos.module.css'; }
+.barraMedia { composes: barraMedia from './BaseProcesos.module.css'; }
+.barraCorta { composes: barraCorta from './BaseProcesos.module.css'; }
+.reintentar { composes: boton from '../vacantes/Horizonte.module.css'; }
+@media (hover: hover) and (pointer: fine) {
+  .volver:hover, .botonRetirar:hover, .confirmarRetiro:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
-
-/*
- * «Tu recorrido» y «Cómo llegaste hasta aquí» en paralelo.
- *
- * Son dos lecturas del mismo viaje —dónde estás y cómo llegaste—, y en vertical
- * la segunda quedaba tan abajo que casi nadie la veía. El recorrido lleva la
- * acción dentro del hito, así que va primero y se lleva más sitio.
- */
-.dosLecturas {
-  display: contents;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.volver, .botonRetirar, .confirmarRetiro):not(:focus-visible) { transition: transform 140ms var(--salida); }
+  :is(.volver, .botonRetirar, .confirmarRetiro):active:not(:focus-visible) { transform: scale(.97); }
 }
-
-@media (min-width: 900px) {
-  .dosLecturas {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: var(--e7);
-    align-items: start;
-  }
-
-  /* El primero ya trae su propio aire desde arriba; el segundo lo iguala. */
-  .dosLecturas > .seccion {
-    margin-top: var(--e7);
-  }
+@media (max-width: 1030px) {
+  .contenido { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ruta" "trato" "historial" "retirada"; }
+  .trato { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .trato .pretension { margin: 0; padding: 0 0 0 22px; border: 0; border-left: var(--borde-tarjeta); align-content: start; }
+  .encabezado { --lado-logo: 56px; gap: 14px; }
+  :root .pagina .encabezado h1 { font-size: 32px; }
 }
-
-/*
- * El trato del sueldo: lo que ofrecen y lo que pediste, juntos.
- *
- * Juntos y no en dos sitios: son las dos mitades de lo mismo, y verlas a la vez
- * es lo unico que permite leer de un vistazo si sigue habiendo trato posible
- * despues de que la empresa moviera su cifra.
- */
-.trato {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--e4);
-  margin-top: var(--e5);
-  padding: var(--e4);
-  border: 1px solid var(--regla);
-  /*
-   * `--radio-menor` y NO `--radio-control`: el de control es la esquina corta de
-   * 4 px de un boton, y sobre una caja ancha como esta se queda en nada. Esta caja
-   * es una superficie pequeña, no un control.
-   */
-  border-radius: var(--radio-menor);
-  background: var(--nube);
+@media (max-width: 700px) {
+  .encabezado { --lado-logo: 46px; gap: 12px; padding-top: 14px; }
+  :root .pagina .encabezado h1 { font-size: 28px; }
+  .cambio { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; }
+  .cambio time { grid-column: 2; font-size: 13px; }
 }
-
-.miPretension {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e1);
-  margin: 0;
+@media (min-width: 481px) and (max-width: 700px) {
+  .encabezado { width: 62%; padding-top: 0; }
 }
-
-.etiquetaPretension {
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-}
-
-/*
- * Lo suyo se pinta con peso, pero un escalon por debajo del monto de la
- * empresa: el de ellos es el dato de la convocatoria, el suyo es un recordatorio
- * de lo que dijo. Dos cifras del mismo tamaño competirian por la mirada.
- */
-.montoPretension {
-  font-size: var(--t-entradilla);
-  font-weight: 550;
-  color: var(--tinta);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Por que no hay nada que enseñar. Nunca un guion: ver el comentario del JSX. */
-.sinPretension {
-  margin: 0;
-  max-width: var(--medida-corta);
-  font-size: var(--t-menor);
-  color: var(--tinta2);
-}
-
-/* En el telefono, uno debajo del otro y a la izquierda los dos. */
-@media (max-width: 34rem) {
-  .trato {
-    flex-direction: column;
-  }
+@media (max-width: 520px) {
+  .trato { display: block; }
+  .trato .pretension { margin-top: 15px; padding: 15px 0 0; border: 0; border-top: var(--borde-tarjeta); }
+  .avisoBotones { flex-direction: column; align-items: stretch; }
 }

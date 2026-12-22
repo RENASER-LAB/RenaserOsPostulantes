@@ -34,7 +34,7 @@ describe('Marca', () => {
     expect(marca.style.width).toBe('63.37px')
   })
 
-  it('sin `tamano` mide 28 px de alto, lo de la cabecera y la invitacion', () => {
+  it('sin `tamano` mide 28 px de alto, como en la invitación al panel', () => {
     render(<Marca />)
     const marca = screen.getByRole('img', { name: 'EX' })
     expect(marca.style.height).toBe('28px')

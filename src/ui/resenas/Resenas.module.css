@@ -702,3 +702,48 @@ button.barra:disabled {
 .descartar {
   composes: peligrosoMenor from '../../estilos/piezas.module.css';
 }
+
+/* El panel de empresa conserva sus propias superficies. */
+[data-despegue] .resumen {
+  background: linear-gradient(115deg, #eef3ff, #f8faff);
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 18px;
+  gap: 12px 32px;
+}
+[data-despegue] .promedio { gap: 8px; align-items: center; }
+[data-despegue] .cifraPromedio {
+  font: 550 clamp(34px, 4vw, 48px)/1 var(--fuente);
+  letter-spacing: -.055em;
+  color: var(--activo);
+}
+[data-despegue] :is(.estrellas,.etiquetaBarra) { color: var(--activo); }
+[data-despegue] .pista { height: 7px; background: #dfe7fb; }
+[data-despegue] .relleno { background: var(--activo); }
+[data-despegue] .barra { padding-inline: 4px; gap: 6px; }
+[data-despegue] .empresa { font-size: 17px; letter-spacing: -.02em; font-weight: 560; }
+[data-despegue] .resena { padding-block: 20px; }
+[data-despegue] .respuesta { border-radius: 16px; background: #f4f7ff; padding: 16px 18px; }
+[data-despegue] .tituloRespuesta b { font-weight: 550; color: var(--activo); }
+[data-despegue] .enlaceDiscreto { font: 530 14px/1.4 var(--fuente); min-height: 40px; gap: 7px; color: var(--activo); text-decoration: none; }
+[data-despegue] .acciones { gap: 4px 18px; }
+[data-despegue] .acciones .enlaceDiscreto[data-foco^=reportar] { color: var(--tinta2); }
+[data-despegue] .area { border-radius: 14px; padding: 14px 16px; line-height: 1.5; }
+[data-despegue] .area:focus-visible { box-shadow: 0 0 0 4px #05187f12; }
+[data-despegue] .motivo { min-height: 40px; padding-block: 6px; }
+[data-despegue] .motivo input { accent-color: var(--activo); }
+[data-despegue] .chip { border-radius: 24px; min-height: 40px; }
+[data-despegue] .chip[aria-pressed=true] { background: var(--activo); color: #fff; border-color: var(--activo); }
+[data-despegue] .chip[aria-pressed=true] .cuentaChip { color: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  [data-despegue] .enlaceDiscreto:hover { text-decoration: underline; text-underline-offset: 4px; }
+  [data-despegue] .chip[aria-pressed=true]:hover:not(:disabled) { background: var(--activo-pulsado); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-despegue] .relleno {
+    transform-origin: left center;
+    transition: transform 260ms var(--salida);
+    @starting-style { transform: scaleX(.15); }
+  }
+  [data-despegue] .enlaceDiscreto { transition: transform 140ms var(--salida); }
+  [data-despegue] .enlaceDiscreto:active { transform: scale(.97); }
+}

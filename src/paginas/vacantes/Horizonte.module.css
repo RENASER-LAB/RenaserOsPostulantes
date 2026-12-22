@@ -1,0 +1,307 @@
+.pagina {
+  composes: paleta from './Despegue.module.css';
+  --tinta2: #465370;
+  --tinta3: #5d6a83;
+  --regla: #dfe5f2;
+  --borde-tarjeta: 1px solid var(--regla);
+  --sombra-tarjeta: 0 3px 8px #05187f04, 0 14px 32px -22px #05187f26;
+  --ancho-util: min(var(--limite, 1320px), 100% - 2 * clamp(16px, 3.6vw, 64px));
+  --salida: cubic-bezier(.23, 1, .32, 1);
+  background: linear-gradient(#f3f6fe 0, #fbfcff 630px, #fff 1300px);
+  color: var(--tinta);
+  padding-bottom: clamp(54px, 6vw, 96px);
+}
+.banda {
+  position: relative;
+  background: var(--cielo-portada, linear-gradient(115deg, #f4f8ff, #e0eaff 68%, #ccdbfa));
+  overflow: hidden;
+}
+.carril {
+  width: var(--ancho-util);
+  margin-inline: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(185px, 15vw, 222px);
+  padding-block: 30px;
+}
+.paisaje {
+  --centro: 60%;
+  background: linear-gradient(#c7dbff, #f3f5ff 35%, #ffe2c6 63%, #ffbe8c);
+  position: absolute;
+  width: 58%;
+  right: calc((100% - 100vw) / 2);
+  bottom: 0;
+  top: 0;
+  pointer-events: none;
+  filter: var(--filtro-portada, none);
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+.propia {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, #0001 30%, black 66%);
+}
+.paisaje[data-escena=perfil] { --centro: 51%; }
+.paisaje[data-escena=proceso], .paisaje[data-escena=faro] {
+  background: linear-gradient(#bfd9fe, #f8f4ff 38%, #ffdbba 63%, #ffb684);
+}
+.paisaje > svg {
+  position: absolute;
+  left: var(--centro);
+  transform: translateX(-50%);
+  width: auto;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.telescopio { transform-origin: 143px 90px; }
+.banderaCorreo {
+  transform-origin: 241px 84px;
+  transform: rotate(90deg);
+}
+[data-listo=true] .banderaCorreo { transform: rotate(0); }
+.mensaje { width: 56%; position: relative; }
+:root .pagina .mensaje h1 {
+  font: 530 clamp(38px, 3.5vw, 50px)/1.08 var(--fuente);
+  letter-spacing: -.05em;
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.boton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  background: var(--activo);
+  color: white;
+  font: 550 15px/1.25 var(--fuente);
+  letter-spacing: -.015em;
+  text-align: center;
+  padding: 11px 22px;
+  min-height: 46px;
+  border-radius: 50px;
+  box-shadow: 0 4px 9px #05187f1c, inset 0 1px 0 #ffffff30;
+  text-decoration: none;
+  cursor: pointer;
+}
+.boton svg { flex: none; }
+:root .pagina .boton { transition: background-color 150ms ease, transform 140ms var(--salida); }
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover { background: var(--activo-pulsado); color: white; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-listo]:not(:has(:focus-visible)) .banderaCorreo { transition: transform 260ms var(--salida); }
+  .boton:active:not(:focus-visible) { transform: scale(.97); }
+  .boton svg { transition: transform 170ms var(--salida); }
+  @media (hover: hover) and (pointer: fine) {
+    .boton:hover svg { transform: translateX(3px); }
+    .telescopio { transition: transform 220ms var(--salida); }
+    .banda:has(form:hover) .telescopio { transform: rotate(-5deg); }
+  }
+}
+@media (min-width: 1550px) {
+  .paisaje { width: calc(54% + (100vw - 100%) / 2); max-width: 1060px; right: max(-300px, (100% - 100vw) / 2); }
+  .banda { background: var(--cielo-portada, linear-gradient(110deg,#f4f8ff,#e4edff)); }
+}
+@media (min-width: 1740px) {
+  .paisaje { mask-image: linear-gradient(to right, transparent, black 35% 75%, transparent); }
+}
+@media (max-width: 960px) {
+  .mensaje { width: 64%; }
+  .paisaje { width: 60%; right: -9%; }
+  .paisaje[data-escena=perfil] { --centro: 44%; }
+}
+@media (min-width: 481px) and (max-width: 960px) {
+  /* Dejar el nombre del puesto y la fecha sobre cielo claro, incluso en tres líneas. */
+  .paisaje:is([data-escena=puesto], [data-escena=proceso]) {
+    mask-image: linear-gradient(to right, transparent 22%, #000 51%);
+  }
+}
+@media (min-width: 481px) and (max-width: 700px) {
+  .paisaje:is([data-escena=puesto], [data-escena=proceso]) {
+    --centro: 68%;
+    max-height: 31vw;
+    mask-image: linear-gradient(to right, transparent 31%, #000 55%), linear-gradient(black 76%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 700px) {
+  .carril { min-height: 163px; padding-block: 28px 22px; }
+  .mensaje { width: 100%; }
+  :root .pagina .mensaje h1 { font-size: clamp(28px, 6.9vw, 36px); }
+  .paisaje {
+    --centro: 66%;
+    width: 58vw;
+    right: calc((100% - 100vw) / 2);
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent 5%, black 50%);
+  }
+  .paisaje[data-escena=explorar] {
+    --centro: 73%;
+    height: clamp(94px, 26vw, 120px);
+    mask-image: linear-gradient(to right, transparent 30%, black 57%), linear-gradient(black 60%, transparent);
+    mask-composite: intersect;
+  }
+  .paisaje[data-escena=perfil] { --centro: 54%; }
+}
+@media (max-width: 480px) {
+  .propia { mask-image: linear-gradient(to right, transparent, #0001 52%, black 90%); }
+  /* Sobre fichas estrechas la montaña se desvanece antes del nombre del puesto. */
+  .paisaje:not([data-escena=explorar]) {
+    --centro: 65%;
+    height: clamp(86px, 25vw, 105px);
+    mask-image: linear-gradient(to right, transparent 8%, black 48%), linear-gradient(black 55%, transparent 97%);
+    mask-composite: intersect;
+  }
+  .paisaje:is([data-escena=perfil], [data-escena=empresa]) {
+    --centro: 55%;
+    height: clamp(119px, 35vw, 143px);
+  }
+}
+
+/* Para los trámites, el paisaje es una franja sobre la hoja de lectura.
+   Los formularios conservan su propio ancho y el orden de tabulación. */
+.paso { composes: paleta from './Despegue.module.css'; }
+.acceso { composes: paleta from './Despegue.module.css'; }
+.paso, .acceso {
+  --ancho-util: min(1120px, 100% - 2 * clamp(16px, 3.6vw, 64px));
+}
+.paso .carril { min-height: clamp(165px, 14vw, 208px); padding-block: 22px 30px; }
+.paso .mensaje { width: 60%; }
+:root .paso .mensaje h1 {
+  font: 535 clamp(32px, 3.3vw, 46px)/1.1 var(--fuente);
+  margin: 0;
+  max-width: 24ch;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.paso .mensaje a {
+  font: 540 14px/1.3 var(--fuente);
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: var(--activo);
+  text-decoration: none;
+  min-height: 44px;
+  margin: -8px 0 6px;
+}
+.paso .mensaje p, .paso .mensaje > span {
+  display: block;
+  max-width: 50ch;
+  margin: 10px 0 0;
+  color: var(--tinta2);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.paso .paisaje { max-height: 285px; top: auto; height: 100%; }
+.paso .mensaje [data-seccion]::before { margin-block: 0 6px; }
+
+.acceso {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg,#f8faff 10%,#e2edff 56%,#d3e2ff);
+}
+.acceso .carril {
+  flex: 1;
+  width: min(1080px, 100% - 64px);
+  margin-inline: auto;
+  padding-block: clamp(18px, 3vh, 44px);
+}
+.acceso .paisaje {
+  /* El motivo se mantiene cerca de la tarjeta, el fondo llega hasta el borde. */
+  --margen: min(25vw, 350px);
+  --centro: calc(var(--margen) + min(24vw, 305px));
+  width: calc(50vw + var(--margen));
+  height: min(100%, 44vw, clamp(570px, 71vh, 690px));
+  top: auto;
+  right: calc((100% - 100vw) / 2);
+  mask-image: linear-gradient(to right, transparent, black min(43%, 490px)), linear-gradient(transparent, #000 22%);
+  mask-composite: intersect;
+}
+.acceso .mensaje { width: min(48%, 450px); z-index: 1; }
+.acceso .mensaje > * { width: 100%; max-width: none; padding: 0; margin: 0; }
+:root .acceso .mensaje h1 { font: 550 clamp(28px, 3vw, 36px)/1.13 var(--fuente); letter-spacing: -.04em; text-wrap: balance; }
+:root .acceso .mensaje [data-seccion]::before { content: none; }
+@media (min-width: 781px) and (max-width: 1120px) {
+  .acceso .paisaje {
+    top: 50%;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(to right, transparent 10%, black 44%), linear-gradient(transparent, black 21% 77%, transparent);
+  }
+}
+.hojaPuerta { transform-origin: 213px 100px; }
+.luzOficina { opacity: .55; }
+.acceso:has([data-enlace-enviado]) .arcoCandado { transform: translateY(-17px); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .acceso:not(:has(:focus-visible)) .hojaPuerta { transition: transform 240ms var(--salida); }
+  .acceso:not(:has(:focus-visible)) .luzOficina { transition: opacity 200ms ease; }
+  .acceso:has([data-ingreso]:enabled:hover) .hojaPuerta { transform: scaleX(1.35); }
+  .acceso:has([data-ingreso]:enabled:hover) .luzOficina { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .acceso:not(:has(:focus-visible)) .arcoCandado { transition: transform 230ms var(--salida); }
+}
+@media (max-width: 780px) {
+  .acceso .carril {
+    width: min(100% - 28px, 450px);
+    padding-block: clamp(114px, 23vh, 170px) 24px;
+    align-items: flex-start;
+  }
+  .acceso .mensaje { margin-inline: auto; width: min(100%, 448px); }
+  .acceso .paisaje {
+    --centro: 50%;
+    width: 100vw;
+    right: 50%;
+    transform: translateX(50%);
+    height: clamp(146px, 29vh, 214px);
+    top: 0;
+    mask-image: linear-gradient(black 69%, transparent);
+  }
+  .paso .carril { min-height: 150px; padding-block: 22px; }
+  .paso .mensaje { width: 100%; }
+  :root .paso .mensaje h1 { font-size: clamp(27px, 6.6vw, 34px); max-width: 68%; }
+  .paso .carril .paisaje {
+    --centro: 62%;
+    top: 0;
+    height: clamp(84px, 26vw, 143px);
+    width: 58vw;
+    right: calc((100% - 100vw) / 2);
+    mask-image: linear-gradient(90deg, transparent 14%, black 45%), linear-gradient(black 62%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .paso .mensaje p, .paso .mensaje > span { max-width: 90%; }
+}
+
+/* En móviles bajos, el título de la prueba aprovecha la fila bajo la ilustración. */
+@media (max-width: 600px) and (max-height: 760px) {
+  .paso .carril:has([data-escena="tecnica"]) {
+    min-height: 0;
+    padding-block: 12px 16px;
+  }
+  .paso .carril [data-escena="tecnica"] { height: 78px; }
+  :root .paso [data-escena="tecnica"] + .mensaje h1 {
+    max-width: none;
+    font-size: clamp(23px, 6.8vw, 27px);
+  }
+}
+
+.resultado .carril { min-height: 272px; padding-block: 36px; }
+.resultado .paisaje { --centro: 56%; width: 55%; right: -6%; mask-image: linear-gradient(90deg, transparent, black 36% 82%, transparent); }
+.resultado .mensaje { width: 54%; }
+@media (min-width: 701px) {
+  .resultado .paisaje > svg { max-height: min(30vw, 304px); top: 50%; transform: translate(-50%, -50%); }
+  .resultado .paisaje { mask-image: linear-gradient(90deg, transparent 6%, black 36% 82%, transparent), linear-gradient(black 72%, transparent 99%); mask-composite: intersect; }
+}
+@media (max-width: 700px) {
+  .resultado .carril { padding-block: 164px 24px; }
+  .resultado .mensaje { width: 100%; }
+  .resultado .paisaje[data-escena] {
+    width: 100vw; height: 154px; right: 50%; transform: translateX(50%); --centro: 50%;
+    mask-image: linear-gradient(black 72%, transparent); mask-composite: add;
+  }
+}

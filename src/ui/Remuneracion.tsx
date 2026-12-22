@@ -45,15 +45,17 @@ export function Remuneracion({
    * resaltarla le haria buscar un cambio que para el no existe.
    */
   resaltado = false,
+  enFicha = false,
 }: {
   remuneracion: RemuneracionPublica | null | undefined
   resaltado?: boolean
+  enFicha?: boolean
 }) {
   // Contra un backend anterior el campo no viaja. Se trata como oculta: es lo
   // que eran todas las vacantes antes de que esto existiera.
   if (!remuneracion || remuneracion.tipo === 'OCULTA') {
     return (
-      <p className={estilos.oculta}>
+      <p className={`${estilos.oculta} ${enFicha ? estilos.ficha : ''}`}>
         <span className={estilos.etiqueta}>Remuneración</span>
         <span className={estilos.sinPublicar}>La empresa no publica el sueldo</span>
       </p>
@@ -61,7 +63,7 @@ export function Remuneracion({
   }
 
   return (
-    <p className={`${estilos.bloque} ${resaltado ? estilos.resaltado : ''}`}>
+    <p className={`${estilos.bloque} ${enFicha ? estilos.ficha : ''} ${resaltado ? estilos.resaltado : ''}`}>
       <span className={estilos.etiqueta}>Remuneración</span>
       <span className={estilos.monto}>{remuneracion.texto}</span>
       {remuneracion.tipo === 'RANGO' && (

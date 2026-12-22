@@ -1,26 +1,7 @@
 /*
- * La campana de la cabecera.
- *
- * La forma sigue el `NotificationPopover` —contador en circulo sobre la esquina
- * del boton, panel de 20rem con esquinas de 12px, cabecera con linea inferior,
- * lista con divisores, y cada aviso con su punto a la izquierda del titulo y la
- * hora a la derecha— traducido a los tokens de «El escaparate». Las medidas del
- * original se conservan: `p-4` es `--e4`, `w-80` son 20rem, `max-h-[400px]` son
- * 25rem.
- *
- * ⚠️ **La superficie se queda clara.** El original va en negro translucido con
- * desenfoque de fondo, pensado para flotar sobre una imagen; aqui flota sobre la
- * cabecera blanca del portal, donde no hay nada que desenfocar y seria el unico
- * elemento oscuro de todo el mundo visual.
- *
- * El contador y el punto son `--duda` y no el coral: en este portal el coral
- * significa una sola cosa, «te toca a ti», y un aviso no le da ningun turno — le
- * cuenta algo que puede cambiar su decision, que es lo que ese token nombra.
- *
- * ⚠️ **Llego de `main` escrita contra «El canto» y se migro el 15/09/2026.**
- * Tenia la pastilla de 999 px, un radio de 12 px a mano, la sombra en la pizarra
- * `#232b36` que ya no existe, tres anillos de foco propios y el alto de la
- * cabecera escrito a mano. Nada de eso era decision: era el mundo anterior.
+ * Campana del portal. Los estilos de Despegue se aplican al final
+ * del módulo. La hoja móvil se ancla a la ventana, incluso al abrir
+ * los ajustes o pasar de la campana a la guía durante la entrada.
  */
 
 .contenedor {
@@ -513,4 +494,69 @@
   font-size: 10px;
   font-weight: 500;
   line-height: 16px;
+}
+
+[data-despegue] .boton, [data-despegue] .tuerca, [data-despegue] .contador { border-radius: 50px; }
+[data-despegue] .tituloPanel { color: var(--tinta); font: 565 19px/1.2 var(--fuente); letter-spacing: -.025em; text-transform: none; }
+[data-despegue] .panel { border-color: var(--regla); border-radius: 20px; }
+[data-despegue] .aviso:hover { background: var(--nube-hundida); }
+[data-despegue] .punto { border-radius: 100%; }
+@media (max-width: 30rem) { [data-despegue] .panel { border-radius: 22px 22px 0 0; } }
+
+[data-despegue] .panel { box-shadow: 0 8px 16px -8px #06144d10, 0 24px 64px -18px #142a673d; overscroll-behavior: contain; }
+[data-despegue] .cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  gap: 6px;
+}
+[data-despegue] .marcarTodos { font: 530 13px/1.25 var(--fuente); color: var(--activo); text-transform: none; letter-spacing: -.01em; }
+[data-despegue] .boton[aria-expanded=true], [data-despegue] .tuerca { background: #eff4ff; color: var(--activo); }
+[data-despegue] .puntito { box-shadow: 0 0 0 2px white; }
+[data-despegue] .aviso { padding: 16px 20px; }
+[data-despegue] .tituloAviso { font: 500 15px/1.36 var(--fuente); letter-spacing: -.012em; overflow-wrap: anywhere; }
+[data-despegue] .aviso[data-nuevo] { background: #f3f7ff; }
+[data-despegue] [data-nuevo] .tituloAviso { color: var(--activo); font-weight: 570; }
+[data-despegue] .punto { width: 7px; height: 7px; margin-top: 7px; }
+[data-despegue] .cuando { font-size: 13px; line-height: 1.5; }
+[data-despegue] .detalle { font-size: 14px; line-height: 1.48; margin-top: 5px; overflow-wrap: anywhere; }
+[data-despegue] [data-nuevo] .detalle { margin-left: calc(7px + var(--e2)); }
+[data-despegue] .vacio { font-size: 15px; line-height: 1.55; padding: 20px; }
+.verGuia {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-top: 1px solid var(--regla);
+  background: white;
+  color: var(--activo);
+  font: 530 14px/1.3 var(--fuente);
+  cursor: pointer;
+}
+.verGuia:focus-visible { outline-offset: -5px; }
+/* Reservar espacio para la guía sin esconder el ajuste que está explicando. */
+@media (max-width: 30rem) {
+  [data-despegue] .panel[data-en-guia] { max-height: clamp(84px, 100dvh - 476px, 34dvh); }
+  [data-despegue] .tituloPanel { white-space: nowrap; font-size: 17px; }
+  [data-despegue] .herramientas { gap: 6px; }
+  [data-despegue] .marcarTodos { white-space: normal; text-align: right; text-wrap: balance; padding-inline: 8px; margin-inline: 0; }
+}
+@media (min-width: 30.01rem) and (max-width: 60rem) {
+  [data-despegue] .panel[data-en-guia] { max-height: clamp(74px, 100dvh - 544px, 32dvh); }
+}
+@media (min-width: 30.01rem) {
+  [data-despegue] .tuerca { width: 40px; height: 40px; }
+  [data-despegue] .panel { width: min(380px, calc(100vw - 108px)); max-height: min(475px, 74dvh); }
+  [data-despegue] .cabecera { padding: 14px 16px 14px 20px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-despegue] .aviso:hover, .verGuia:hover, [data-despegue] .tuerca:hover { background: #e9efff; }
+  [data-despegue] .zona:hover .tituloAviso { text-decoration: none; color: var(--activo); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-despegue] .boton:active { transform: none; }
 }

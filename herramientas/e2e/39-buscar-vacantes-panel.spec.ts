@@ -189,11 +189,10 @@ test.describe('El panel elige la modalidad y la ciudad de una lista', () => {
     // Y el portal ya la enseña en Arequipa, con la zona detrás.
     await page.goto(`/vacantes/${marketing}`)
     await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible()
-    const datos = page.locator('h1').locator('xpath=..').locator('span')
-    await expect(datos.filter({ hasText: /^(Presencial|Arequipa|Selva Alegre|9am-6pm)$/ })).toHaveText([
+    const datos = page.getByRole('complementary', { name: 'Lo esencial del puesto' }).locator('dd')
+    await expect(datos).toHaveText([
       'Presencial',
-      'Arequipa',
-      'Selva Alegre',
+      'Arequipa · Selva Alegre',
       '9am-6pm',
     ])
   })

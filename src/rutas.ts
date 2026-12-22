@@ -150,7 +150,8 @@ export const rutas = {
   registro: (vacanteId?: number | string) =>
     vacanteId === undefined ? '/registro' : `/registro?vacante=${vacanteId}`,
   /** La contraseña olvidada: pedir el enlace para elegir una nueva. */
-  clave: () => '/clave',
+  clave: (vacanteId?: number | string) =>
+    vacanteId === undefined ? '/clave' : `/clave?vacante=${encodeURIComponent(vacanteId)}`,
   /** Solo para pruebas y documentación: el enlace lo arma el backend. */
   restablecer: (token: string) => `/restablecer?token=${encodeURIComponent(token)}`,
   perfil: () => '/perfil',
