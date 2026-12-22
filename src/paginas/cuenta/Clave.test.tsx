@@ -27,9 +27,9 @@ vi.mock('@/api/portal', () => ({
 const MENSAJE =
   'Si ese correo tiene una cuenta, te enviamos un enlace. Revisa también tu carpeta de spam. Vale por 60 minutos.'
 
-function montar() {
+function montar(ruta = '/clave') {
   return render(
-    <MemoryRouter initialEntries={['/clave']}>
+    <MemoryRouter initialEntries={[ruta]}>
       <Clave />
     </MemoryRouter>,
   )
@@ -60,6 +60,12 @@ describe('pedir el enlace en el portal', () => {
     expect(screen.getByRole('link', { name: /volver a entrar/i }).getAttribute('href')).toBe(
       '/ingresar',
     )
+  })
+
+  it('mantiene el puesto tanto al volver al ingreso como al registrarse', () => {
+    montar('/clave?vacante=37')
+    expect(screen.getByRole('link', { name: 'Volver a entrar' }).getAttribute('href')).toBe('/ingresar?vacante=37')
+    expect(screen.getByRole('link', { name: 'Crear cuenta' }).getAttribute('href')).toBe('/registro?vacante=37')
   })
 
   it('un correo vacío o mal escrito se para en la pantalla, sin llamar al servidor', async () => {

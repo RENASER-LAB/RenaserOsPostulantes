@@ -45,7 +45,7 @@ import {
  *      modelo), «Siguiente sin responder», «Entregar» con huecos, seguir el aviso y entregar.
  *   +  El teléfono (AC-12): el mapa en una hoja desde abajo y el caso plegado, sin
  *      desplazamiento horizontal.
- *   +  Revisión humana del 09/10/2026: el archivo obligatorio va neutro al escribir y en ámbar
+ *   +  Revisión humana del 09/10/2026: el archivo obligatorio va neutro al escribir y resaltado
  *      desde que se pulsa «Entregar la prueba» con huecos, hasta que se sube; y el caso largo
  *      (prueba C), recortado en el lateral, se lee entero en su ventana de lectura —que Escape
  *      cierra devolviendo el foco—.
@@ -151,8 +151,8 @@ const enLaBarra = (page: Page, texto: string) => expect(page.locator('main').get
 const tarjeta = (page: Page) => page.locator('main').getByRole('article')
 const siguiente = (page: Page) => page.locator('main').getByRole('button', { name: 'Siguiente', exact: true }).click()
 
-/** El ámbar de lo que frena la entrega: `--duda-bruma` de fondo y `--duda` de borde. */
-const AMBAR = { fondo: 'rgb(251, 242, 228)', borde: 'rgb(143, 90, 10)' }
+/** El aviso de Despegue para lo que frena la entrega: `--duda-bruma` de fondo y `--duda` de borde. */
+const AVISO_PENDIENTE = { fondo: 'rgb(239, 244, 255)', borde: 'rgb(5, 24, 127)' }
 const colorDe = (l: Locator) =>
   l.evaluate((el) => ({ fondo: getComputedStyle(el).backgroundColor, borde: getComputedStyle(el).borderTopColor }))
 const FRASE_DEL_ARCHIVO = 'Sin este archivo no se puede entregar la prueba.'
@@ -366,7 +366,7 @@ test.describe('Una pregunta por pantalla, en la prueba y en la evaluación', () 
     await expect(page.getByRole('complementary', { name: 'El caso' })).toBeVisible()
 
     // AC-04: respondida sin su archivo obligatorio, a medias; el recuadro, neutro hasta que se
-    // intenta entregar (el ámbar lo recorre su propio test)
+    // intenta entregar (el resaltado lo recorre su propio test)
     await main.getByRole('textbox', { name: ABIERTA1 }).fill('En la cuenta 1041 había un depósito duplicado.')
     await expect(tarjeta(page)).toContainText('Archivo de esta pregunta: Conciliación.xlsx · obligatorio')
     await expect(tarjeta(page)).not.toContainText('Sin este archivo no se puede entregar la prueba.')
@@ -441,7 +441,7 @@ test.describe('Una pregunta por pantalla, en la prueba y en la evaluación', () 
     await expect(page).toHaveURL(new RegExp(`/procesos/${ana.uuid}$`), { timeout: 20_000 })
   })
 
-  test('AC-04 (revisión): el archivo obligatorio va neutro al escribir y en ámbar tras pulsar «Entregar la prueba», hasta que se sube', async ({ page }) => {
+  test('AC-04 (revisión): el archivo obligatorio va neutro al escribir y resaltado tras pulsar «Entregar la prueba», hasta que se sube', async ({ page }) => {
     const fer = await candidataEnLaPrueba(equipo, vacanteA, 'Fer', correos)
     await empezarLaPrueba(page, fer)
     const main = page.locator('main')
@@ -449,39 +449,39 @@ test.describe('Una pregunta por pantalla, en la prueba y en la evaluación', () 
     await enLaBarra(page, 'Pregunta 3 de 8')
     const archivo = tarjeta(page).locator('[id^="entregable-"]')
 
-    // Escribir la respuesta no lo pone en ámbar: neutro, con su «· obligatorio» y sin la frase
+    // Escribir la respuesta no lo pone resaltado: neutro, con su «· obligatorio» y sin la frase
     await main.getByRole('textbox', { name: ABIERTA1 }).fill('El depósito duplicado de la cuenta 1041.')
     await expect(casilla(page, 'Pregunta 3')).toHaveAttribute('aria-label', 'Pregunta 3, a medias, falta su archivo (estás aquí)')
     await expect(archivo).toContainText('· obligatorio')
     await expect(archivo).not.toContainText(FRASE_DEL_ARCHIVO)
-    expect((await colorDe(archivo)).fondo, 'neutro antes de intentar entregar').not.toBe(AMBAR.fondo)
+    expect((await colorDe(archivo)).fondo, 'neutro antes de intentar entregar').not.toBe(AVISO_PENDIENTE.fondo)
 
-    // «Entregar la prueba» con huecos: el aviso de lo que falta y, a la vez, el ámbar con su frase
+    // «Entregar la prueba» con huecos: el aviso de lo que falta y, a la vez, el resaltado con su frase
     await main.getByRole('button', { name: 'Entregar la prueba' }).click()
     await expect(page.getByRole('alert').filter({ hasText: 'Para entregar te falta' })).toContainText(
       `Te falta subir «${ARCHIVO}» (pregunta 3), «${GENERAL}».`,
     )
     await expect(archivo).toContainText(FRASE_DEL_ARCHIVO)
     await expect(archivo).toContainText('· obligatorio')
-    await expect.poll(() => colorDe(archivo)).toEqual(AMBAR)
+    await expect.poll(() => colorDe(archivo)).toEqual(AVISO_PENDIENTE)
 
     // El general obligatorio del paso «Entregables», igual
     await casilla(page, 'Entregables').click()
     await expect(main.getByRole('heading', { level: 1, name: 'Entregables' })).toBeVisible()
     const general = tarjeta(page).locator('[id^="entregable-"]').filter({ hasText: GENERAL })
     await expect(general).toContainText(FRASE_DEL_ARCHIVO)
-    await expect.poll(() => colorDe(general)).toEqual(AMBAR)
+    await expect.poll(() => colorDe(general)).toEqual(AVISO_PENDIENTE)
 
-    // De vuelta en la 3 sigue en ámbar, hasta que se sube
+    // De vuelta en la 3 sigue resaltado, hasta que se sube
     await casilla(page, 'Pregunta 3').click()
     await enLaBarra(page, 'Pregunta 3 de 8')
-    await expect.poll(() => colorDe(archivo)).toEqual(AMBAR)
+    await expect.poll(() => colorDe(archivo)).toEqual(AVISO_PENDIENTE)
     await page.locator('input[type="file"]').first().setInputFiles({
       name: 'conciliacion.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 la conciliación'),
     })
     await expect(tarjeta(page)).toContainText('Recibimos conciliacion.pdf', { timeout: 20_000 })
     await expect(archivo).not.toContainText(FRASE_DEL_ARCHIVO)
-    expect((await colorDe(archivo)).fondo, 'subido, ya no frena la entrega').not.toBe(AMBAR.fondo)
+    expect((await colorDe(archivo)).fondo, 'subido, ya no frena la entrega').not.toBe(AVISO_PENDIENTE.fondo)
   })
 
   test('la pantalla previa: una ficha corta —los datos, la condición con «Empezar prueba» y lo que entregarás—, sin el caso ni las preguntas; en el teléfono, en 2×2 y una columna', async ({ page }) => {
@@ -516,7 +516,7 @@ test.describe('Una pregunta por pantalla, en la prueba y en la evaluación', () 
     await expect(celdas.nth(0)).toContainText('o hasta la fecha límite, si llega antes')
     await expect(celdas.nth(3)).toContainText('2 obligatorios')
     const letra = await valores.evaluateAll((vs) => vs.map((v) => ({ tamano: getComputedStyle(v).fontSize, peso: getComputedStyle(v).fontWeight, color: getComputedStyle(v).color })))
-    for (const l of letra) expect(l).toEqual({ tamano: '20px', peso: '600', color: 'rgb(16, 24, 40)' })
+    for (const l of letra) expect(l).toEqual({ tamano: '20px', peso: '550', color: 'rgb(5, 24, 127)' })
     const enRejilla = async () => {
       const cajas = await celdas.evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect()).map((r) => [Math.round(r.x), Math.round(r.y)]))
       return { columnas: new Set(cajas.map(([x]) => x)).size, filas: new Set(cajas.map(([, y]) => y)).size }

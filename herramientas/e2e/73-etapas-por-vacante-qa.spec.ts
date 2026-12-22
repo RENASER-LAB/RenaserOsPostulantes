@@ -278,7 +278,13 @@ test.describe('Cada vacante con sus etapas · QA', () => {
 
   test('AC-22 · la portada no promete cinco etapas', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('Cada vacante arma su recorrido con estas etapas')).toBeVisible({ timeout: 20_000 })
+    const guia = page.getByRole('region', { name: 'Sigue de cerca tu postulación' })
+    await expect(guia.getByText(/Cada vacante tiene su propio recorrido/)).toBeVisible({ timeout: 20_000 })
+    await expect(guia.getByText('Ejemplo de postulación')).toBeVisible()
+    await expect(guia.getByRole('list', { name: 'Historial del ejemplo' })).toBeVisible()
+    await guia.getByRole('button', { name: 'Pendientes 1' }).click()
+    await expect(guia.getByRole('heading', { name: 'Prueba del puesto habilitada' })).toBeVisible()
+    await expect(guia.getByRole('link', { name: 'Ver mis procesos' })).toHaveAttribute('href', '/procesos')
     await expect(page.getByText(/cinco etapas/i)).toHaveCount(0)
   })
 

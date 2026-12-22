@@ -94,6 +94,7 @@ test.describe('Eliminar una vacante publicada con gente dentro', () => {
       botones.map((b) => b.getAttribute('aria-label')),
     )
     expect(nombres.filter((n): n is string => n !== null)).toEqual([
+      `Publicada: cambiar el estado de ${TITULO_OBJETIVO}`,
       `Editar la vacante ${TITULO_OBJETIVO}`,
       `Eliminar la vacante ${TITULO_OBJETIVO}`,
     ])

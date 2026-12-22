@@ -12,12 +12,9 @@
  * el PNG: se pone `<Marca />`. Se importa desde aqui para que Vite le ponga
  * huella al nombre y un logotipo nuevo no deje a nadie con el viejo en cache.
  *
- * Se pinta como **mascara** sobre un fondo `currentColor` (ver `.marca` en
- * `mundo.css`): asi sale en la tinta del texto y no en el negro del archivo, y
- * donde hace de marca de agua quien la usa le cambia el color y sale gris. Va
- * monocromo siempre: se probo pintar la hormiga vieja del acento donde salia
- * sola y no puede ser, el indigo significa «te toca a ti» y ahi no toca nada.
- * Tampoco se anima.
+ * La máscara sobre `currentColor` conserva la forma original. El logo de la
+ * cabecera pasa de negro a azul al posar el cursor sobre él. El pie lo usa
+ * en blanco y las marcas de agua en gris.
  *
  * Si el PNG no llega, la mascara no deja ver nada pero la caja se queda con su
  * medida: no salta nada, no sale la imagen rota del navegador y el enlace que

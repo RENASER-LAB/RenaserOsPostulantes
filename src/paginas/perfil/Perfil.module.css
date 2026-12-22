@@ -1,1242 +1,272 @@
-/*
- * Mi perfil.
- *
- * El perfil se llena solo leyendo el currículum, y el candidato corrige. De ahí
- * sale la decisión que ordena toda la pantalla:
- *
- * ⚠️ **Un dato que dedujo la IA y nadie ha confirmado NO lo ha dicho la
- * persona.** Puede tener mal las fechas, el cargo o la empresa. Tiene que
- * distinguirse, y distinguirse SIN COLOR: la palabra «Sin confirmar» va dentro
- * de la píldora y el botón de confirmar existe o no existe. Con la pantalla en
- * gris se siguen leyendo los tres estados.
- *
- * ⚠️ **El violeta aparece UNA sola vez en la pantalla**: el panel de arriba que
- * dice cuántos datos hay por revisar.
- *
- * **Y las filas sin confirmar llevan el mismo violeta que ese panel** (06/09):
- * son justo lo que el panel señala, así que el aviso y lo señalado tenían que
- * ser del mismo color. Antes eran ámbar, y eso además usaba mal el token:
- * `--duda` significa «lo que no es un error pero te cambia la decisión» —un
- * requisito que no cumples, la última plaza libre— y DESIGN.md prohíbe usar
- * verde, ámbar o rojo para jerarquía o categoría.
- *
- * ⚠️ **Pero el violeta va en el CANTO, no en el relleno**, y ahí está el
- * equilibrio: un currículum recién leído puede dejar veinte filas sin confirmar
- * de golpe, y veinte rectángulos violetas macizos no son énfasis, son un fondo.
- * Con borde y píldora sobre blanco, veinte filas siguen siendo veinte marcos.
- */
-
-/*
- * ⚠️ **68 rem, que es el carril del portal.** No es «ensanchar por ensanchar»:
- * ocho pantallas —vacantes, la ficha, mis procesos, la evaluación, la prueba—
- * ya viven en `--ancho`, y el perfil era de las dos únicas que se quedaban en 48
- * junto a los textos legales. Alineado con la cabecera del armazón, que usa el
- * mismo token.
- *
- * ⚠️ **Se cambia AQUÍ, nunca el valor de `--ancho` en `mundo.css`**: de ese
- * token cuelgan la cabecera y las otras ocho páginas.
- */
-/*
- * ⚠️ El margen lateral se declara UNA vez, como variable, porque la portada lo
- * necesita para salirse a sangre. Escribirlo dos veces ya falló: la página
- * bajaba a `--e4` en 640 y la portada seguía restando `--e5` en 700, así que en
- * un teléfono se salía ocho píxeles por cada lado y la pantalla entera se
- * desplazaba en horizontal.
- */
-/*
- * ⚠️ **Esta es la unica pantalla que NO compone `hoja` de `pagina.module.css`**,
- * y es a proposito. El relleno lateral tiene que ser legible desde aqui porque
- * la portada se sale a sangre restandolo —`margin-inline: calc(var(--margen-de-la-pagina) * -1)`—,
- * y el aviso de arriba cuenta el fallo que costo escribirlo en dos sitios.
- * Traerlo de otra hoja mete un tercer sitio y lo empeora.
- *
- * Los numeros son los mismos que los de `hoja`: `--e7` de aire arriba, `--e5` a
- * los lados, `--e8` abajo, y `--e4` a los lados por debajo de 640. Si `hoja`
- * cambia, esto cambia con ella.
- */
 .pagina {
-  --margen-de-la-pagina: var(--e5);
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: var(--e7) var(--margen-de-la-pagina) var(--e8);
+  composes: pagina from '../vacantes/Horizonte.module.css';
+  --limite: 1120px;
+  --aire-ficha: clamp(20px, 2.2vw, 30px);
+  --separacion: clamp(18px, 2vw, 26px);
+  --radio: 24px;
+  --radio-menor: 12px;
+  --borde-control: #cdd7ec;
+  --regla2: #d5dff4;
+  --nube-hundida: #f3f6fe;
+  --activo-bruma: #edf2ff;
+  min-height: calc(100svh - var(--alto-cabecera));
 }
-
-/*
- * Dos columnas: lo que se lee y lo que acompaña.
- *
- * `minmax(0, 1fr)` y no `1fr` a secas: sin el mínimo en cero, una píldora larga
- * —el nombre de un currículum, una aptitud escrita de corrido— empuja la
- * columna y desborda la rejilla en vez de partirse.
- */
-/*
- * ⚠️ **`align-items: start`, y de esto ya van cuatro intentos.** La lateral se
- * pega ENTERA —el usuario quiere que las tres tarjetas viajen juntas—, y para
- * eso tiene que medir lo que mide su contenido: `position: sticky` con `top` no
- * engancha en un elemento más alto que la ventana, así que una lateral estirada
- * a toda la fila simplemente se desplaza como si nada.
- *
- * Que quepa dejó de ser un problema cuando la fusión de las tres listas bajó el
- * índice de seis entradas a cuatro y el bloque del currículum de 347px a 250:
- * las tres tarjetas suman unos 716px y entran en una ventana de portátil.
- */
+body:has(.pagina) { --radio-aviso: 18px; }
+:where(.pagina) :where(p,h2,h3,ol,ul) { margin: 0; }
+:where(.pagina) :where(ul,ol) { list-style: none; padding: 0; }
+.pagina :is(a,button,input,textarea,select,section,form) { scroll-margin-top: calc(var(--alto-cabecera) + 18px); }
+.pagina :is(a,button):focus-visible { outline-offset: 3px; }
+.pagina :is(input,textarea,select) { min-width: 0; max-width: 100%; }
+.pagina :is(input:not([type=file],[type=checkbox],[type=radio]),textarea,select) {
+  background-color: white;
+  border-radius: 12px;
+  font: 420 16px/1.45 var(--fuente);
+}
+.pagina :is(input:not([type=file],[type=checkbox],[type=radio]),textarea,select):focus {
+  outline: 0;
+  border-color: var(--activo);
+  box-shadow: 0 0 0 3px #05187f1a;
+}
+:root .pagina form :is(input,textarea,select)[aria-invalid=true]:focus-visible,
+.pagina form :is(input,textarea,select)[aria-invalid=true]:focus {
+  border-color: var(--mal);
+  box-shadow: 0 0 0 3px var(--mal-bruma);
+}
+.pagina :is(textarea,input)::placeholder { color: #67748e; opacity: 1; }
+.pagina textarea { resize: vertical; }
+.editor textarea { field-sizing: content; min-height: 124px; max-height: 42svh; }
+.cuerpo, .cuenta, .lectura, .pagina > .porRevisar, .desactualizado {
+  width: var(--ancho-util);
+  margin: var(--separacion) auto 0;
+}
 .cuerpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-columns: minmax(0, 1fr) clamp(268px, 28vw, 336px);
   align-items: start;
-  gap: var(--e5);
-  margin-top: var(--e6);
+  gap: var(--separacion);
 }
-
-.principal {
-  display: flex;
-  flex-direction: column;
-  /* Separadas con generosidad; por dentro, apretadas. */
-  gap: var(--e6);
-  min-width: 0;
-}
-
-/*
- * Una sola columna en pantallas estrechas, **y la lateral arriba**: ahí van el
- * medidor y el currículum, y dejarlos al final del todo obligaría a recorrer
- * seis secciones para llegar a lo que de verdad hay que hacer.
- */
-@media (max-width: 900px) {
-  .cuerpo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .principal {
-    order: 2;
-  }
-}
-
-.volver {
-  composes: volver from '../../estilos/piezas.module.css';
-}
-
-.salir {
-  composes: secundario from '../../estilos/piezas.module.css';
-  flex: none;
-}
-
-/* Debajo de 640px el titular ocupa la fila entera y el boton pasa a la
-   siguiente; a ancho completo pareceria la accion principal de la pantalla. */
-@media (max-width: 640px) {
-  .salir {
-    align-self: flex-start;
-  }
-}
-
-.accionesDelFallo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e3);
-  margin-top: var(--e5);
-}
-
-/* ---------- El panel de lo que hay que revisar ---------- */
-
-/*
- * El resumen de arriba: «Te quedan 3 datos por revisar».
- *
- * ⚠️ **No lleva coral, y las filas que cuenta si.** Es un recuento, no una de
- * las cosas que reclaman: el coral senala **cada fila sin confirmar**, que es
- * donde esta el trabajo, igual que en «Mis procesos» senala cada postulacion
- * que pide algo. Pintarlo tambien aqui lo repetiria una vez mas ademas de una
- * por fila, y un color que aparece catorce veces no encuentra nada.
- *
- * Lo dice con palabras, que para un recuento es lo que sirve.
- */
-.porRevisar {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e6);
-}
-
-.porRevisarTitulo {
-  margin: 0;
-  font-size: var(--t-entradilla);
-  font-weight: 550;
-  letter-spacing: -0.014em;
-  color: var(--tinta);
-}
-
-.porRevisarTexto {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-/*
- * El refresco de fondo falló y lo que se ve puede estar viejo.
- *
- * En bruma y no en rojo: no se ha perdido nada y todo sigue funcionando. Un
- * aviso rojo aquí diría que hay que hacer algo, y no lo hay.
- */
-.desactualizado {
-  margin-top: var(--e5);
-  padding: var(--e3) var(--e4);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio-menor);
-  background: var(--nube-hundida);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-.reintentarEnLinea {
-  border: none;
-  background: none;
-  padding: 0;
-  font: inherit;
-  font-weight: 550;
-  color: var(--tinta);
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 0.22em;
-}
-
-/* ---------- El estado de la lectura del currículum ---------- */
-
-/*
- * Bruma y filete corriente: aquí no se le pide nada al candidato, se le informa.
- * `NO_LEGIBLE` comparte esta forma a propósito — **no es un error**: el sistema
- * prefirió no leer nada antes que inventarse datos, y pintarlo en rojo diría lo
- * contrario.
- */
-.lectura {
-  margin-top: var(--e5);
-  padding: var(--e4) var(--e5);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  background: var(--nube-hundida);
-}
-
-.lecturaTitulo {
-  display: flex;
-  align-items: center;
-  gap: var(--e3);
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.008em;
+.principal { display: flex; flex-direction: column; gap: var(--separacion); min-width: 0; }
+.seccion, .cuenta { composes: tarjeta from './BasePerfil.module.css'; }
+.seccion:focus { outline: none; }
+.tituloSeccion { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+:root .pagina .tituloSeccion h2, :root .pagina .cuenta h2 {
+  font: 560 clamp(22px, 2vw, 26px)/1.2 var(--fuente);
+  letter-spacing: -.035em;
   margin: 0;
 }
-
-/*
- * Algo está pasando ahora mismo.
- *
- * El único momento de la pantalla con movimiento, y por eso significa algo:
- * distingue «lo estamos leyendo» de «no hay nada que leer», que antes se veían
- * idénticos. Respeta `prefers-reduced-motion` por la regla global de
- * `mundo.css`, y entonces el punto se queda quieto — que sigue distinguiendo.
- */
-.trabajando {
-  border-color: var(--regla2);
-}
-
-.latido {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tinta2);
-  animation: latir 1400ms var(--salida) infinite;
-}
-
-@keyframes latir {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.lecturaTexto {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
+.cuantos { font-size: 14px; color: var(--tinta3); }
+.explicacion, .lecturaTexto, .porRevisarTexto, .ninguna {
+  font-size: 15px;
   line-height: 1.55;
   color: var(--tinta2);
-  max-width: var(--medida);
+  margin-top: 8px;
+  max-width: 72ch;
+  text-wrap: pretty;
 }
-
-/*
- * Cada sección, su propia superficie.
- *
- * Iban separadas por una regla de 1px y se leían como un solo bloque largo:
- * cuatro secciones de altura muy distinta, sin nada que dijera dónde acaba una
- * y empieza la otra. La tarjeta es lo que ya usa la columna lateral, así que no
- * es un material nuevo — es el mismo, aplicado donde hacía falta.
- *
- * ⚠️ **La tarjeta separa secciones, NO filas.** Dentro sigue sin haber cajas:
- * la única de la pantalla es la fila que espera algo. Anidar tarjetas dentro de
- * tarjetas es exactamente lo que convierte una pantalla en un acordeón.
- */
-.seccion {
-  padding: var(--e5);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  background: var(--nube);
+.lectura, .pagina > .porRevisar, .desactualizado {
+  padding: 18px var(--aire-ficha);
+  background: var(--activo-bruma);
+  border: 1px solid var(--regla2);
+  border-radius: 18px;
 }
-
-@media (max-width: 640px) {
-  .seccion {
-    padding: var(--e4);
-  }
+:root .pagina :is(.lecturaTitulo, .porRevisarTitulo) {
+  display: flex; align-items: center; gap: 10px;
+  font: 560 19px/1.35 var(--fuente);
+  color: var(--activo);
+  letter-spacing: -.02em;
 }
+.trabajando { background: white; }
+.latido { flex: none; width: 9px; height: 9px; background: var(--activo); border-radius: 50%; }
+.soloLectores, .entradaOculta { composes: oculto from './BasePerfil.module.css'; }
 
-.tituloSeccion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--e2) var(--e4);
-}
-
-.tituloSeccion h2 {
-  margin: 0;
-}
-
-.cuantos {
-  font-size: var(--t-apoyo);
-  color: var(--tinta3);
-}
-
-.explicacion {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-/* ---------- Una fila de cualquier lista ---------- */
-
-.filas {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--e4);
-}
-
-/*
- * ⚠️ **Una fila normal NO es una caja, y eso es el fondo de la pantalla.**
- *
- * Cuando todas las filas eran cajas iguales —mismo borde, mismo radio, mismo
- * fondo blanco—, ser caja no significaba nada: seis años en una clínica y una
- * URL de LinkedIn pesaban lo mismo, y las nueve secciones se leían como un
- * formulario. Ahora lo confirmado es texto sobre la página, con aire, y **la
- * única caja que queda es la fila que espera algo de la persona**.
- *
- * Es el primer principio del producto dibujado en la forma en vez de escrito en
- * un panel: la pantalla dice de quién se espera algo antes de leer una palabra.
- */
-.fila {
-  padding: var(--e3) 0;
-}
-
-/*
- * Un pelo entre hermanas, no un marco alrededor de cada una.
- *
- * ⚠️ **Solo entre filas SIN caja, y la condición va aquí.** Antes el pelo se
- * ponía a toda `.fila + .fila` y luego se quitaba con
- * `.fila + .fila.sinConfirmar { border-top: none }`. Esa regla gana por
- * especificidad al `border: 2px` de la caja ámbar, así que **le arrancaba su
- * propio borde de arriba**: la caja aparecía abierta por el techo y se leía como
- * si la fila no hubiera terminado de cargar. Con `:not()` en los dos lados el
- * pelo nace ya donde tiene que estar y nadie tiene que quitarlo después.
- */
-.fila:not(.sinConfirmar) + .fila:not(.sinConfirmar) {
-  border-top: 1px solid var(--regla);
-}
-
-/* ---------- La trayectoria ---------- */
-
-/*
- * La experiencia se dibuja sobre un raíl, y **el alto de cada tramo son sus
- * meses**. Es la única sección de la pantalla cuyos datos tienen forma —duran,
- * van en orden, dejan huecos— y pintarla como una lista de cajas iguales tiraba
- * esa información.
- *
- * El raíl es una sola línea del `ul`, no un borde por fila: así no se parte en
- * la caja ámbar ni en los huecos, que es justo donde tiene que seguir.
- */
-.trayectoria {
-  position: relative;
-  padding-left: var(--e6);
-}
-
-.trayectoria::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  bottom: 0;
-  left: 5px;
-  width: 2px;
-  border-radius: var(--radio-control);
-  background: var(--regla2);
-}
-
-/*
- * ⚠️ **El alto NO codifica la duración, y no es un olvido.** Se intentó con un
- * `min-height` sacado de los meses y no funciona: el texto de la fila casi
- * siempre lo supera, así que once años y cuatro acababan midiendo lo mismo
- * —190px y 186px, medido— y el alto correlacionaba con la longitud de la
- * descripción, no con el tiempo. Una codificación que no se cumple es peor que
- * ninguna: promete una lectura que la pantalla no sostiene.
- *
- * La duración se dice con palabras, junto al periodo. El raíl se queda con lo
- * que sí sabe hacer: el orden y los huecos.
- */
-.trayectoria .fila {
-  position: relative;
-  min-height: var(--e6);
-}
-
-/* El nodo, a la altura de la primera línea del título. */
-.trayectoria .fila::before {
-  content: '';
-  position: absolute;
-  top: 18px;
-  left: calc(var(--e6) * -1 + 1px);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid var(--nube);
-  background: var(--tinta3);
-}
-
-/* La que espera algo tiene su nodo del color de su caja. */
-.trayectoria .fila.sinConfirmar::before {
-  background: var(--activo);
-  top: 34px;
-}
-
-/*
- * Los meses sin nada. Van en el raíl y no dentro de una fila: no son un empleo,
- * son su ausencia — por eso no llevan caja, ni acciones, ni nodo.
- */
-.hueco {
-  position: relative;
-  margin: var(--e3) 0;
-  padding-left: var(--e3);
-  list-style: none;
-  font-size: var(--t-menor);
-  color: var(--tinta3);
-}
-
-.hueco::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: calc(var(--e6) * -1 + 2px);
-  width: var(--e4);
-  height: 1px;
-  background: var(--regla2);
-}
-
-@media (max-width: 640px) {
-  .trayectoria {
-    padding-left: var(--e5);
-  }
-
-  .trayectoria .fila::before {
-    left: calc(var(--e5) * -1 + 1px);
-  }
-
-  .hueco::before {
-    left: calc(var(--e5) * -1 + 2px);
-    width: var(--e3);
-  }
-}
-
-/*
- * Sin confirmar. El contorno engorda y se pone ámbar, pero **la señal que se lee
- * en gris es la píldora con su palabra dentro y el botón de confirmar**, no el
- * color.
- */
-/*
- * La que sí es caja, y **la única de la página**.
- *
- * ⚠️ **Ya no es ámbar, y el cambio es de token, no de gusto.** DESIGN.md dice
- * que el ámbar significa «lo que no es un error del candidato pero le cambia la
- * decisión» —un requisito que no cumple, la última plaza— y prohíbe
- * expresamente usar verde, ámbar o rojo «para jerarquía o categoría». Una fila
- * leída del currículum no es una duda sobre su candidatura: es un dato pendiente
- * de que lo mire. Estaba usando el token equivocado.
- *
- * Lleva el acento porque el acento significa exactamente eso: «te toca a ti».
- * El panel de arriba lo dice con palabras —«Te quedan 3 datos por revisar»— y
- * estas filas son lo que ese panel señala; hasta ahora el aviso era violeta y lo
- * señalado ámbar, que es una desconexión que nadie había notado. No diluye el
- * acento: lo lleva a donde está el trabajo.
- *
- * Y **el color vive en el canto**, que es la estrella del sistema: borde y
- * píldora, fondo blanco. Nada de prosa sobre color.
- */
-.fila.sinConfirmar {
-  border: 2px solid var(--activo-regla);
-  border-radius: var(--radio);
-  background: var(--nube);
-  padding: var(--e4);
-  /* Aire arriba y abajo, pero **dentro del carril**: sacarla con un margen
-     negativo la dejaba más ancha que el título de su propia sección y que la
-     regla que la cierra, y eso se lee como un desajuste, no como énfasis. */
-  margin: var(--e3) 0;
-  box-shadow: var(--sombra-nube);
-}
-
-
-
-/*
- * El «qué» pegado a la izquierda y el «cuándo» al borde derecho de la fila.
- * `min-width: 0` en la parte izquierda para que un puesto largo se parta en vez
- * de empujar la fecha fuera de la fila.
- */
-.cabeceraFila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--e2) var(--e3);
-}
-
-/*
- * Las filas que tienen un «cuándo» reparten la línea: el qué a la izquierda, la
- * fecha pegada al borde derecho.
- *
- * ⚠️ **Rejilla, no `flex-wrap`.** Con flex la fecha se caía al renglón de abajo
- * en cuanto la fila llevaba píldora —«Sin confirmar», «Del currículum»—, así que
- * unas filas la tenían a la derecha y otras debajo sin ninguna diferencia real
- * entre ellas. Y **la rejilla es una variante, no el comportamiento de todas**:
- * aplicada a una cabecera de hijos sueltos, cada píldora cae en su propia celda
- * y se estira a lo ancho de la columna. Quien la use tiene que agrupar el lado
- * izquierdo en `.queYDonde`.
- */
-.conCuando {
-  composes: cabeceraFila;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--e2) var(--e4);
-}
-
-.queYDonde {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--e2) var(--e3);
-  min-width: 0;
-}
-
-/* Estrecho no caben dos columnas: la fecha vuelve debajo, alineada con el título. */
-@media (max-width: 640px) {
-  .conCuando {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.queEs {
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.01em;
-}
-
-.donde {
-  font-size: var(--t-prosa);
-  color: var(--tinta2);
-}
-
-.cuando {
-  flex: none;
-  margin: 0;
-  font-size: var(--t-menor);
-  color: var(--tinta3);
-  white-space: nowrap;
-}
-
-/* En un teléfono se puede partir: «ene. 2019 – feb. 2022 · 3 años y 2 meses» en
-   una línea se salía 14 px de la tarjeta a 375. La duración sigue sin partirse,
-   así que baja entera al renglón de abajo. Va aquí y no en la de 640 de arriba:
-   allí la pisaba esta regla, que viene después. */
-@media (max-width: 640px) {
-  .cuando {
-    white-space: normal;
-  }
-}
-
-/* Lo que el raíl prometía enseñar y el alto no cumplía. */
-.duracion {
-  color: var(--tinta2);
-  font-weight: 550;
-  white-space: nowrap;
-}
-
-.fila.sinConfirmar .duracion {
-  color: var(--activo-pulsado);
-}
-
-/*
- * Con el fondo blanco el gris de apoyo ya llega: `--tinta3` da 5,56:1 sobre
- * `--nube`. Se deja escrito porque la regla anterior teñía estas dos del ámbar
- * de la caja, y al cambiar la caja había que quitarla o el texto se quedaba
- * marrón sobre blanco sin motivo.
- */
-
-.detalleFila {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-/*
- * La marca del origen: píldora **con la palabra dentro**.
- *
- * Es el mismo criterio que el panel usa con las etiquetas de la IA. El color
- * acompaña; lo que se lee es el texto.
- */
-.marca {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 0 var(--e2);
-  border-radius: var(--radio-control);
-  border: 1px solid transparent;
-  font-size: var(--t-micro);
-  font-weight: 550;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-/*
- * ⚠️ **La pildora no lleva coral, y la fila si.** Son la misma cosa —esta fila
- * te reclama— dicha dos veces sobre el mismo elemento, y el coral marca una vez
- * o no marca. Se queda el borde de la fila, que es lo que se ve al recorrer la
- * pantalla; la pildora dice *que* es lo que falta, y para eso basta la tinta.
- */
-.marca.porRevisar {
-  border-color: var(--regla2);
-  background: var(--nube-hundida);
-  color: var(--tinta2);
-}
-
-/*
- * Salió del archivo y la persona lo dio por bueno: se dice, sin alarmar.
- *
- * ⚠️ Va en `--tinta2` y no en `--tinta3`: sobre nube hundida, la tercera se
- * queda en 4,31:1 y no llega al mínimo. Es texto pequeño en negrita y además
- * marca uno de los tres estados, así que no puede ser el texto más flojo de la
- * página.
- */
-/*
- * ⚠️ **Un atributo no se viste de procedencia.** «Titulado» es un dato del
- * estudio; «Del currículum» dice quién lo escribió. Con la misma silueta, una
- * fila leía «[Universitaria (egresado)] [Del currículum]» y las dos píldoras
- * pesaban lo mismo — justo la distinción que esta pantalla existe para sostener.
- */
-.marca.atributo {
-  border-style: solid;
-  border-color: var(--regla2);
-  background: var(--nube-hundida);
-  color: var(--tinta2);
-  font-weight: 400;
-}
-
-.marca.delCv {
-  border-color: var(--regla2);
-  background: var(--nube-hundida);
-  color: var(--tinta2);
-}
-
-/*
- * Fecha vencida de una certificación.
- *
- * ⚠️ **Lleva su propia forma, no solo su color.** Sin el punto, en gris era
- * idéntica a «Del currículum» y a la etiqueta del nivel de estudios: tres cosas
- * distintas —una alerta, una procedencia y un atributo— con la misma silueta.
- * El punto la separa sin depender del rojo.
- */
-.marca.vencida {
-  border-color: var(--mal-regla);
-  background: var(--mal-bruma);
-  color: var(--mal);
-  gap: var(--e1);
-}
-
-.marca.vencida::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--mal);
-}
-
-/*
- * Lo que sabe hacer, en píldoras.
- *
- * Se separan así de las condiciones de la línea de abajo —experiencia,
- * disponibilidad, pretensión—: antes las dos iban con el mismo `·` y el mismo
- * tamaño, y se leían como una sola lista partida en dos renglones.
- */
-.habilidades {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2);
-  margin-top: var(--e3);
-}
-
+/* Resumen y condiciones privadas. */
+.acercaDe { margin-top: 14px; }
+.resumen { font-size: 16px; line-height: 1.65; color: var(--tinta2); white-space: pre-wrap; }
+:root .pagina .subtitulo { font: 560 18px/1.3 var(--fuente); letter-spacing: -.022em; margin: 22px 0 12px; }
+.habilidades { display: flex; flex-wrap: wrap; gap: 8px; }
 .habilidad {
-  padding: 2px var(--e3);
-  border-radius: var(--radio-control);
-  background: var(--nube-hundida);
-  font-size: var(--t-menor);
-  color: var(--tinta2);
-}
-
-/*
- * Sin la caja que las contenía, estas tres palabras eran lo más pesado de cada
- * sección: veinte botones oscuros repartidos por la página. Se apagan hasta que
- * la fila recibe el ratón o el foco —dentro de la caja ámbar se quedan oscuras
- * siempre, porque ahí sí son la acción principal.
- *
- * ⚠️ **Con el token, NUNCA con `opacity`.** Un `opacity: 0.55` sobre `--tinta2`
- * deja el texto en 2,5:1, muy por debajo del mínimo: veintinueve controles que
- * se leían como desactivados hasta que el ratón entraba en su fila, y en la
- * sección de enlaces «Quitar» es el único control que hay. La transparencia se
- * come el contraste porque no es un color, es una composición. `--tinta3` da
- * 5,2:1 sobre el fondo de la página y se ve igual de discreto.
- */
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e2) var(--e3);
-  margin-top: var(--e3);
-}
-
-.acciones button {
-  color: var(--tinta3);
+  background: var(--activo-bruma);
+  color: var(--activo);
+  padding: 7px 13px;
+  font-size: 14px;
   font-weight: 500;
-  transition: color 0.15s var(--salida);
+  border-radius: 20px;
+  line-height: 1.35;
 }
-
-.fila:hover .acciones button,
-.fila:focus-within .acciones button,
-.fila.sinConfirmar .acciones button {
-  color: var(--tinta2);
-  font-weight: 550;
-}
-
-/* ---------- Los botones de una fila ---------- */
-
-.confirmar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  min-height: 36px;
-  padding: 0 var(--e4);
-  font-size: var(--t-apoyo);
-}
-
-.enlaceAccion {
-  min-height: 36px;
-  padding: 0 var(--e3);
-  display: inline-flex;
-  align-items: center;
-  border: none;
-  background: none;
-  font-size: var(--t-apoyo);
-  font-weight: 550;
-  color: var(--tinta2);
-  cursor: pointer;
-  border-radius: var(--radio-control);
-}
-
-.enlaceAccion:hover:not(:disabled) {
-  color: var(--tinta);
-  background: var(--nube-hundida);
-}
-
-.enlaceAccion:disabled {
-  color: var(--tinta3);
-  cursor: default;
-}
-
-/*
- * Quitar.
- *
- * ⚠️ **En reposo va en tinta, no en rojo.** Con once filas en la pantalla, once
- * «Quitar» rojos eran el único color repetido de la página: la acción menos
- * frecuente y más peligrosa gritaba más que «Editar», que es la habitual. Y en
- * la misma tarjeta de una certificación el rojo pasaba a significar dos cosas
- * —«Vencida», que avisa sobre el dato, y «Quitar», que es un control—.
- *
- * El rojo aparece cuando el puntero o el foco están encima, que es cuando la
- * advertencia sirve de algo: justo antes de pulsar.
- */
-.quitar {
-  composes: enlaceAccion;
-}
-
-.quitar:hover:not(:disabled),
-.quitar:focus-visible:not(:disabled) {
-  color: var(--mal-pulsado);
-  background: var(--mal-bruma);
-}
-
-/* ---------- Los formularios de alta y edición ---------- */
-
-.formulario {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e4);
-  margin-top: var(--e4);
-  padding: var(--e5);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  background: var(--nube-hundida);
-}
-
-.pareja {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--e4);
-}
-
-.pieFormulario {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e3);
-}
-
-.guardar {
-  composes: acentoMenor from '../../estilos/piezas.module.css';
-}
-
-.cancelar {
-  composes: secundario from '../../estilos/piezas.module.css';
-}
-
-.anadir {
-  composes: secundario from '../../estilos/piezas.module.css';
-  align-self: flex-start;
-  margin-top: var(--e4);
-}
-
-.campoSuelto {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-}
-
-/*
- * Las tres cajas de los logros clave, con su número delante. El número va en
- * tinta neutra —nada aquí es índigo— y a la altura del texto del campo (48 px).
- */
-.cajasDeLogros {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  margin-top: var(--e2);
-}
-
-.cajaDeLogro {
-  display: grid;
-  grid-template-columns: 1.25em minmax(0, 1fr);
-  column-gap: var(--e2);
-  align-items: start;
-}
-
-.numeroDeLogro {
-  line-height: 48px;
-  font-weight: 550;
-  color: var(--tinta3);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Un `fieldset` sin la caja que el navegador le pone por defecto. */
-.grupo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-  border: none;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-
-.etiqueta {
-  font-size: var(--t-apoyo);
-  font-weight: 550;
-}
-
-.ayuda {
-  font-size: var(--t-menor);
-  line-height: 1.45;
-  color: var(--tinta3);
-  max-width: var(--medida);
-}
-
-.seleccion {
-  min-height: 48px;
-  padding: 0 var(--e3);
-  background: var(--nube);
-  color: var(--tinta);
-  border: 1px solid var(--borde-control);
-  font: inherit;
-  font-size: var(--t-base);
-  border-radius: var(--radio-menor);
-}
-
-.casilla {
-  display: flex;
-  align-items: center;
-  gap: var(--e3);
-  font-size: var(--t-prosa);
-}
-
-/* ---------- Nada todavía ---------- */
-
-.ninguna {
-  margin-top: var(--e4);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta3);
-  max-width: var(--medida);
-}
-
-/*
- * ⚠️ **Llevaba un filete de 3 px a la izquierda y se fue.** Era la ultima barra
- * de acento lateral del portal del candidato; estan prohibidas en este mundo y
- * el bloque ya se distingue por su contorno y su fondo enteros.
- */
-.fallo {
-  margin-top: var(--e4);
-  border: 1px solid var(--mal-regla);
-  background: var(--mal-bruma);
-  padding: var(--e3) var(--e4);
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  color: var(--mal);
-  border-radius: var(--radio-menor);
-}
-
-/* ---------- Cargando y fallo de la pantalla entera ---------- */
-
-/*
- * Escritos aquí y no con las piezas de `Mensajes`: aquellas son de pantalla
- * entera —traen su propio marco y su `h1`— y dentro de una sección dejarían dos
- * bordes anidados y un segundo `h1` por debajo de un `h2`.
- */
-.estado {
-  margin-top: var(--e6);
-  background: var(--nube);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra-nube);
-  padding: var(--e6);
-}
-
-.estadoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.6;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida-corta);
-}
-
-/* El aire va en la fila que los contiene, no en un boton: con el margen dentro,
-   el que lo lleva empuja su caja y los dos dejan de estar a la misma altura. */
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-}
-
-.barra {
-  height: 12px;
-  border-radius: var(--radio-control);
-  background: var(--nube-honda);
-  margin-top: var(--e3);
-}
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
-/* ---------- El pie ---------- */
-
-.pie {
-  margin-top: var(--e8);
-  padding-top: var(--e3);
-  border-top: 1px solid var(--regla);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--e5);
-  font-size: var(--t-apoyo);
-}
-
-.pie a,
-.pie button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.descargar {
-  composes: enlaceAccion;
-  padding: 0;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 0.22em;
-}
-
-@media (max-width: 640px) {
-  .pagina {
-    --margen-de-la-pagina: var(--e4);
-    padding: var(--e5) var(--margen-de-la-pagina) var(--e7);
-  }
-
-  .pareja {
-    grid-template-columns: 1fr;
-  }
-
-  .formulario {
-    padding: var(--e4);
-  }
-}
-
-/* Para lectores de pantalla y nada más. */
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------- «Acerca de ti» ---------- */
-
-.acercaDe {
-  margin-top: var(--e4);
-}
-
-.resumen {
-  margin: 0;
-  font-size: var(--t-prosa);
-  line-height: 1.6;
-  color: var(--tinta2);
-  max-width: var(--medida);
-  /* Lo que escribió la persona conserva sus saltos de línea: si separó su
-     trayectoria en tres párrafos, tres párrafos se ven. */
-  white-space: pre-wrap;
-}
-
-.subtitulo {
-  margin: var(--e5) 0 var(--e3);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-}
-
-/*
- * La pretensión, apartada del resto.
- *
- * En la bruma azul del mundo Northstar (13/11/2026). Hasta entonces iba en la
- * bruma ámbar de `--duda`, que en este mundo de azul marino y neutros era la
- * única mancha cálida de la pantalla y se leía como advertencia. Lo que dice
- * —«esto solo lo ve quien tiene permiso»— es un dato reservado, no un problema:
- * le toca el color de lo activo, con la cifra en tinta para que se lea primero.
- */
 .pretension {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--e2) var(--e3);
-  margin: var(--e5) 0 0;
-  padding: var(--e3) var(--e4);
-  border-radius: var(--radio-menor);
-  border: 1px solid rgb(30 58 138 / 0.14);
-  background: var(--activo-bruma, #e9edff);
-  font-size: var(--t-apoyo);
-  color: var(--tinta);
-}
-
-.etiquetaPretension {
-  color: var(--activo, #1e3a8a);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-}
-
-.notaPretension {
-  flex-basis: 100%;
-  color: var(--tinta2);
-  font-size: var(--t-menor);
-  line-height: 1.45;
-}
-
-/* ---------- El diploma de una certificación ---------- */
-
-/*
- * Discreto a propósito: casi nadie tiene sus certificados escaneados, y una
- * fila que grite «falta el diploma» convertiría en deber lo que es una
- * comodidad. Enlaces de texto, no botones con relleno.
- */
-.diploma {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e3);
-  margin-top: var(--e2);
-}
-
-/*
- * Se leen como enlaces pero se pulsan como botones: sin alto propio medían 20px,
- * la mitad que «Editar» y «Quitar», que están en la misma fila y son el mismo
- * gesto. El subrayado se queda; lo que cambia es dónde se puede tocar.
- */
-.diploma button {
-  display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--tinta2);
-  font-size: var(--t-menor);
-  font-family: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 3px;
+  gap: 5px 14px;
+  margin: 23px 0 0;
+  padding: 16px 18px;
+  background: #f6f8fd;
+  border-radius: 16px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
 }
+.etiquetaPretension { display: inline-flex; gap: 7px; align-items: center; font-weight: 510; color: var(--tinta2); font-size: 15px; }
+.notaPretension { flex-basis: 100%; font-size: 14px; line-height: 1.5; color: var(--tinta2); font-weight: 420; }
 
-.diploma button:hover:not(:disabled) {
-  color: var(--tinta);
-  text-decoration-color: var(--borde-control);
-}
-
-.diploma button:disabled {
-  color: var(--tinta3);
-  cursor: default;
-}
-
-.entradaOculta {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---------- La cronología ---------- */
-
-/*
- * De qué especie es la entrada. Va arriba de la fila, pequeña y en tinta de
- * apoyo: en una línea que mezcla empleos, estudios y certificaciones hay que
- * poder decir cuál es cada una sin leerla entera.
- */
-.especie {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  margin-bottom: 2px;
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-}
-
-.especie svg {
-  flex: none;
-}
-
-.fila.sinConfirmar .especie {
-  color: var(--activo-pulsado);
-}
-
-/*
- * Lo que no tiene fecha no entra en la línea, y se dice por qué en vez de
- * dejarlo caer al final sin explicación.
- */
-.sinFecha {
-  margin: var(--e5) 0 var(--e2);
-  font-size: var(--t-menor);
-  font-style: italic;
-  color: var(--tinta3);
-  list-style: none;
-}
-
-/* Las tres puertas de entrada a la línea, del mismo peso: ninguna manda. */
-.anadirTres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e3);
-  margin-top: var(--e5);
-}
-
-/*
- * ---------- El momento de confirmar ----------
- *
- * ⚠️ **Es el ÚNICO movimiento de la pantalla, y por eso funciona.** Confirmar es
- * el trabajo que este perfil pide —lo dice el panel de arriba y lo dice el
- * índice— y hasta ahora la recompensa era que la fila cambiaba en silencio. La
- * caja se disuelve donde estaba y la fila sube a su sitio: se ve que el trabajo
- * se hizo, sin un confeti que celebre haber leído una fecha.
- *
- * `prefers-reduced-motion` lo apaga por la regla global de `mundo.css`, que
- * corta `animation-duration` a 0,01ms en toda la aplicación.
- */
-.recienConfirmada {
-  animation: seAsienta 0.5s var(--salida) both;
-}
-
-/*
- * El fantasma de la caja, disolviéndose donde estaba.
- *
- * ⚠️ **Va en tinta y no en coral.** Marca lo que **acaba de dejar** de
- * reclamar: pintarlo del color del turno dice lo contrario de lo que pasa.
- */
-.recienConfirmada::after {
+/* Una línea continua para el empleo y la formación, ordenados por fecha. */
+.filas { display: flex; flex-direction: column; margin-top: 12px; }
+.fila { position: relative; padding: 16px 0 10px; }
+.fila:not(.sinConfirmar) + .fila:not(.sinConfirmar) { border-top: var(--borde-tarjeta); }
+.trayectoria { --sangria: 28px; position: relative; padding-left: var(--sangria); }
+.trayectoria::before {
   content: '';
   position: absolute;
-  inset: calc(var(--e3) * -1) calc(var(--e4) * -1);
-  border: 2px solid var(--tinta);
-  border-radius: var(--radio);
-  pointer-events: none;
-  animation: seDisuelve 0.5s var(--salida) both;
+  left: 6px;
+  top: 26px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--regla2);
 }
-
-@keyframes seAsienta {
-  from {
-    transform: translateY(6px);
-  }
-  to {
-    transform: translateY(0);
-  }
+.trayectoria .fila::before {
+  content: '';
+  position: absolute;
+  left: calc(1px - var(--sangria));
+  top: 21px;
+  width: 12px;
+  height: 12px;
+  background: var(--activo);
+  box-shadow: 0 0 0 4px #ecf1ff;
+  border-radius: 50%;
 }
+.trayectoria .fila.sinConfirmar::before { top: 23px; }
+.hueco, .sinFecha { margin: 10px 0; font-size: 14px; color: var(--tinta3); }
+.fila.sinConfirmar { background: #f5f8ff; padding: 16px; border-radius: 18px; margin: 8px 0; }
+.cabeceraFila, .queYDonde { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; min-width: 0; }
+.conCuando { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; align-items: baseline; }
+.queEs { font: 560 18px/1.35 var(--fuente); letter-spacing: -.022em; }
+.donde, .detalleFila { font-size: 15px; color: var(--tinta2); line-height: 1.55; }
+.detalleFila { margin-top: 9px; text-wrap: pretty; }
+.cuando { margin: 0; font-size: 14px; line-height: 1.45; color: var(--tinta3); font-variant-numeric: tabular-nums; }
+.duracion { color: var(--tinta2); font-weight: 520; }
+.especie { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 530; color: var(--activo); margin-bottom: 7px; }
+.marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 490;
+}
+.marca.porRevisar { background: var(--activo-bruma); color: var(--activo); }
+.atributo, .delCv { background: var(--nube-hundida); color: var(--tinta2); }
+.marca.vencida { background: var(--mal-bruma); color: var(--mal); }
+.acciones, .anadirTres, .accionesDelFallo, .diploma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; }
+.acciones { margin-left: -9px; }
+.accionesDelFallo { margin-top: 22px; }
+.confirmar, .anadir, .cancelar, .salir { composes: secundario from './BasePerfil.module.css'; }
+.guardar, .reintentar { composes: primario from './BasePerfil.module.css'; }
+.quitar, .enlaceAccion, .descargar, .reintentarEnLinea { composes: texto from './BasePerfil.module.css'; }
+.quitar { --tinte-boton: #973641; }
+.anadir { align-self: flex-start; margin-top: 20px; }
+.anadirTres .anadir { margin-top: 6px; }
+.diploma button {
+  cursor: pointer; min-height: 42px; font: 500 14px var(--fuente); color: var(--activo);
+  background: transparent; border: none; padding: 0 5px; text-underline-offset: 4px;
+}
+.diploma button:disabled { opacity: .56; cursor: default; }
 
-@keyframes seDisuelve {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.01);
-  }
+/* El formulario largo se integra en la tarjeta sin otra caja dentro. */
+.formulario, .editor {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 22px;
+  min-width: 0;
+}
+.formulario:focus { outline: 0; }
+:root .pagina .formulario h3 { font: 560 20px/1.3 var(--fuente); letter-spacing: -.028em; margin: 0; }
+.formulario { background: #f6f8fe; border-radius: 18px; padding: 20px; }
+.editor { gap: 23px; }
+.grupo, .campoSuelto { min-width: 0; display: flex; flex-direction: column; gap: 9px; padding: 0; margin: 0; border: 0; }
+.editor .grupo { gap: 16px; }
+.etiqueta { font: 560 15px/1.4 var(--fuente); }
+.editor legend.etiqueta { font-size: 18px; margin-bottom: 8px; letter-spacing: -.02em; }
+.ayuda { color: var(--tinta2); font-size: 14px; line-height: 1.5; }
+.pareja { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.pareja > * { min-width: 0; }
+.cajasDeLogros { display: grid; gap: 11px; }
+.cajaDeLogro { display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 10px; }
+.numeroDeLogro {
+  display: grid; place-items: center; width: 26px; height: 26px; margin-top: 11px;
+  border-radius: 50%; color: var(--activo); background: var(--activo-bruma);
+  font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums;
+}
+.seleccion { min-height: 48px; font: inherit; border: 1px solid var(--borde-control); padding-inline: 13px; }
+.casilla { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.fallo {
+  background: var(--mal-bruma); color: var(--mal); font-size: 15px; line-height: 1.5;
+  padding: 14px; border-radius: 12px; margin-top: 12px;
+}
+.pieEditor, .pieFormulario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pieEditor {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 15px 0 max(15px, env(safe-area-inset-bottom));
+  margin-bottom: -12px;
+  border-top: var(--borde-tarjeta);
+  background: white;
+  box-shadow: 0 -14px 16px -10px #fff;
+}
+.editor :is(input, textarea, select, button) { scroll-margin-bottom: 96px; }
+.pieEditor .fallo { flex-basis: 100%; margin: 0; }
+.pieEditor .guardar { min-width: 136px; gap: 8px; }
+
+/* Cuenta, carga y errores. */
+.pie { display: flex; gap: 6px 15px; flex-wrap: wrap; align-items: center; padding-top: 16px; border-top: var(--borde-tarjeta); margin-top: 18px; }
+.pie .descargar { padding-left: 0; }
+.pie .salir { margin-left: auto; }
+.pie a, .volver { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--activo); font: 530 15px var(--fuente); text-decoration: none; }
+.pie svg { flex: none; }
+.pagina > .volver { display: flex; margin: 0 auto 20px; width: var(--ancho-util); }
+.pagina:has(> .estado) { padding-top: 44px; }
+.estado { composes: tarjeta from './BasePerfil.module.css'; width: min(650px, var(--ancho-util)); margin: auto; }
+:root .pagina .estado h1 { margin: 0; font: 540 clamp(24px,3vw,36px)/1.18 var(--fuente); letter-spacing: -.038em; }
+.estadoTexto { margin: 14px 0 0; color: var(--tinta2); }
+.barra { height: 12px; background: #edf2ff; margin-top: 22px; border-radius: 16px; }
+.barraMedia { width: 80%; }
+.barraCorta { width: 62%; }
+
+@media (hover: hover) and (pointer: fine) {
+  .acciones .quitar:enabled:hover { color: #902735; background: #fff1f3; }
+  :is(.pie a, .volver, .diploma button:enabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .latido { animation: latir 1.4s ease-in-out infinite alternate; }
+  .recienConfirmada:not(:focus-within) { background-color: var(--activo-bruma); }
+}
+@keyframes latir { to { opacity: .35; } }
+
+@media (max-width: 819px) {
+  .cuerpo { grid-template-columns: minmax(0,1fr); }
+  .principal { order: 2; }
+}
+@media (max-width: 700px), (min-width: 820px) and (max-width: 1110px) {
+  .conCuando { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 700px) {
+  .pagina { --aire-ficha: 18px; --radio: 20px; --separacion: 16px; }
+  .pareja { grid-template-columns: minmax(0,1fr); }
+  .trayectoria { --sangria: 20px; }
+  .formulario { padding: 15px; }
+  .pie { align-items: flex-start; flex-direction: column; }
+  .pie .salir { margin: 4px 0 0; }
+  .pieEditor { gap: 8px; }
+  .pieEditor :is(.guardar,.cancelar) { min-width: 0; flex: 1; padding-inline: 9px; }
+  .queEs { font-size: 17px; }
+}
+@media (max-height: 460px) {
+  .pieEditor { position: static; }
 }

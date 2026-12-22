@@ -80,7 +80,7 @@ test.describe('Nuevo · cuando la ciudad falta', () => {
     // La columna sigue: dos filas sí la traen.
     await expect(cabecera(page, 'Ciudad')).toHaveCount(1)
     // Y la fila sin dato pone su guion, que aquí sí significa «no lo declaró».
-    await expect(page.locator('table tbody')).toContainText('—')
+    await expect(page.getByRole('tabpanel').locator('table tbody')).toContainText('—')
 
     const th = cabecera(page, 'Ciudad')
     await th.getByRole('button').click()
@@ -119,13 +119,14 @@ test.describe('Nuevo · cuando la ciudad falta', () => {
 
     // El colSpan de la fila de detalle sigue cuadrando con menos columnas.
     // Se comprueba ANTES de desplegar los filtros: abiertos, el panel tapa la tabla.
-    const columnas = await page.locator('table thead th').count()
-    await page.locator('table tbody tr').first().click()
-    await expect(page.locator('table tbody tr td[colspan]').first()).toHaveAttribute(
+    const ranking = page.getByRole('tabpanel').getByRole('table')
+    const columnas = await ranking.locator('thead th').count()
+    await ranking.locator('tbody tr').first().click()
+    await expect(ranking.locator('tbody tr td[colspan]').first()).toHaveAttribute(
       'colspan',
       String(columnas),
     )
-    await page.locator('table tbody tr').first().click()
+    await ranking.locator('tbody tr').first().click()
 
     await abrirFiltros(page)
     await expect(
@@ -141,6 +142,6 @@ test.describe('Nuevo · cuando la ciudad falta', () => {
     await irAVacante(page, VACANTES.SIN_PRETENSION)
     await corte(page, 'Toda la tanda').click()
     await expect(cabecera(page, 'Ciudad')).toHaveCount(1)
-    await expect(page.locator('table tbody')).toContainText('Lima — Lima')
+    await expect(page.getByRole('tabpanel').locator('table tbody')).toContainText('Lima — Lima')
   })
 })

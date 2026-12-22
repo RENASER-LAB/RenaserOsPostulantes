@@ -16,7 +16,7 @@
 }
 
 .verTodas {
-  composes: secundario from '../../estilos/piezas.module.css';
+  composes: secundario from './BasePerfil.module.css';
   margin-top: var(--e3);
 }
 
@@ -35,7 +35,7 @@
 }
 
 .reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
+  composes: secundario from './BasePerfil.module.css';
 }
 
 /* Borrar la respuesta pide confirmación ahí mismo: no abre otra ventana. */
@@ -115,9 +115,25 @@
 }
 
 .volver {
-  composes: secundario from '../../estilos/piezas.module.css';
+  composes: secundario from './BasePerfil.module.css';
 }
 
 .enviar {
-  composes: acentoMenor from '../../estilos/piezas.module.css';
+  composes: primario from './BasePerfil.module.css';
 }
+
+.sinResenas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  margin-top: 18px;
+  background: #f4f7ff;
+  border-radius: 16px;
+  font-size: 15px;
+  color: var(--tinta2);
+}
+.sinResenas svg { color: var(--activo); flex: none; }
+.contexto { background: #f3f6ff; border-radius: 16px; padding: 16px 18px; }
+.contextoCabeza { color: var(--activo); }
+.aviso { font-size: 14px; line-height: 1.55; }

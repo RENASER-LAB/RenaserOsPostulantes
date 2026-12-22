@@ -105,6 +105,7 @@ function montar() {
         <MemoryRouter initialEntries={['/vacantes/7/postular']}>
           <Routes>
             <Route path="/vacantes/:vacanteId/postular" element={<Postular />} />
+            <Route path="/procesos" element={<p>Mis procesos</p>} />
           </Routes>
         </MemoryRouter>
       </ProveedorAvisos>
@@ -281,5 +282,40 @@ describe('el prellenado desde el perfil', () => {
     await waitFor(() =>
       expect((campoPretension() as HTMLInputElement).value).toBe(''),
     )
+  })
+})
+
+describe('el índice con currículum de perfil', () => {
+  it('no inventa apartados cuando no hay sueldo publicado ni requisitos', async () => {
+    vacante = SIN_SUELDO
+    montar()
+    const avance = await screen.findByRole('progressbar')
+    expect(avance.getAttribute('aria-valuemax')).toBe('2')
+    expect(avance.getAttribute('aria-valuenow')).toBe('1')
+    rellenarLoDemas()
+    expect(avance.getAttribute('aria-valuenow')).toBe('2')
+  })
+
+  it('no da por completada una cifra inválida ni arrastra el error del archivo de reemplazo', async () => {
+    montar()
+    const avance = await screen.findByRole('progressbar')
+    expect(avance.getAttribute('aria-valuemax')).toBe('3')
+    rellenarLoDemas()
+    fireEvent.change(campoPretension(), { target: { value: '0' } })
+    expect(avance.getAttribute('aria-valuenow')).toBe('2')
+    fireEvent.change(campoPretension(), { target: { value: '3500' } })
+    expect(avance.getAttribute('aria-valuenow')).toBe('3')
+    fireEvent.click(screen.getByRole('button', { name: /usar otro solo/i }))
+    fireEvent.change(screen.getByLabelText('Tu currículum para esta vacante'), {
+      target: { files: [new File(['algo'], 'foto.png')] },
+    })
+    expect(screen.getByRole('alert').textContent).toContain('foto.png')
+    expect(avance.getAttribute('aria-valuenow')).toBe('2')
+    fireEvent.click(screen.getByRole('button', { name: 'Usar el de mi perfil' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /usar otro solo/i })))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(avance.getAttribute('aria-valuenow')).toBe('3')
+    enviar()
+    await waitFor(() => expect(enviados[0]).toMatchObject({ cv: null }))
   })
 })

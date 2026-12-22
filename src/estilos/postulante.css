@@ -1,0 +1,59 @@
+/* El diálogo y los avisos pueden vivir en body, fuera del árbol de la página.
+   La marca se desmonta con el portal, al entrar en el panel privado de empresa. */
+body:has([data-despegue]) {
+  --activo: var(--azul-despegue);
+  --activo-pulsado: #03125f;
+  --activo-regla: var(--activo);
+  --activo-bruma: #edf2ff;
+  --tinta2: #465370;
+  --tinta3: #586784;
+  --regla: #dfe5f2;
+  --regla2: #cbd6ec;
+  --cielo: #fff;
+  --cielo-hundido: #f5f8ff;
+  --nube-hundida: #f2f6ff;
+  --nube-honda: #e6ebf6;
+  --duda: var(--activo);
+  --duda-bruma: #eff4ff;
+  --duda-tinta: #182d68;
+  --radio: 18px;
+  --radio-menor: 12px;
+  --radio-control: 12px;
+  --radio-aviso: 18px;
+  --salida: cubic-bezier(.23, 1, .32, 1);
+  --sombra-tarjeta: 0 3px 8px #05187f04, 0 14px 32px -22px #05187f26;
+  --sombra-aviso: 0 5px 12px #05187f08, 0 24px 64px -20px #10236038;
+  --aire-paso: clamp(18px, 2.4vw, 30px);
+  --radio-paso: clamp(18px, 2.2vw, 24px);
+}
+
+[data-despegue] main {
+  background: linear-gradient(#f3f6fe, #fbfcff 600px, white 1150px);
+  overflow-wrap: anywhere;
+}
+
+:root [data-despegue] h1 {
+  font: 540 clamp(28px, 3.3vw, 42px)/1.12 var(--fuente);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+:root [data-despegue] main [data-seccion]::before {
+  margin-bottom: 10px;
+  font: 550 14px/1.4 var(--fuente);
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: var(--activo);
+}
+[data-despegue] :where(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-despegue] :where(button, a, summary, input, select, textarea, [id]) {
+  scroll-margin-top: calc(var(--alto-cabecera) + 18px);
+}
+[data-despegue] :where(a, button, summary):focus-visible { outline-offset: 4px; }
+[data-despegue] :where(a) { text-underline-offset: .2em; }
+:root [data-despegue] :is(input, textarea, select)[aria-invalid=true]:focus-visible {
+  border-color: var(--mal);
+  box-shadow: 0 0 0 3px var(--mal-bruma);
+}

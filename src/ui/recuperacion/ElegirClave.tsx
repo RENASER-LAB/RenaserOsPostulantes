@@ -144,7 +144,7 @@ export function ElegirClave({
         </h1>
         <p className={estilos.bajada}>
           {token === ''
-            ? `${COPIALO_ENTERO} A veces se corta al pegarlo, sobre todo si ocupaba más de una línea.`
+            ? COPIALO_ENTERO
             : `${PIDE_UNO_NUEVO} Cada enlace sirve una sola vez y durante 60 minutos, y al pedir otro el anterior deja de funcionar.`}
         </p>
         <Link className={estilos.enlaceSecundario} to={rutaPedirEnlace}>
@@ -156,10 +156,9 @@ export function ElegirClave({
 
   return (
     <>
-      <h1 className={estilos.titular} data-seccion="Cuenta / Contraseña nueva">Elige una contraseña nueva.</h1>
+      <h1 className={estilos.titular}>Elige una contraseña nueva.</h1>
       <p className={estilos.bajada}>
-        Es la que vas a usar para entrar a partir de ahora. Cuando la guardes, te llevamos a
-        la pantalla de entrar.
+        Cuando la guardes, podrás iniciar sesión con ella.
       </p>
 
       <form

@@ -89,3 +89,10 @@
  * Quien pidio menos animacion no recibe ninguna: este bloque no se mueve nunca.
  * Se deja escrito para que nadie le añada un parpadeo «para que se note».
  */
+
+/* La ficha pública usa la misma voz y el mismo azul que las vacantes en inicio. */
+.ficha { gap: 5px 10px; line-height: 1.35; }
+.ficha .etiqueta { text-transform: none; letter-spacing: -.015em; font-size: 15px; color: var(--tinta2); }
+.ficha .monto { font-size: var(--tamano-monto, clamp(23px, 2vw, 28px)); text-wrap: balance; letter-spacing: -.035em; line-height: 1.2; color: var(--activo); }
+.ficha .actualizado { color: var(--tinta3); font-size: 13px; font-weight: 420; }
+.ficha .matiz { flex-basis: 100%; }

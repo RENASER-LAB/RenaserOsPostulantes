@@ -55,6 +55,7 @@ describe('el perfil público de una empresa', () => {
     const { container } = await abrir({
       codigo: 'MOLINOS-DEL-SUR',
       nombre: 'Molinos del Sur',
+      portada: '/api/v1/portal/empresas/molinos-del-sur/imagenes/portada?v=1',
       ciudad: 'Arequipa',
       sector: 'Industria alimentaria',
       tamanoTexto: '201–500 colaboradores',
@@ -69,6 +70,7 @@ describe('el perfil público de una empresa', () => {
       vacantes: [vacante(1, 'Supervisor'), vacante(2, 'Asistente'), vacante(3, 'Analista')],
     })
     expect(verPerfilDeEmpresa).toHaveBeenCalledWith('molinos-del-sur')
+    expect(screen.getByRole('img', { name: 'Portada de Molinos del Sur' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1, name: 'Molinos del Sur' })).toBeTruthy()
     expect(screen.getByText('Industria alimentaria · 201–500 colaboradores · Fundada en 1987')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Nuestro propósito' })).toBeTruthy()
@@ -85,6 +87,7 @@ describe('el perfil público de una empresa', () => {
 
   it('AC-19: sin presentación sale el nombre, sin bloques vacíos, y dice que no hay vacantes', async () => {
     await abrir({ codigo: 'VACIA', nombre: 'Vacía S.A.C.', vacantes: [] })
+    expect(screen.queryByRole('img', { name: /Portada de/ })).toBeNull()
     expect(screen.getByRole('heading', { level: 1, name: 'Vacía S.A.C.' })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Quiénes somos' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Nuestro propósito' })).toBeNull()

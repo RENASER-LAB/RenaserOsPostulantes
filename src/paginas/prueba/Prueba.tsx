@@ -51,6 +51,8 @@ import { Consigna, Entregable } from './Entregable'
 import { FichaPrevia } from './FichaPrevia'
 import { avisoDeEmpezar, entradillaDe } from './loQueDiceLaPrevia'
 import { PruebaDelEditor } from './PruebaDelEditor'
+import { useInicioDeEtapa } from '../unaPorPantalla/useInicioDeEtapa'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Prueba.module.css'
 import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
@@ -404,6 +406,8 @@ export function Prueba() {
   )
 
   const datos = consulta.data
+  const tituloPrueba = useRef<HTMLHeadingElement>(null)
+  useInicioDeEtapa(datos?.estadoIntento === 'EN_CURSO', tituloPrueba)
   const tiempoAgotado = useTiempoAgotado(
     datos?.venceEn ?? null,
     datos?.estadoIntento === 'EN_CURSO',
@@ -532,9 +536,18 @@ export function Prueba() {
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-        ← Volver a mi proceso
-      </Link>
+      {prueba.estadoIntento === 'PENDIENTE' ? (
+        <Horizonte variante="paso" escena="tecnica">
+          <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+            ← Volver a mi proceso
+          </Link>
+          <h1 data-seccion={rotulo}>{hayEntregables ? 'Demuestra cómo trabajas.' : 'Tu prueba del puesto.'}</h1>
+        </Horizonte>
+      ) : (
+        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+          ← Volver a mi proceso
+        </Link>
+      )}
 
       {/* ---------- Ya entregada ---------- */}
       {prueba.estadoIntento === 'ENTREGADA' && (
@@ -580,7 +593,6 @@ export function Prueba() {
           abren al empezar. */}
       {prueba.estadoIntento === 'PENDIENTE' && (
         <>
-          <h1 data-seccion={rotulo}>{hayEntregables ? 'Demuestra cómo trabajas.' : 'Tu prueba del puesto.'}</h1>
           {/* Sin nombrar el caso ni los materiales: antes de empezar no se sabe si los hay. */}
           <p className={estilos.entradillaDeLaPrevia}>
             {entradilla.abre}
@@ -611,6 +623,7 @@ export function Prueba() {
       {/* ---------- En curso: la de plantilla, toda en vertical como siempre ---------- */}
       {prueba.estadoIntento === 'EN_CURSO' && !delEditor && (
         <>
+          <h1 ref={tituloPrueba} tabIndex={-1} className={estilos.tituloEnCurso}>{rotulo}</h1>
           <div className={estilos.reloj}>
             <span className={estilos.queEs}>
               {tiempoAgotado ? 'Se acabó el tiempo' : 'Tiempo restante'}

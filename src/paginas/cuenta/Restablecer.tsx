@@ -17,16 +17,15 @@ import { useSesion } from '@/app/Sesion'
 import { rutas } from '@/rutas'
 import { ESTADO_CLAVE_CAMBIADA } from '@/ui/recuperacion/AvisoClaveCambiada'
 import { ElegirClave } from '@/ui/recuperacion/ElegirClave'
-import estilos from './Cuenta.module.css'
+import estilos from '@/ui/acceso/Acceso.module.css'
 
 export function Restablecer() {
   const navegar = useNavigate()
   const { hayCuenta, salir } = useSesion()
 
   return (
-    // Una tarjeta centrada, como `/ingresar` y `/clave`, desde el 25/09/2026.
-    <div className={estilos.paginaEntrar}>
-      <div className={estilos.tarjetaEntrar}>
+    <div>
+      <div className={estilos.tarjeta}>
         <ElegirClave
           minimo={8}
           ayuda="Al menos 8 caracteres, sin espacios al principio ni al final."

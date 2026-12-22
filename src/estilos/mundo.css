@@ -338,14 +338,6 @@
    */
   --ancho: 80rem;
   /*
-   * El ancho de `/vacantes`, y solo de esa pantalla (06/10/2026): tres columnas
-   * —filtros, lista y la vacante elegida— no caben holgadas en 80rem. La
-   * cabecera y el pie se ensanchan con ella (`.armazonAncho`), así que dentro
-   * de la pantalla nada se descuadra; al entrar, la píldora se estira.
-   */
-  --ancho-vacantes: 96rem;
-
-  /*
    * El ancho del PANEL, que no es el del portal y por eso es otro token.
    *
    * El portal lo lee una persona y su prosa la corta `--medida`. El panel es una
@@ -734,15 +726,12 @@ time,
  * hormiga de perfil. Desde el 28/09/2026; antes era la palabra «EX» en Geist 700
  * con la hormiga vista desde arriba posada sobre la X.
  *
- * Es un PNG negro sobre transparente usado como MASCARA sobre un fondo
- * `currentColor`: sale en la tinta y no en el negro del archivo. La imagen la
- * pone `Marca` en linea —es quien importa el archivo, y asi Vite le pone huella—
- * con el alto y el ancho, que se reservan aunque el PNG tarde en llegar. Si no
- * llega, la mascara no deja ver nada y la caja se queda: ni imagen rota ni salto.
+ * `Marca` importa el PNG como máscara sobre un fondo `currentColor`.
+ * Vite le asigna una huella y la caja reserva el alto y el ancho para evitar
+ * saltos mientras se carga.
  *
- * El color se le declara al propio `.marca` y no se hereda: quien lo quiera de
- * otro color se lo pone a `.marca` —la marca de agua gris de `Estados.module.css`
- * y los pies lo hacen asi—.
+ * El color se declara en `.marca`. El pie y las marcas de agua tienen su
+ * propio color. En las dos cabeceras el azul aparece solo sobre el dibujo.
  *
  * `vertical-align: top` para que, dentro de un bloque, la linea mida lo que el
  * dibujo y no le sume el hueco de los descendentes.
@@ -759,6 +748,19 @@ time,
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
+}
+
+@media screen {
+  header .marca {
+    color: #000;
+  }
+}
+
+@media screen and (hover: hover) and (pointer: fine) {
+  header .marca:hover {
+    color: var(--azul-despegue);
+    transition: color 140ms ease-out;
+  }
 }
 
 /* Con colores forzados el sistema anula el fondo, y un logotipo hecho de fondo
@@ -864,6 +866,7 @@ time,
   --borde-control: #7b8382;
   --tinta-pulsado: #000000;
   --activo: #1e3a8a;
+  --azul-despegue: #05187f; /* Marca y portal del postulante. */
   --activo-pulsado: #172a66;
   --activo-bruma: #e9edff;
   --activo-regla: #1e3a8a;

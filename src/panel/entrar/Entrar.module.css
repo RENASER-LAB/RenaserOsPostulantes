@@ -1,16 +1,4 @@
-/* Entrar al panel. Un formulario: estrecho, como todos los del mundo. */
-
-/*
- * Las dos puertas del panel viven fuera de su armazón —quien llega no tiene
- * sesión todavía— así que traen su propia marca. Sin ella se entraba a una
- * pantalla sin ninguna señal de qué producto es.
- */
-/*
- * ⚠️ **48 px de aire abajo y no 72, desde el 25/09/2026.** Los 72 eran el
- * colchon antes del pie en columnas, que mide 290 px. Estas pantallas llevan
- * ahora el pie corto, y con 72 `/admin/restablecer` se pasaba 1 px de una
- * ventana de 900: lo justo para que la pagina se pudiera mover.
- */
+/* La invitación usa su propia página. El ingreso comparte estilos en ui/acceso. */
 .pagina {
   max-width: 34rem;
   margin: 0 auto;
@@ -25,25 +13,6 @@
   color: var(--tinta);
 }
 
-/* La vuelta de «Recuperar la contraseña» a entrar, debajo de la marca y encima
-   del titular, como en el portal. La envoltura es la que la pone en su propia
-   línea: la marca y el enlace son los dos en línea y se quedarían lado a lado. */
-.vuelta {
-  margin-bottom: var(--e3);
-}
-
-.volver {
-  composes: volver from '../../estilos/piezas.module.css';
-}
-
-/*
- * Aqui estaba `.superficieDelFormulario`, la superficie de nube del formulario de
- * `/admin/clave` y `/admin/restablecer`. Se fue el 25/09/2026, cuando las dos
- * pasaron a la tarjeta de `/admin/entrar`: la superficie ahora es la tarjeta.
- */
-
-/* La ayuda de un campo se ciñe como toda la prosa: era el único texto sin tope
-   y corría líneas más largas que el resto de la pantalla. */
 .pagina p {
   max-width: var(--medida);
 }
@@ -115,8 +84,8 @@
 
 /* La entrada de desarrollo, plegada. `details` nativo: teclado resuelto. */
 .desarrollo {
-  margin-top: var(--e6);
-  padding-top: var(--e4);
+  margin: 20px 0 -10px;
+  padding-top: 10px;
   border-top: 1px solid var(--regla);
 }
 
@@ -137,8 +106,8 @@
   display: none;
 }
 
-.resumenDesarrollo:hover {
-  color: var(--tinta2);
+@media (hover: hover) and (pointer: fine) {
+  .resumenDesarrollo:hover { color: var(--activo); }
 }
 
 .formularioDesarrollo {
@@ -154,215 +123,5 @@
 }
 
 @media (max-width: 640px) {
-  .enviar {
-    width: 100%;
-    align-self: stretch;
-  }
-}
-
-/* ---------- Entrar al panel, con la composicion de `/ingresar` ---------- */
-
-/*
- * Las usan `/admin/entrar` y, desde el 25/09/2026, sus dos hermanas de la
- * contraseña olvidada, que llevan la misma tarjeta. Las clases de arriba se
- * quedan intactas porque `/admin/invitacion` sigue con su columna.
- *
- * Centrada en lo que se ve, igual que `/ingresar`: el hueco entre la cabecera y
- * el pie lo prepara `.armazonJusto` en `Armazon.module.css`, que `Armazon.tsx`
- * enciende para esta ruta. Sin numeros magicos — el pie no tiene UNA altura,
- * mide 61 px o 133 segun el ancho, y cualquier resta a mano salia mal en uno.
- *
- * ⚠️ **`justify-content: center` solo es seguro mientras la pantalla quepa.**
- * Centrar en un hueco mas corto que el contenido desborda por los DOS lados, y a
- * lo que se sale por arriba el navegador no deja llegar: el titular queda
- * cortado y fuera de alcance. Aqui no pasa por dos razones, y las dos pueden
- * romperse: el bloque «¿No puedes entrar?» se fue el 25/09/2026, y ningun
- * eslabon de la cadena lleva `min-height: 0` —ver `.armazonJusto`—, asi que
- * cuando no cabe crece la pagina y aparece el scroll. Si vuelve a colgar algo
- * largo debajo de la tarjeta, esto deja de valer.
- *
- * La puerta de desarrollo sigue debajo, pero solo existe en local y es una
- * linea plegada: entra de sobra.
- */
-.paginaEntrar {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  max-width: 30rem;
-  margin-inline: auto;
-  /*
-   * Aire igual arriba y abajo, y menos del que habia.
-   *
-   * Cuando la pantalla fluia desde arriba, el `--e8` de abajo era el colchon
-   * antes del pie. Centrada ya no separa de nada —el hueco lo reparte el
-   * centrado— y ademas restaba 56 px al sitio disponible: en una ventana de
-   * 768 px con la puerta de desarrollo abajo, eso era la diferencia entre
-   * entrar y sacar scroll.
-   */
-  padding: var(--e5) var(--e4);
-  animation: llegaAlPanel 420ms var(--salida) both;
-}
-
-@keyframes llegaAlPanel {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paginaEntrar {
-    animation: none;
-  }
-}
-
-/* La marca al centro: es lo unico que dice de que producto es esta puerta, y
-   sobre una tarjeta centrada, alineada a la izquierda, quedaba descolgada. */
-.marcaEntrar {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--e5);
-  color: var(--tinta);
-}
-
-.tarjeta {
-  width: 100%;
-  padding: var(--e6);
-  background: var(--nube);
-  border: 1px solid var(--regla);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra-nube);
-}
-
-/*
- * ⚠️ **30 px, la misma excepcion local que `/ingresar`.** La escala salta de
- * `--t-titulo` (20) a `--t-portada` (clamp 36-60), y en una columna de 30 rem
- * ese salto pesa mas que la tarea. Antes el `<h1>` iba a pelo y se llevaba
- * `--t-portada`: por eso «Panel de Empresa.» salia del tamaño de una portada.
- */
-.titularEntrar {
-  margin: 0;
-  font-size: 30px;
-  text-align: center;
-}
-
-/*
- * El fallo, en una linea y con su icono, como en `/ingresar`.
- *
- * ⚠️ **`.fallo` llevaba un filete de 3 px a la izquierda y aqui no vuelve.** La
- * barra de acento lateral esta prohibida en este mundo, y el bloque ambar entero
- * pesaria mas que el formulario que lo provoca. El icono es decorativo, asi que
- * quien no lo ve oye el texto igual y `role="alert"` lo anuncia al llegar.
- */
-.falloEntrar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--e2);
-  margin: var(--e5) 0 0;
-  font-size: var(--t-apoyo);
-  line-height: 1.45;
-  color: var(--mal);
-  text-wrap: balance;
-}
-
-.formularioEntrar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e4);
-  margin-top: var(--e5);
-}
-
-/*
- * El campo de la contraseña y su salida son UN grupo: el hueco del formulario
- * separa campos, y entre un campo y su nota tiene que ser mas corto o la nota
- * parece pertenecer a lo de abajo.
- */
-.grupoClave {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-}
-
-.olvidadaEntrar {
-  margin: 0;
-  font-size: var(--t-apoyo);
-}
-
-.olvidadaEntrar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-/*
- * Sin el `margin-top: --e2` que sí lleva el de `/ingresar`: allí el enlace de la
- * contraseña olvidada es texto corrido, y aquí va en una caja de 44 px —el
- * blanco mínimo que hay que poder tocar con el pulgar—, que ya deja por debajo
- * más aire del que el botón necesitaba.
- */
-.enviarEntrar {
-  composes: acentoGrande from '../../estilos/piezas.module.css';
-  width: 100%;
-}
-
-/*
- * En un telefono la tarjeta pierde contorno y sombra: a ese ancho ocupa la
- * pantalla entera menos el aire de los lados, asi que el recuadro deja de rodear
- * una cosa dentro de una pagina y pasa a dibujar un marco alrededor de la
- * pantalla. Se queda el relleno, que es lo que separa. Igual que `/ingresar`.
- */
-@media (max-width: 480px) {
-  .tarjeta {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-    background: none;
-  }
-}
-
-/*
- * ⚠️ **El autorrelleno del navegador, que es lo que delata a un formulario de
- * acceso.** Chrome pinta el campo autorrellenado de amarillo palido por encima
- * de cualquier fondo, y no se cambia con `background`: lo unico que lo mueve es
- * una sombra interior del tamaño del campo. La transicion larguisima es el truco
- * para el resto: el amarillo se aplica con una animacion propia y solo se le
- * gana retrasandola mas alla de lo que dura la pantalla.
- */
-.formularioEntrar input:-webkit-autofill,
-.formularioEntrar input:-webkit-autofill:hover,
-.formularioEntrar input:-webkit-autofill:focus {
-  box-shadow: 0 0 0 100px var(--nube) inset;
-  -webkit-text-fill-color: var(--tinta);
-  caret-color: var(--activo);
-  transition: background-color 100000s ease-in-out 0s;
-}
-
-/* ---------- Lo que va debajo del formulario en `/admin/clave` ---------- */
-
-/*
- * «Si el correo no llega», dentro de la tarjeta y separado por una regla: es la
- * salida de quien no puede, no parte del formulario. Centrado, como todo lo de
- * la tarjeta; en la columna de antes iba a la izquierda.
- */
-.notaEnTarjeta {
-  margin-top: var(--e5);
-  padding-top: var(--e5);
-  border-top: 1px solid var(--regla);
-  text-align: center;
-}
-
-.queEsEnTarjeta {
-  margin: var(--e2) 0 0;
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  text-wrap: pretty;
+  .enviar { width: 100%; align-self: stretch; }
 }

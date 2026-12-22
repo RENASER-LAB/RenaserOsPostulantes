@@ -25,7 +25,10 @@ vi.mock('@/api/simulacion', () => ({
   sesionesDisponibles: (uuid: string) => verFechas(uuid),
   inscribirse: (uuid: string, sesionId: number) => inscribir(uuid, sesionId),
 }))
-vi.mock('@/api/portal', () => ({ verPostulacion: (uuid: string) => verProceso(uuid) }))
+vi.mock('@/api/portal', () => ({
+  verPostulacion: (uuid: string) => verProceso(uuid),
+  misPostulaciones: async () => [{ uuid: UUID, etapas: [{ codigo: 'PERFIL_INTEGRAL' }, { codigo: 'SIMULACION' }] }],
+}))
 vi.mock('@/ui/Avisos', () => ({ useAviso: () => vi.fn() }))
 
 const UUID = 'aa11bb22-cc33-dd44-ee55-ff6677889900'
@@ -133,4 +136,26 @@ describe('cuando la empresa retiró la vacante', () => {
     expect(verFechas).toHaveBeenCalledTimes(2)
     expect(verProceso).not.toHaveBeenCalled()
   })
+})
+
+it('la reserva muestra el orden de la vacante y las indicaciones para una sesión remota', async () => {
+  verMiSesion.mockResolvedValue({ ...unaFecha, modalidad: 'REMOTA', lugar: null, tramos: [] })
+  pintar()
+  const titulo = await screen.findByRole('heading', { name: 'Tu fecha está reservada.' })
+  await waitFor(() => expect(titulo.getAttribute('data-seccion')).toBe('Etapa 2 / Simulación'))
+  expect(document.body.textContent).not.toMatch(/cuarta etapa|llega diez minutos/i)
+  expect(screen.getByText(/comprueba tu conexión/i)).toBeTruthy()
+})
+
+it('recuerda junto al botón la fecha elegida y espera la confirmación', async () => {
+  verFechas.mockResolvedValue([unaFecha])
+  pintar()
+  const opcion = await screen.findByRole('radio')
+  const confirmar = screen.getByRole('button', { name: 'Confirmar asistencia' }) as HTMLButtonElement
+  expect(confirmar.disabled).toBe(true)
+  fireEvent.click(opcion)
+  expect(confirmar.disabled).toBe(false)
+  expect(inscribir).not.toHaveBeenCalled()
+  const resumen = document.getElementById(confirmar.getAttribute('aria-describedby')!)
+  expect(resumen?.querySelector('b')?.textContent).toEqual(opcion.closest('label')?.querySelector('b')?.textContent)
 })

@@ -296,14 +296,15 @@ test.describe('QA · filtros y selección en lote, con la tanda de 32', () => {
     const pendientesDeLaPrueba = terreno.filas.filter((f) => f.estado === 'PRUEBA_POR_CONFIRMAR')
     expect(pendientesDeLaPrueba.some((f) => f.ia === 'FALLIDA')).toBe(false)
     await expect(filasDelRanking(page)).toHaveCount(0)
-    await expect(page.locator('table tbody')).toContainText(
+    const tablaDelRanking = page.getByRole('tabpanel').locator('table tbody')
+    await expect(tablaDelRanking).toContainText(
       `Ningún resultado con estos filtros. Hay ${pendientesDeLaPrueba.length} sin filtrar`,
     )
     await expect(marcarTodo(page)).toBeDisabled()
     await expect(botonFiltros(page)).toContainText('1 activo')
     await expect(etiquetas(page).first()).toContainText('IA: fallida')
 
-    await page.locator('table tbody').getByRole('button', { name: 'Borrar filtros' }).click()
+    await tablaDelRanking.getByRole('button', { name: 'Borrar filtros' }).click()
     await expect(filasDelRanking(page)).toHaveCount(pendientesDeLaPrueba.length)
     await expect(marcarTodo(page)).toBeEnabled()
     await expect(botonFiltros(page)).toHaveText('Filtros')

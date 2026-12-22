@@ -1,17 +1,4 @@
-/**
- * Entrar con el enlace que llego por correo.
- *
- * Existe porque hay candidatos que nunca eligieron una contrasena. Cuando una
- * convocatoria llega como una carpeta de curriculums, el sistema les crea la
- * cuenta a ellos: con un correo armado del nombre del archivo y una clave que
- * nadie les dijo. Por la puerta de /ingresar no pueden pasar, y no hay pantalla
- * de recuperar contrasena. Sin esto, el aviso que se les manda lleva a una
- * puerta cerrada.
- *
- * Aqui no hay formulario: el token viene en la direccion, se canjea y se entra.
- * Lo unico que ve el candidato es una espera corta y, si algo va mal, un motivo
- * que se entiende.
- */
+/** El enlace del correo permite entrar directamente al proceso sin escribir una contraseña. */
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -19,8 +6,7 @@ import { misPostulaciones } from '@/api/portal'
 import { useSesion } from '@/app/Sesion'
 import { leTocaAlCandidatoEn } from '@/dominio/estados'
 import { rutas } from '@/rutas'
-import { Marca } from '@/ui/Marca'
-import estilos from './Cuenta.module.css'
+import estilos from '@/ui/acceso/Acceso.module.css'
 
 /**
  * A donde mandar a alguien que acaba de entrar por el enlace.
@@ -82,34 +68,22 @@ export function Acceso() {
       })
   }, [token, entrarConEnlace, navegar])
 
-  if (!error) {
-    return (
-      <div className={estilos.pagina}>
-        <div className={estilos.entrada} aria-busy="true">
-          <span className={estilos.marcaEntrada} aria-hidden="true">
-            <Marca tamano={48} />
-          </span>
-          <h1 className={estilos.titular}>Entrando…</h1>
-          <p className={estilos.bajada}>Un momento, estamos abriendo tu proceso.</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className={estilos.pagina}>
-      <div className={estilos.entrada}>
-        <span className={estilos.marcaEntrada} aria-hidden="true">
-          <Marca tamano={48} />
-        </span>
-        <h1 className={estilos.titular}>No pudimos abrir tu enlace.</h1>
-        <p className={estilos.bajada}>{error}</p>
-
-        <p className={estilos.aparte}>
-          Si tienes contraseña, puedes <Link to={rutas.ingresar()}>entrar con tu correo</Link>.
-          Si no, escríbenos respondiendo al correo que recibiste y te mandamos un enlace
-          nuevo.
-        </p>
+    <div>
+      <div className={estilos.tarjeta} aria-busy={!error}>
+        {error ? (
+          <>
+            <h1>No pudimos abrir tu enlace</h1>
+            <p className={estilos.bajada} role="alert">{error}</p>
+            <p className={estilos.bajada}>Responde al correo que recibiste para pedir otro enlace.</p>
+            <p className={estilos.pie}><Link to={rutas.ingresar()}>Entrar con tu correo</Link></p>
+          </>
+        ) : (
+          <>
+            <h1>Entrando…</h1>
+            <p className={estilos.bajada}>Estamos abriendo tu proceso.</p>
+          </>
+        )}
       </div>
     </div>
   )

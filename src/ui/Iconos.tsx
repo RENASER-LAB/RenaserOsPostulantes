@@ -43,6 +43,14 @@ function Icono({ tamano = 20, className, children }: PropsIcono & { children: Re
   )
 }
 
+export function IconoObjetivo(props: PropsIcono) {
+  return (
+    <Icono {...props}>
+      <path d="M20.6 10a9 9 0 1 1-6.6-6.6M16.8 10.5A5 5 0 1 1 13.5 7M12 12l5-5m0 0V4l3-3v3h3l-3 3h-3Z" />
+    </Icono>
+  )
+}
+
 /** Un aviso. Va al lado del texto del error, nunca solo. */
 export function IconoAviso(props: PropsIcono) {
   return (
@@ -208,6 +216,22 @@ export function IconoCruz(props: PropsIcono) {
   return (
     <Icono {...props}>
       <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    </Icono>
+  )
+}
+
+export function IconoFlechaDerecha(props: PropsIcono) {
+  return (
+    <Icono {...props}>
+      <path d="M4 12h16m-7-7 7 7-7 7" />
+    </Icono>
+  )
+}
+
+export function IconoPausa(props: PropsIcono) {
+  return (
+    <Icono {...props}>
+      <path d="M9 6v12M15 6v12" strokeWidth="3" />
     </Icono>
   )
 }

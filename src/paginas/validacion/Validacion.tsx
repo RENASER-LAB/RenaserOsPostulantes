@@ -28,13 +28,13 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { verPostulacion } from '@/api/portal'
-import { fechasDelRecorrido } from '@/dominio/estados'
+import { ETAPAS, fechasDelRecorrido, numeroDeEtapa, rotuloDeEtapa } from '@/dominio/estados'
 import { formatearFechaCorta } from '@/dominio/reloj'
 import { rutas } from '@/rutas'
 import { esPuertaCerrada } from '@/paginas/procesos/useVacanteRetirada'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Validacion.module.css'
-import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
 interface Medida {
   nombre: string
@@ -67,8 +67,6 @@ const QUE_SE_MIRA: Medida[] = [
 
 export function Validacion() {
   const { uuid = '' } = useParams()
-  // «Etapa N / Validación»: N es su lugar en el recorrido de la vacante (V95).
-  const rotulo = useRotuloDeEtapa(uuid, 'VALIDACION', 'Validación')
 
   const consulta = useQuery({
     queryKey: ['postulacion', uuid],
@@ -86,17 +84,21 @@ export function Validacion() {
 
   const { resumen, historial } = consulta.data
   const empezo = fechasDelRecorrido(historial).VALIDACION
+  const rotulo = rotuloDeEtapa(numeroDeEtapa('VALIDACION', resumen.etapas), 'Validación')
+  // La empresa puede colocar otra etapa después de la validación, o terminar ahí.
+  const actual = resumen.etapas?.findIndex((etapa) => etapa.codigo === 'VALIDACION') ?? -1
+  const siguiente = actual >= 0 ? resumen.etapas?.[actual + 1] : undefined
+  const nombreSiguiente = siguiente?.nombre ?? ETAPAS.find((e) => e.codigo === siguiente?.codigo)?.etiqueta
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.proceso(uuid)}>
-        ← Volver a mi proceso
-      </Link>
-
-      <div className={estilos.encabezado} data-seccion={rotulo}>
-        <h1 className={estilos.titular}>Estás trabajando con nosotros.</h1>
-        <p className={estilos.bajada}>Validación práctica · {resumen.vacante}</p>
-      </div>
+      <Horizonte variante="paso" escena="faro">
+        <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+          ← Volver a mi proceso
+        </Link>
+        <h1 className={estilos.titular} data-seccion={rotulo}>Tu validación práctica</h1>
+        <p className={estilos.bajada}>{resumen.vacante}</p>
+      </Horizonte>
 
       <div className={estilos.reparto}>
         <div className={estilos.columna}>
@@ -107,16 +109,12 @@ export function Validacion() {
               {empezo ? `Empezó el ${formatearFechaCorta(empezo)}` : 'Ya empezó'}
             </p>
             <p className={estilos.sinPlazo}>
-              Cuánto dura y qué día termina te lo acordó tu responsable al empezar.
-              Todavía no lo tenemos aquí para recordártelo.
+              Consulta la duración y la fecha de cierre en el acuerdo que firmaste al empezar.
             </p>
           </section>
 
           <section className={estilos.bloque}>
-            <h2 className={estilos.tituloBloque}>Lo que estamos mirando</h2>
-            <p className={estilos.texto}>
-              No hay sorpresas: es lo mismo que se te dijo al empezar.
-            </p>
+            <h2 className={estilos.tituloBloque}>Qué se evalúa</h2>
             <div className={estilos.medidas}>
               {QUE_SE_MIRA.map((m) => (
                 <div className={estilos.medida} key={m.nombre}>
@@ -147,8 +145,8 @@ export function Validacion() {
           <section className={`${estilos.bloque} ${estilos.hundido}`}>
             <h2 className={estilos.tituloBloque}>Después de esto</h2>
             <p className={estilos.texto}>
-              Queda la decisión final. La toma una persona mirando todo el recorrido, no
-              solo este periodo.
+              {nombreSiguiente && <>Si avanzas, la siguiente etapa es <b>{nombreSiguiente}</b>. </>}
+              Podrás consultar las novedades en Mis procesos.
             </p>
           </section>
 

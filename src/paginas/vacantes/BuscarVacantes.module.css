@@ -1,525 +1,262 @@
-/*
- * Buscar vacantes.
- *
- * ⚠️ **Desde el 01/10/2026 casi toda la pantalla es de shadcn/ui, con clases
- * de Tailwind en el propio componente**: la banda de búsqueda, la barra de
- * desplegables, el orden de la barra, las etiquetas, la lista
- * (`FilaDeVacante`) y el panel (`PanelDeVacante`). Es la prueba piloto de
- * shadcn en el portal; ver `src/estilos/tailwind.css`.
- *
- * Lo que queda en esta hoja es lo del teléfono, que no cambió: la fila del
- * contador con el orden de dos caras, la columna de filtros que se pliega tras
- * «Filtrar», y los avisos de «ninguna coincide» y de fallo. El esqueleto viene
- * de `estilos/pagina.module.css` y los botones de `estilos/piezas.module.css`.
- *
- * Cuatro decisiones que no se ven en las reglas:
- *
- *   1. **Ningun color.** Aqui no hay turno de nadie: la accion es negra, lo
- *      marcado se distingue por su relleno y lo demas por el contorno.
- *   2. **El conmutador de orden no es una pildora.** La referencia era una
- *      pildora azul marino; el portal prohibe las dos cosas. Dos caras pegadas
- *      con esquina de 4 px por fuera: la marcada rellena en tinta y la otra con
- *      el contorno de control.
- *   3. **Filtrar y ordenar no animan la lista.** Nada se desliza al acotar: la
- *      lista cambia y ya. Lo unico con movimiento son las tarjetas al pasar por
- *      encima, que es de `motion`, y el pico de un grupo al plegarse; los dos
- *      respetan `prefers-reduced-motion`.
- *   4. **Tres anchos, tres disposiciones** (01/10/2026). Desde 1024 px, la
- *      barra de desplegables y la pantalla partida, lista y panel. De 641 a
- *      1023, la barra y la lista a todo el ancho. Hasta 640, los filtros se
- *      pliegan tras «Filtrar», como en el ciclo anterior. La columna de
- *      filtros y sus cortes de 900 solo se ven ya en el telefono —y en jsdom,
- *      que no tiene `matchMedia`—.
- *   5. **Las etiquetas activas van siempre justo encima de la lista**, en los
- *      tres anchos. Marcar una casilla mueve la lista, nunca los filtros que
- *      se estan tocando.
- */
-
 .pagina {
-  composes: hoja from '../../estilos/pagina.module.css';
+  composes: pagina from './Horizonte.module.css';
+  --radio: 18px;
+  --banda: #e9effc;
+  --color-borde: #d5deef;
 }
-
-/* Lo que se lee y no se ve: el anuncio del lector de pantalla y los radios de verdad. */
-.soloLectores {
+.soloLectores, .tituloDelOrden {
   position: absolute;
+  padding: 0;
+  margin: -1px;
   width: 1px;
   height: 1px;
-  margin: -1px;
-  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
   overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
-
-/* ---------- el reparto: la columna de filtros y la lista ---------- */
-
-/*
- * Tres zonas con nombre: la fila del contador a todo el ancho, y debajo la
- * columna de filtros a la izquierda y la de resultados —etiquetas y lista— a
- * la derecha. El orden en el documento es contador → filtros → resultados, que
- * es el de tabulacion, y en la pantalla se lee igual: la fila, la columna de
- * la izquierda y la de la derecha.
- *
- * ⚠️ **La fila del contador cruza las dos columnas a proposito.** Cuando era
- * solo de la de resultados, la columna de filtros empezaba a su altura y Tab
- * iba del orden, arriba a la derecha, a los filtros de la izquierda, y volvia
- * a subir a la derecha para las etiquetas. Asi, lo que va encima de la
- * columna de filtros la precede tambien en el recorrido.
- */
-.reparto {
-  composes: repartoConFiltros from '../../estilos/pagina.module.css';
-  grid-template-areas:
-    'cabecera cabecera'
-    'filtros resultados';
-}
-
-/* ---------- la fila del contador ---------- */
-
-/*
- * Una rejilla con areas y no un `flex` con `order`: en escritorio el contador va
- * a la izquierda y el orden a la derecha; en el telefono el contador comparte
- * fila con «Filtrar» y el orden baja debajo. El orden de tabulacion no cambia
- * —buscador, orden, filtros—, cambia solo donde se pintan.
- *
- * Fuera del telefono «Filtrar» no tiene columna: esta oculto, y una tercera
- * columna `auto` vacia conservaba su hueco de 24 px, asi que el orden no
- * llegaba al borde derecho de las tarjetas.
- */
-.filaContador {
-  grid-area: cabecera;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'contador orden';
-  align-items: center;
-  gap: var(--e3) var(--e5);
-  min-height: 44px;
-  min-width: 0;
-}
-
-/*
- * Lleva lo buscado dentro —«2 de 9 vacantes para «…»», «Ninguna vacante
- * coincide con «…»»— y lo buscado puede ser una palabra de 200 letras: se parte
- * donde haga falta. Sin esto el parrafo media 1776 px y la pagina entera hacia
- * scroll horizontal.
- */
-.contador {
-  grid-area: contador;
-  margin: 0;
-  min-width: 0;
-  font-size: var(--t-base);
-  color: var(--tinta);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-/* La cuenta pesa; lo que la acompaña («para «lider» en Lima») la situa y no compite. */
-.cuenta {
-  font-weight: 600;
-}
-
-.detalle {
-  color: var(--tinta2);
-}
-
-/* ---------- ninguna coincide: en el sitio del contador ---------- */
-
-.ninguna {
-  grid-area: contador;
-  align-self: start;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e2) var(--e4);
-}
-
-.ninguna .contador {
-  flex-basis: 100%;
-  max-width: 100%;
-  font-weight: 600;
-}
-
-.hayVacantes {
-  margin: 0;
-  font-size: var(--t-base);
-  color: var(--tinta2);
-  overflow-wrap: anywhere;
-}
-
-.verTodas {
-  composes: acentoMenor from '../../estilos/piezas.module.css';
-}
-
-/* ---------- el orden ---------- */
-
-.orden {
-  grid-area: orden;
+.resalte, .tituloFiltros svg { color: var(--activo); }
+.buscador {
   display: flex;
   align-items: center;
-  gap: var(--e3);
+  gap: 12px;
+  padding: 6px 6px 6px 20px;
+  width: 100%;
+  max-width: 664px;
+  border-radius: 40px;
+  margin-top: 20px;
+  background: white;
+  border: 1px solid #cdd8f1;
+  box-shadow: 0 3px 8px #09277408, 0 12px 26px -12px #183a9629, inset 0 1px white;
+  color: var(--activo);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
 }
-
-.tituloDelOrden {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-  white-space: nowrap;
+.buscador:focus-within {
+  border-color: var(--activo);
+  box-shadow: 0 0 0 3px #05187f21, 0 8px 24px #183a9614;
 }
-
-/*
- * Un solo control de dos posiciones, como el de escritorio (05/10/2026): un
- * carril gris y la elegida en blanco con el borde de los controles. Aquí la
- * pastilla no se desliza —haría falta `:has()`, y un WebView viejo sin él
- * pintaría marcada la que no es—: se marca en la cara misma.
- *
- * 44 px de alto entre los dos: 4 de carril arriba y abajo y 36 de cara. El
- * radio de dentro es el de fuera menos el carril, para que las curvas vayan
- * paralelas.
- */
-.opcionesDeOrden {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 4px;
-  border-radius: var(--radio-control);
-  /* `--regla` y no `--nube-hundida`: sobre el `--cielo` de la página, esa casi no se ve. */
-  background-color: var(--regla);
-}
-
-.opcionDeOrden {
-  position: relative;
-  display: flex;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/*
- * La cara del conmutador. El radio de verdad esta debajo, escondido pero
- * enfocable: Tab entra al grupo y las flechas cambian la opcion, como en
- * cualquier grupo de radios.
- */
-.caraDelOrden {
-  display: inline-flex;
+.buscador > svg { flex: none; }
+:root .pagina .buscador input[type=search],
+:root .pagina .buscador input[type=search]:focus-visible {
+  min-width: 0;
   flex: 1;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta);
+  font: 440 16px/1.4 var(--fuente);
+  appearance: none;
+  outline: none;
+}
+.buscador input::placeholder { color: var(--tinta3); }
+.buscador input::-webkit-search-cancel-button { appearance: none; }
+.borrar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: #eef3ff;
+  color: var(--activo);
+  cursor: pointer;
+}
+.borrar::after { content: ''; position: absolute; inset: -7px; }
+.buscar, .verTodas, .reintentar, .aplicar { composes: boton from './Horizonte.module.css'; }
+.buscador .buscar { min-height: 44px; padding-inline: 28px; }
+.columnas, .tableta, .reparto {
+  width: var(--ancho-util);
+  margin: 26px auto 0;
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px clamp(18px, 1.6vw, 26px);
+}
+.columnas {
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.partida {
+  grid-template-columns: clamp(240px, 18vw, 264px) minmax(0, .88fr) minmax(0, 1.12fr);
+}
+.lateral, .panel, .cargando, .filtros, .marco, .ninguna {
+  background: white;
+  border: var(--borde-tarjeta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-tarjeta);
+  min-width: 0;
+}
+.cargando { display: flex; gap: 15px; padding: 24px; min-height: 138px; }
+.lateral {
+  grid-row: span 2;
+  padding: 12px;
+  --nube-hundida: #f0f4fd;
+}
+:root .pagina .tituloFiltros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 19px;
+}
+.lateral label:has([aria-checked=true]), .desplegable label:has([aria-checked=true]) {
+  color: var(--azul-despegue);
+  font-weight: 550;
+}
+.lateral [data-slot=checkbox], .desplegable [data-slot=checkbox] { border-radius: 5px; }
+.lateral h3 button { min-height: 40px; }
+.lateral h3 button:focus-visible svg { transition: none; }
+.panel {
+  grid-area: 2 / 3;
+  position: sticky;
+  top: calc(var(--alto-cabecera) + 14px);
+  max-height: calc(100dvh - var(--alto-cabecera) - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d3ed transparent;
+  scroll-padding-top: 82px;
+}
+.filaContador {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.contador {
+  margin: 0;
+  font: 580 20px/1.3 var(--fuente);
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+.detalle { font-size: 16px; font-weight: 440; letter-spacing: -.015em; color: var(--tinta2); }
+.filaContador:has(.ninguna) { flex-basis: 100%; }
+.ninguna, .marco { padding: clamp(24px, 4vw, 48px); text-align: center; }
+.marco { width: var(--ancho-util); margin: 32px auto; }
+.tituloMarco { font-size: 23px; font-weight: 550; }
+.hayVacantes, .marcoTexto { color: var(--tinta2); margin: 8px auto 20px; max-width: 50ch; }
+.orden { position: relative; }
+.opcionesDeOrden {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  isolation: isolate;
+  background: #e8eefb;
+  border-radius: 32px;
+  padding: 4px;
+}
+.opcionesDeOrden::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 1px 4px #1428561f;
+  z-index: -1;
+}
+.opcionesDeOrden[data-orden=recientes]::before { transform: translateX(100%); }
+.opcionDeOrden { position: relative; cursor: pointer; }
+.caraDelOrden {
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  color: var(--tinta2);
+  min-height: 35px;
+  padding-inline: 16px;
+  font: 510 14px/1 var(--fuente);
+  letter-spacing: -.01em;
+}
+.opcionDeOrden input:checked + span { color: var(--activo); font-weight: 600; }
+.opcionDeOrden input:focus-visible + span { outline: 2px solid var(--activo); }
+.barraDeFiltros { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pagina .filtrar {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 var(--e4);
-  border: 1px solid transparent;
-  border-radius: calc(var(--radio-control) - 4px);
-  color: var(--tinta2);
-  font-size: var(--t-apoyo);
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    color 150ms ease-out;
+  gap: 8px;
+  background: white;
+  color: var(--activo);
+  border: 1px solid #c5d2ef;
+  border-radius: 32px;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 540 15px var(--fuente);
+  text-transform: none;
+  cursor: pointer;
 }
-
-.opcionDeOrden input:checked + .caraDelOrden {
-  border-color: var(--borde-control);
-  background-color: var(--nube);
-  color: var(--tinta);
-  box-shadow: 0 1px 2px rgb(10 10 10 / 0.06);
+.pagina .filtrar[aria-expanded=true] { background: var(--activo); color: white; }
+.desplegable { --activo: var(--azul-despegue); }
+.tableta { gap: 12px; }
+.tableta .tituloDelOrden { position: static; clip-path: none; width: auto; height: auto; color: var(--tinta2); font-size: 14px; }
+.tableta .orden { display: flex; gap: 14px; align-items: center; }
+.reparto .filaContador {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 6px;
 }
-
-.opcionDeOrden input:focus-visible + .caraDelOrden {
-  position: relative;
-  z-index: 2;
-  outline: 2px solid var(--activo);
-  outline-offset: 3px;
-}
-
-/*
- * «Filtrar (n)»: solo en el telefono; en escritorio los filtros estan a la
- * vista. El «solo en el telefono» lo pone la pieza compartida, no esta hoja:
- * un `display: none` aqui perdia contra el de `.secundario` (ver
- * `.secundarioDelTelefono` en `piezas.module.css`).
- */
-.filtrar {
-  composes: secundarioDelTelefono from '../../estilos/piezas.module.css';
-  grid-area: filtrar;
-}
-
-/* ---------- la columna de filtros ---------- */
-
-/*
- * En escritorio es una superficie de nube, como las tarjetas de al lado: la
- * mitad de la pantalla que acota tiene que verse tan de verdad como la que
- * muestra. Solo los grupos, separados por reglas: las etiquetas activas viven
- * en la columna de resultados, para que marcar una casilla no empuje los
- * grupos bajo el puntero.
- */
-.columnaFiltros {
-  grid-area: filtros;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--e2) var(--e4);
-  border: 1px solid var(--regla2);
-  border-radius: var(--radio);
-  background-color: var(--nube);
-}
-
-.columnaFiltros:empty {
-  display: none;
-}
-
-.filtros {
-  display: flex;
-  flex-direction: column;
-}
-
-.grupo {
-  min-width: 0;
-  padding: var(--e1) 0 var(--e2);
-}
-
-.grupo + .grupo {
-  border-top: 1px solid var(--regla);
-}
-
-/* El nombre del grupo, que es tambien el boton que lo pliega. Todo su ancho es tocable. */
+.reparto :is(.contador, .ninguna) { grid-column: 1 / -1; }
+.reparto .filtrar { padding-inline: 12px; font-size: 14px; }
+.reparto .caraDelOrden { min-height: 36px; padding-inline: 12px; font-size: 13px; }
+.columnaFiltros:not(:has(.filtrosAbiertos)), .filtros:not(.filtrosAbiertos) { display: none; }
+.filtros { padding: 6px 16px 16px; }
+.grupo + .grupo { border-top: var(--borde-tarjeta); }
 .cabezaDelGrupo {
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--e2);
   width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radio-control);
-  background: transparent;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 560;
+  border: none;
   color: var(--tinta);
-  font: inherit;
-  font-size: var(--t-apoyo);
-  font-weight: 600;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
+  background: none;
 }
-
-.cabezaDelGrupo:focus-visible {
-  outline: 2px solid var(--activo);
-  outline-offset: 2px;
-}
-
-.pico {
-  flex: none;
-  color: var(--tinta2);
-  transition: transform 200ms var(--salida);
-}
-
-.cabezaDelGrupo[aria-expanded='false'] .pico {
-  transform: rotate(-90deg);
-}
-
-.opciones {
-  display: flex;
-  flex-direction: column;
-}
-
-/*
- * ⚠️ **Plegado es `hidden`, y `hidden` no gana solo.** El `display: none` del
- * atributo es del navegador y pesa menos que cualquier clase: con el `display:
- * flex` de arriba el grupo «plegado» seguia a la vista. Esta regla pesa (0,2,0)
- * y le gana tambien a las de los cortes de 900 y 640.
- */
-.opciones[hidden] {
-  display: none;
-}
-
-/*
- * Cada opcion mide 44 px de alto aunque su texto mida catorce: es el area que
- * hace falta para acertarle con el pulgar. Un nombre largo se parte dentro de su
- * opcion sin empujar la fila.
- */
+.cabezaDelGrupo[aria-expanded=true] .pico { transform: rotate(180deg); }
+.opciones { padding-bottom: 10px; }
 .opcion {
   display: flex;
   align-items: center;
-  gap: var(--e2);
+  gap: 12px;
   min-height: 44px;
-  max-width: 100%;
-  font-size: var(--t-apoyo);
-  color: var(--tinta);
+  font-size: 15px;
   cursor: pointer;
-}
-
-.casilla {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  flex: none;
-  accent-color: var(--activo);
-  cursor: pointer;
-}
-
-.casilla:focus-visible {
-  outline: 2px solid var(--activo);
-  outline-offset: 2px;
-}
-
-.nombreDeOpcion {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* En la columna, las cantidades en su propia columna a la derecha: se comparan de un vistazo. */
-.cantidad {
-  flex: none;
-  margin-left: auto;
-  color: var(--tinta3);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- la columna de resultados ---------- */
-
-/*
- * Las etiquetas activas y, debajo, la lista: 12 px entre ellas, lo mismo que
- * entre dos tarjetas, porque las etiquetas son de la lista —dicen por que
- * quedan estas— y no otra seccion. Sin etiquetas, la primera tarjeta queda a
- * la altura de la columna de filtros.
- */
-.resultados {
-  grid-area: resultados;
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  min-width: 0;
-}
-
-/* Mientras llegan las vacantes, la columna de filtros guarda su sitio sin inventar cantidades. */
-.esqueletoDeFiltros {
-  padding: var(--e3) 0;
-}
-
-.barra {
-  height: 12px;
-  margin-top: var(--e3);
-  border-radius: var(--radio-marca);
-  background-color: var(--nube-honda);
-}
-
-.barra:first-child {
-  margin-top: 0;
-}
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
-.marco {
-  composes: bloqueHolgado from '../../estilos/pagina.module.css';
-  margin-top: var(--e6);
-}
-
-.tituloMarco {
-  margin: 0;
-  font-size: var(--t-titulo);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--tinta);
-}
-
-.marcoTexto {
-  margin: var(--e3) 0 0;
-  max-width: var(--medida-corta);
-  font-size: var(--t-prosa);
-  line-height: 1.55;
   color: var(--tinta2);
 }
-
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
+.opcion:has(:checked) { color: var(--activo); font-weight: 550; }
+.casilla { flex: none; margin: 0; width: 19px; height: 19px; accent-color: var(--activo); }
+.nombreDeOpcion { overflow-wrap: anywhere; }
+.cantidad { margin-left: auto; color: var(--tinta3); font-size: 14px; font-variant-numeric: tabular-nums; }
+.resultados { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.aplicar { width: 100%; }
+@media (max-width: 700px) {
+  .buscador { padding: 5px 5px 5px 16px; gap: 10px; margin-top: 22px; }
+  .buscador .buscar { padding-inline: 18px; }
+  .contador { font-size: 19px; }
+  .reparto { margin-top: 22px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .pico {
-    transition: none;
-  }
+@media (max-width: 540px) {
+  :root .pagina h1:has(.resalte) { font-size: clamp(23px, 6.7vw, 36px); }
+  .buscador { padding-right: 16px; }
+  .buscador .buscar { display: none; }
 }
-
-/* ---------- adaptacion ---------- */
-
-/*
- * De 641 a 900 px: una columna. Los filtros se apilan entre el contador y la
- * lista, abiertos y sin superficie —una regla fina encima—, con las opciones de
- * cada grupo en fila; y la columna de resultados debajo, con las etiquetas
- * encima de la lista como en escritorio.
- */
-@media (max-width: 900px) {
-  .reparto {
-    grid-template-areas:
-      'cabecera'
-      'filtros'
-      'resultados';
-  }
-
-  .columnaFiltros {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .esqueletoDeFiltros {
-    display: none;
-  }
-
-  .filtros {
-    padding-top: var(--e2);
-    border-top: 1px solid var(--regla);
-  }
-
-  .grupo + .grupo {
-    border-top: 0;
-  }
-
-  .opciones {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0 var(--e4);
-  }
-
-  .opcion {
-    display: inline-flex;
-  }
-
-  .cantidad {
-    margin-left: 0;
-  }
+@media (max-width: 369px) {
+  .reparto .caraDelOrden { font-size: 12px; padding-inline: 7px; }
+  .reparto .filtrar { font-size: 13px; gap: 5px; padding-inline: 8px; }
+  .reparto .filtrar svg { display: none; }
 }
-
-/*
- * El telefono: el orden bajo el contador, y los filtros plegados tras
- * «Filtrar (n)», que se despliega en su sitio —sin ventana encima— y la lista
- * responde con el panel abierto. Las etiquetas activas se ven siempre, bajo
- * «Filtrar» o bajo el panel abierto: encima de la lista, como en los otros dos.
- */
-@media (max-width: 640px) {
-
-  
-
-  .filaContador {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'contador filtrar'
-      'orden orden';
-  }
-
-  .filtros:not(.filtrosAbiertos) {
-    display: none;
-  }
-
-  .opciones {
-    flex-direction: column;
-    gap: 0;
-  }
+@media (hover: hover) and (pointer: fine) {
+  .pagina .filtrar:not([aria-expanded=true]):hover, .borrar:hover { background: #e4eaff; color: var(--activo); }
+  .opcionDeOrden:hover .caraDelOrden { color: var(--activo); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opcionesDeOrden:not(:has(:focus-visible))::before { transition: transform 210ms var(--salida); }
+  .cabezaDelGrupo:not(:focus-visible) .pico, .borrar, .pagina .filtrar { transition: transform 150ms var(--salida); }
+  .borrar:active:not(:focus-visible), .pagina .filtrar:active:not(:focus-visible) { transform: scale(.97); }
 }

@@ -185,7 +185,9 @@ test.describe('Cambiar los pesos con candidatos dentro y el fin del préstamo (V
 
   test('recorrido 1 · la confirmación, el recálculo sin IA ni movimientos, y el ranking y su Excel reordenados (AC-01..AC-04, AC-08, AC-09)', async ({ page }, info) => {
     test.setTimeout(240_000)
-    const vacante = await vacanteConPreguntasYPrueba(equipo, MARCA, 'Analista de caja · recorrido 1', antes.id)
+    // Comparar el reparto completo requiere activar también simulación y validación en esta vacante.
+    const vacante = await vacanteConPreguntasYPrueba(equipo, MARCA, 'Analista de caja · recorrido 1', antes.id,
+      ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION', 'VALIDACION', 'DECISION'])
     const ana = await candidatoCalificado(equipo, MARCA, vacante, 'Ana', ANA, correos)
     const beto = await candidatoCalificado(equipo, MARCA, vacante, 'Beto', BETO, correos)
     const cata = await candidatoCalificado(equipo, MARCA, vacante, 'Cata', CATA, correos)

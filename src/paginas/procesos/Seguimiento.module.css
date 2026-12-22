@@ -1,331 +1,141 @@
-/*
- * El recorrido de una postulacion: la pieza que sostiene el mundo entero.
- *
- * **Lo que se formo se queda formado**, porque lo que el candidato ya demostro
- * es suyo. Avanzar engorda la fila de tramos macizos que llevas detras.
- *
- * ⚠️ **Aqui vivia el ultimo `--canto` del portal.** Cada tramo enseñaba su
- * rebanada del espectro irisado, de modo que avanzar cambiaba de color. Era del
- * mundo anterior y se fue el 10/09/2026: en «El escaparate» el estado se dice
- * con la forma, y el unico color que queda pintado es el coral del panel que
- * reclama.
- *
- * El estado se lee en el GROSOR y el RELLENO, y en nada mas:
- *
- *   formada    ocho pixeles, maciza en tinta
- *   viva       doce pixeles, maciza en tinta, con filete blanco alrededor
- *   formandose ocho pixeles que se desvanecen a la mitad
- *   ausente    filete de dos pixeles
- *   dispersa   ocho pixeles punteados
- *
- * ⚠️ **La viva no lleva coral, aunque sea el tramo que te reclama.** El coral ya
- * lo lleva el panel `.abierto` que va justo debajo, y que ademas lo dice con
- * palabras: dos corales en la misma postulacion no marcan el doble.
- *
- * Con la pantalla en gris se distinguen las cinco. Es la comprobacion, y hay
- * que volver a hacerla si se toca esta hoja.
- */
-
-.recorrido {
-  display: block;
-}
-
-/*
- * Los tramos en fila, y leerlos de izquierda a derecha es lo que dice «esto va
- * avanzando». En vertical seria una lista de etapas, que es otra cosa.
- *
- * Tantas columnas como etapas tiene el recorrido de la vacante (V95): las pone
- * `Seguimiento.tsx` en `--tramos`, y tres llenan el ancho igual que cinco. En el
- * telefono manda la regla de abajo, que las apila.
- */
+/* El conector pertenece al hito que ya se completó. El estado se distingue
+   por la forma (marca, aro, reloj o línea), además del texto accesible. */
+.recorrido { container: pasos / inline-size; }
 .banda {
+  --nodo: 24px;
+  --riel: #dce4f4;
   display: grid;
-  grid-template-columns: repeat(var(--tramos, 5), minmax(0, 1fr));
-  gap: var(--e3);
-  align-items: start;
+  grid-template-columns: repeat(var(--tramos), minmax(0, 1fr));
+  isolation: isolate;
 }
-
 .tramo {
-  position: relative;
-  min-width: 0;
-  padding-bottom: var(--e5);
-}
-
-/* ---------- La franja: el estado, en el grosor ---------- */
-
-/*
- * La caja de la franja mide siempre lo mismo, y la barra va centrada dentro.
- *
- * Sin esto, un tramo con barra de 12 px y otro con filete de 2 px empujaban su
- * nombre a alturas distintas, y las cinco etapas dejaban de leerse como una
- * fila. El grosor sigue diciendo el estado; lo que no puede moverse es el
- * renglon de abajo.
- */
-.franja {
   display: flex;
+  position: relative;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  height: 14px;
+  min-width: 0;
+  text-align: center;
+  gap: 10px;
 }
-
-.franja::before {
+.tramo:not(:last-child)::before {
   content: '';
-  display: block;
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--nodo) / 2 - 1px);
+  left: 50%;
   width: 100%;
-  height: 8px;
-  border-radius: var(--radio-control);
-  background-color: var(--activo);
-}
-
-/* Ausente: la luz todavia no ha llegado aqui. Filete, no franja. */
-.pendiente .franja::before {
   height: 2px;
-  background-color: var(--regla2);
+  background: var(--riel);
 }
-
-/*
- * Formandose: la banda esta a medias porque el angulo aun no es el tuyo. El
- * grosor es el mismo pero se desvanece antes de terminar el tramo.
- */
-.esperando .franja::before {
-  mask-image: linear-gradient(90deg, #000 0%, #000 46%, transparent 82%);
+.punto {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--nodo);
+  height: var(--nodo);
+  background: white;
+  color: var(--activo);
+  border: 2px solid var(--riel);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px white;
 }
-
-/*
- * Dispersa: las gotas dejaron de tener el mismo tamaño y el color se rompio.
- * La forma dice «aqui se detuvo» sin depender del rojo.
- */
-.cortada .franja::before {
-  background: repeating-linear-gradient(
-    90deg,
-    var(--tinta2) 0 4px,
-    transparent 4px 9px
-  );
+.punto svg { stroke-width: 2.25; }
+.tramo[data-paso=cumplida] { --riel: var(--activo); }
+[data-paso=cumplida] .punto { background: var(--activo); color: white; }
+[data-paso=en_curso] .punto {
+  border-color: var(--activo);
+  box-shadow: 0 0 0 5px #e5ecff;
 }
-
-/*
- * Viva: mas gruesa que ninguna, con un filete blanco que la separa de lo que
- * tenga detras.
- *
- * Doce contra ocho es la mitad mas de grosor, y el filete es la segunda señal:
- * las dos funcionan con la pantalla en gris, que es la comprobacion de esta
- * hoja. Antes era violeta pleno, y el violeta se fue con el mundo anterior.
- */
-.viva .franja::before {
-  height: 12px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9);
-  /* La banda se dibuja de izquierda a derecha al entrar. Es lo mismo que hace
-     la pieza C en la portada, escrito en CSS porque aqui no hay motion. */
-  animation: formarse 900ms var(--salida) both;
+[data-paso=en_curso] .punto:empty::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--activo);
+  border-radius: inherit;
 }
-
-@keyframes formarse {
-  from {
-    clip-path: inset(0 100% 0 0 round var(--radio-control));
-  }
-  to {
-    clip-path: inset(0 0 0 0 round var(--radio-control));
-  }
+[data-paso=cortada] .punto { border-color: var(--tinta3); }
+[data-paso=cortada] .punto::after {
+  content: '';
+  width: 10px;
+  height: 2px;
+  background: var(--tinta3);
 }
-
-/* ---------- El texto de cada tramo ---------- */
-
+.tramo > div { padding: 0 7px; }
 .nombre {
-  margin-top: var(--e3);
-  font-size: var(--t-prosa);
-  font-weight: 550;
-  letter-spacing: -0.008em;
-  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 520;
+  letter-spacing: -.018em;
+  line-height: 1.3;
   text-wrap: balance;
 }
-
-.viva .nombre {
-  font-weight: 550;
-}
-
-.pendiente .nombre,
-.cortada .nombre {
-  font-weight: 400;
-  color: var(--tinta3);
-}
-
-.detalle {
-  margin-top: var(--e1);
-  font-size: var(--t-menor);
-  line-height: 1.45;
-  color: var(--tinta2);
-}
-
-.pendiente .detalle {
-  color: var(--tinta3);
-}
-
-/* ---------- Los paneles, debajo de la banda ---------- */
-
-/*
- * El panel de la accion va debajo de la banda y no dentro de un tramo: un tramo
- * mide una quinta parte del ancho y ahi no cabe ni el titulo. Lo que lo ata a su
- * tramo es el violeta, que es el mismo de la franja viva de arriba.
- */
-
-/*
- * El tramo abierto.
- *
- * Llevaba perimetro espectral y se ha quitado: con la franja viva ya en
- * violeta, el arcoiris del borde era una segunda señal para la misma cosa, y
- * dos señales para un solo significado es no tener ninguna. El campo de dentro
- * se queda en nube blanca — el color vive en el canto, nunca bajo la prosa.
- */
-.abierto {
-  composes: turno from '../../estilos/piezas.module.css';
-  margin-top: var(--e2);
-  padding: var(--e5);
-  /* Ver `Procesos.module.css` → `.espera`: el tope de linea es del panel. */
-  max-width: 44rem;
-}
-
-.abiertoTitulo {
-  margin: 0;
-  font-size: var(--t-entradilla);
-  font-weight: 550;
-  letter-spacing: -0.014em;
-  color: var(--tinta);
-}
-
-.abiertoAyuda {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-.abiertoPie {
+[aria-current=step] .nombre { color: var(--activo); font-weight: 620; }
+[data-paso=pendiente] .nombre { color: var(--tinta3); font-weight: 430; }
+.tramo .detalle { text-wrap: balance; margin-top: 5px; font-size: 13px; line-height: 1.45; color: var(--tinta2); }
+.abierto, .espera, .cierre {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--e3) var(--e4);
-  margin-top: var(--e5);
+  gap: 16px;
+  background: var(--fondo-suave);
+  padding: 20px 22px;
+  border-radius: 17px;
 }
-
-.accion {
-  composes: acentoMenor from '../../estilos/piezas.module.css';
-}
-
-.plazo {
-  font-size: var(--t-apoyo);
-  color: var(--tinta3);
-}
-
-/*
- * Cuando espera a otra persona: se dice, sin violeta y sin boton. Fondo de
- * bruma y filete corriente — nada aqui pide nada al candidato.
- */
-.espera {
-  composes: panelDeEspera from '../../estilos/piezas.module.css';
-  margin-top: var(--e2);
-  padding: var(--e5);
-  max-width: 44rem;
-}
-
-.esperaTitulo {
+.recorrido :is(.abierto, .espera) { margin-top: 24px; }
+.abierto { justify-content: space-between; gap: 22px; }
+:root :is(.abierto, .espera, .cierre) h3 {
+  font: 570 18px/1.28 var(--fuente);
+  letter-spacing: -.022em;
   margin: 0;
-  font-size: var(--t-base);
-  font-weight: 550;
-  letter-spacing: -0.008em;
 }
-
-.esperaAyuda {
-  margin-top: var(--e2);
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
+:is(.abierto, .espera, .cierre) p {
   color: var(--tinta2);
-  max-width: var(--medida);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -.012em;
+  max-width: 69ch;
+  margin: 5px 0 0;
 }
-
-/*
- * Por debajo de 760 px el recorrido se pone de pie.
- *
- * Cinco tramos en fila en un telefono dejan 60 px para «La simulación de
- * trabajo», y el nombre de la etapa es justo lo que hay que leer. En vertical
- * el orden se sigue leyendo igual.
- */
-@media (max-width: 760px) {
-  .banda {
-    grid-template-columns: 14px 1fr;
-    gap: 0 var(--e4);
-  }
-
-  .tramo {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-    padding-bottom: var(--e4);
-  }
-
-  .franja {
-    height: 100%;
-    min-height: 36px;
-    width: 14px;
-  }
-
-  .franja::before {
-    width: 8px;
-    height: 100%;
-  }
-
-  .pendiente .franja::before {
-    width: 2px;
-    height: 100%;
-  }
-
-  .esperando .franja::before {
-    mask-image: linear-gradient(180deg, #000 0%, #000 46%, transparent 82%);
-  }
-
-  .cortada .franja::before {
-    background: repeating-linear-gradient(
-      180deg,
-      var(--tinta2) 0 4px,
-      transparent 4px 9px
-    );
-  }
-
-  .viva .franja::before {
-    width: 12px;
-    height: 100%;
-    animation-name: formarseVertical;
-  }
-
-  .nombre {
-    margin-top: 0;
-  }
-
-  .abierto,
-  .espera {
-    margin-top: var(--e3);
-    padding: var(--e4);
-  }
+.abiertoPie { display: grid; justify-items: center; flex: none; gap: 7px; max-width: 44%; }
+.accion { composes: boton from '../vacantes/Horizonte.module.css'; }
+.plazo {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tinta2);
 }
+.cierre, .espera { align-items: flex-start; background: #f6f8fc; }
+.cierre > svg, .espera > svg { color: var(--tinta2); flex: none; }
+.cierre[data-bienvenida] { background: #edf8f5; }
+.cierre[data-bienvenida] :is(h3, svg) { color: #145d50; }
+.cierre a { display: inline-block; margin-top: 10px; font-size: 15px; font-weight: 540; color: var(--activo); }
+[data-compacto=true] .banda { padding-block: 4px; }
+[data-compacto=true] .tramo { gap: 7px; }
 
-@keyframes formarseVertical {
-  from {
-    clip-path: inset(0 0 100% 0 round var(--radio-control));
-  }
-  to {
-    clip-path: inset(0 0 0 0 round var(--radio-control));
-  }
+/* La ficha tiene una columna lateral. Importa el ancho disponible, no el de la ventana. */
+@container pasos (max-width: 615px) {
+  .abierto { flex-direction: column; align-items: stretch; gap: 15px; padding: 18px; }
+  .abiertoPie { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; max-width: none; }
+  .abierto .accion { max-width: 100%; }
+  .banda { display: flex; flex-direction: column; }
+  .tramo { align-items: flex-start; flex-direction: row; text-align: left; gap: 13px; }
+  .tramo:not(:last-child) { padding-bottom: 19px; }
+  .tramo:not(:last-child)::before { left: calc(var(--nodo) / 2 - 1px); top: 12px; width: 2px; height: 100%; }
+  .tramo > div { padding: 2px 0 0; }
+  .tramo .detalle { text-wrap: pretty; margin-top: 3px; }
+  .tramo .nombre { text-wrap: pretty; }
+  [data-compacto=true] .tramo { gap: 12px; }
+  [data-compacto=true] .tramo:not(:last-child) { padding-bottom: 9px; }
+  [data-compacto=true] .banda { --nodo: 21px; padding: 0 5px; }
+  [data-compacto=true] .nombre { font-size: 14px; }
+  .recorrido .abierto { margin-top: 18px; }
 }
-
-/* El estado de cada tramo, para quien no ve la pantalla. */
-.soloLectores {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+@container pasos (max-width: 420px) {
+  .abiertoPie { flex-direction: column; }
+  .abierto .accion { width: 100%; }
+}
+@media (max-width: 700px) {
+  .espera, .cierre { padding: 16px; gap: 10px; }
+  :root :is(.abierto, .espera, .cierre) h3 { font-size: 17px; }
+  :is(.abierto, .espera, .cierre) p { font-size: 14px; }
 }

@@ -12,6 +12,29 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import estilos from '@/ui/Estados.module.css'
+import { EscenaDePortada } from '@/paginas/vacantes/Escenas'
+import portal from './Salvavidas.module.css'
+
+// También puede fallar el enrutador. Estas salidas funcionan sin él ni la sesión.
+export function ErrorDelPortal() {
+  return (
+    <main data-despegue="" className={portal.pagina}>
+      <div className={portal.tarjeta}>
+        <div className={portal.faro} aria-hidden="true"><EscenaDePortada escena="faro" /></div>
+        <div className={portal.mensaje} role="alert">
+          <h1>No pudimos mostrar esta página</h1>
+          <p>Vuelve a cargarla para intentarlo de nuevo. Si el problema continúa, puedes volver al inicio.</p>
+          <div className={portal.acciones}>
+            <button className={portal.recargar} type="button" onClick={() => location.reload()}>
+              Recargar la página
+            </button>
+            <a href="/">Ir al inicio</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
 
 interface Props {
   children: ReactNode
@@ -37,6 +60,7 @@ export class Salvavidas extends Component<Props, Estado> {
   override render(): ReactNode {
     const { error } = this.state
     if (!error) return this.props.children
+    if (!/^\/(admin|invitacion)(\/|$)/.test(location.pathname)) return <ErrorDelPortal />
 
     return (
       <div className={estilos.marco}>

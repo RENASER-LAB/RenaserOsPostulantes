@@ -13,8 +13,7 @@
  * El mockup las metia las tres en un solo modal y era facil confundirlas.
  *
  * Las dos que no se pueden deshacer piden confirmacion, y la que borra lo dice
- * en la forma antes que en el texto: es el unico recuadro del portal con el
- * contorno rojo a dos pixeles.
+ * también con un fondo y un borde rojos.
  *
  * ⚠️ El portal **no sabe** si el consentimiento de futuras vacantes esta activo:
  * no hay ruta para leerlo, solo para retirarlo. Por eso no hay ninguna etiqueta
@@ -36,6 +35,7 @@ import { esFinal } from '@/dominio/estados'
 import { rutas } from '@/rutas'
 import { useAviso } from '@/ui/Avisos'
 import { Modal } from '@/ui/Modal'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Privacidad.module.css'
 
 function mensajeDe(causa: unknown, respaldo: string): string {
@@ -57,8 +57,9 @@ export function Privacidad() {
 
   const retiro = useMutation({
     mutationFn: retirarPostulacion,
-    onSuccess: async () => {
+    onSuccess: async (_, uuid) => {
       setPorRetirar(null)
+      await cache.invalidateQueries({ queryKey: ['postulacion', uuid] })
       await cache.invalidateQueries({ queryKey: ['postulaciones'] })
       // El retiro deja su aviso en la campana (AC-10): que el contador lo sume sin recargar.
       await cache.invalidateQueries({ queryKey: ['avisos'] })
@@ -80,28 +81,40 @@ export function Privacidad() {
     },
   })
 
+  // El estado de un intento pertenece al diálogo que lo inició.
+  function abrirRetiro(postulacion: MiPostulacion) {
+    retiro.reset()
+    setPorRetirar(postulacion)
+  }
+
+  function cerrarBorrado() {
+    setConfirmarBorrado(false)
+    setMotivo('')
+  }
+
+  const textoFuturos = futuros.isSuccess
+    ? 'Permiso retirado'
+    : futuros.isPending ? 'Retirando…' : 'Retirar el permiso'
   const activas = consulta.data?.filter((p) => !esFinal(p.estado)) ?? []
 
   return (
     <div className={estilos.pagina}>
-      <Link className={estilos.volver} to={rutas.procesos()}>
-        ← Volver a mis procesos
-      </Link>
-
-      <div className={estilos.encabezado} data-seccion="Privacidad / Tus datos">
+      <Horizonte escena="refugio" variante="paso">
+        <Link className={estilos.volver} to={rutas.procesos()}>
+          ← Volver a mis procesos
+        </Link>
         <h1 className={estilos.titular}>Tus datos, tus decisiones.</h1>
         <p className={estilos.bajada}>
           Son tres cosas distintas y se parecen mucho. Léelas antes de elegir:{' '}
           <b>solo una borra tus datos</b>.
         </p>
-      </div>
+      </Horizonte>
 
       <div className={estilos.acciones}>
         {/* 1 · Retirarse de una vacante */}
         <section className={estilos.accion}>
           <div className={estilos.tituloAccion}>
             <h2>Retirarme de una postulación</h2>
-            <span className={estilos.alcance}>Afecta a una vacante</span>
           </div>
           <p className={estilos.texto}>
             Sales de <b>ese</b> proceso y dejas de recibir sus avisos. Tus datos siguen
@@ -150,7 +163,8 @@ export function Privacidad() {
                     <button
                       className={estilos.retirar}
                       type="button"
-                      onClick={() => setPorRetirar(p)}
+                      onClick={() => abrirRetiro(p)}
+                      disabled={retiro.isPending}
                     >
                       Retirarme
                     </button>
@@ -175,10 +189,10 @@ export function Privacidad() {
             className={estilos.secundario}
             type="button"
             onClick={() => futuros.mutate()}
-            disabled={futuros.isPending}
-            data-rotulo={futuros.isPending ? 'Retirando…' : 'Retirar el permiso'}
+            disabled={futuros.isPending || futuros.isSuccess}
+            data-rotulo={textoFuturos}
           >
-            {futuros.isPending ? 'Retirando…' : 'Retirar el permiso'}
+            {textoFuturos}
           </button>
           {futuros.isError && (
             <p className={estilos.fallo} role="alert">
@@ -191,21 +205,20 @@ export function Privacidad() {
         <section className={`${estilos.accion} ${estilos.borra}`}>
           <div className={estilos.tituloAccion}>
             <h2>Borrar todos mis datos</h2>
-            <span className={`${estilos.alcance} ${estilos.roja}`}>Esta sí borra</span>
           </div>
           <p className={estilos.texto}>
             Pides que eliminemos tu cuenta, tu currículum, tus respuestas y todas tus
             postulaciones, en curso o terminadas. <b>No se deshace y no se recupera
             nada.</b> Te confirmamos por correo cuando esté hecho.
           </p>
-          <p className={estilos.letraChica}>
-            El registro de auditoría se conserva sin datos que te identifiquen, porque la
-            ley obliga a poder reconstruir las decisiones que ya se tomaron.
-          </p>
           <button
             className={estilos.peligroso}
             type="button"
-            onClick={() => setConfirmarBorrado(true)}
+            disabled={borrado.isPending}
+            onClick={() => {
+              borrado.reset()
+              setConfirmarBorrado(true)
+            }}
           >
             Pedir el borrado
           </button>
@@ -256,13 +269,13 @@ export function Privacidad() {
       <Modal
         abierto={confirmarBorrado}
         titulo="Pedir el borrado de tus datos"
-        onCerrar={() => setConfirmarBorrado(false)}
+        onCerrar={cerrarBorrado}
         pie={
           <>
             <button
               className={estilos.cancelar}
               type="button"
-              onClick={() => setConfirmarBorrado(false)}
+              onClick={cerrarBorrado}
               data-rotulo="Cancelar"
             >
               Cancelar

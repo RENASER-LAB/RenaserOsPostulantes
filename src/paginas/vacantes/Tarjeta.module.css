@@ -1,26 +1,4 @@
-/*
- * La tarjeta de una vacante. Vivia en `Vacantes.module.css` (la portada) hasta que
- * la pantalla de busqueda la necesito igual: ahora la comparten y la forma vive
- * una sola vez.
- *
- * ⚠️ **El levantarse es de `motion`, no de aqui.** Hasta el 10/09/2026 esta
- * hoja subia la tarjeta 2 px y la pieza D la subia 4: dos animaciones peleando
- * por el mismo `transform`, con dos curvas distintas. Se queda la de motion,
- * que va con muelle. Aqui solo la sombra. Ver `src/ui/movimiento.tsx`.
- */
-
-/*
- * ⚠️ **Filete en `--regla2` desde el 01/10/2026, y no en `--regla`.** Con el
- * filete claro, una tarjeta blanca sobre el gris `--cielo` casi no se despegaba:
- * en una lista de cuatro se leian como una sola franja. Se marca el filete y no
- * se añade sombra en reposo, por la regla del plano en reposo de DESIGN.md: la
- * sombra de nube llega solo con el puntero encima.
- */
-/*
- * Northstar (13/11/2026): la celda de «Projects» de la referencia. Esquinas
- * rectas, filete negro al 10 %, el papel de la pagina y una flecha ↗ arriba a
- * la derecha que se escapa en diagonal al pasar. Ninguna sombra.
- */
+/* La forma horizontal se conserva en la lista de resultados. */
 .vacante {
   position: relative;
   height: 100%;
@@ -62,41 +40,6 @@
   }
 }
 
-.enlaceVacante {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: var(--e5);
-  color: inherit;
-  text-decoration: none;
-}
-
-/*
- * Donde esta el puesto: el primer filtro que aplica cualquiera que busca trabajo.
- *
- * ⚠️ **Llevaba la bruma coral y se fue el 11/09/2026.** Era el peor sitio
- * posible para gastarla: la bruma es lo que marca «te toca a ti», y aqui decia
- * «Hibrido · Lima» **tres veces en la primera pantalla que ve cualquiera**, para
- * una categoria. Cuando mas tarde llegue el coral que si significa tu turno, ya
- * se ha visto como decoracion.
- *
- * Y no habia nada que discriminar: en la portada nadie tiene turno todavia.
- */
-.etiqueta {
-  align-self: flex-start;
-  margin-bottom: var(--e4);
-  padding: 0;
-  padding-right: 24px;
-  font-size: var(--t-etiqueta);
-  font-weight: 400;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta-etiqueta);
-  /* Una ciudad larga se parte dentro de su etiqueta; no empuja la tarjeta. */
-  overflow-wrap: anywhere;
-}
-
-/* El titulo se parte en lineas y no se corta: un titulo de 150 caracteres se lee entero. */
 .tituloVacante {
   margin: 0 0 var(--e1);
   font-size: var(--t-titulo);
@@ -110,43 +53,6 @@
 .empresa {
   font-size: var(--t-apoyo);
   color: var(--tinta3);
-}
-
-/* El resumen, tres lineas como mucho: la tarjeta es para elegir, la ficha para leer. */
-.queSeHace {
-  margin: var(--e4) 0 0;
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  color: var(--tinta3);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
-.pieVacante {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e2) var(--e3);
-  /* `auto` pega el pie abajo aunque las tarjetas tengan textos de largos distintos. */
-  margin-top: auto;
-  padding-top: var(--e5);
-  font-size: var(--t-menor);
-  color: var(--tinta3);
-  font-variant-numeric: tabular-nums;
-}
-
-.paga {
-  font-weight: 500;
-  color: var(--tinta);
-}
-
-/* «Publicada hace 3 dias»: una linea entera para ella, debajo del resto del pie. */
-.fecha {
-  flex-basis: 100%;
 }
 
 /* ================================================================== *
@@ -261,5 +167,121 @@
     padding: var(--e3) 0 0;
     border-left: 0;
     border-top: 1px solid var(--regla);
+  }
+}
+
+/* Portada. El artículo conserva el muelle de TarjetaQueResponde. */
+.portada {
+  height: 100%;
+  background: white;
+  border: 1px solid var(--borde-inicio, #dfe5f2);
+  border-radius: 24px;
+  box-shadow: 0 3px 8px #05187f05, 0 15px 40px -22px #05187f26;
+}
+.enlaceVacante {
+  --cielo-alto: #c4dbff;
+  --horizonte: #fff1db;
+  --tinte: #233e95;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--tinta);
+  text-decoration: none;
+}
+.enlaceVacante[data-vista="1"] {
+  --cielo-alto: #e1ddff;
+  --horizonte: #ffd4bb;
+  --tinte: #303d7d;
+}
+.enlaceVacante[data-vista="2"] {
+  --cielo-alto: #bde3fc;
+  --horizonte: #f6f7e0;
+  --tinte: #204f83;
+}
+.panorama { position: relative; }
+.panorama > svg { display: block; width: 100%; aspect-ratio: 360 / 108; }
+.flecha {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  top: 13px;
+  right: 13px;
+  border-radius: 50%;
+  background: #ffffffe8;
+  color: var(--activo);
+  transform: rotate(-45deg);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.flecha svg { stroke-width: 1.9; }
+.contenido {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0 clamp(18px, 1.9vw, 26px) 22px;
+  overflow-wrap: anywhere;
+}
+.autor {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  margin: -16px 0 16px;
+  font: 520 14px/1.4 var(--fuente);
+  color: var(--texto-inicio);
+}
+.autor > span + span { padding-top: 24px; }
+:root .portada .tituloVacante {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 24px);
+  letter-spacing: -.036em;
+  line-height: 1.16;
+  transition: color 150ms ease;
+}
+.donde, .pieVacante > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.donde { color: var(--activo); margin-top: 10px; font-weight: 500; }
+.donde svg, .pieVacante svg { flex: none; margin-top: 1px; }
+.queSeHace {
+  margin: 16px 0 0;
+  color: var(--texto-inicio);
+  font-size: 15px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.pieVacante {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--texto-inicio);
+}
+.pieVacante::before {
+  content: '';
+  height: 1px;
+  margin-bottom: 9px;
+  background: var(--borde-inicio, #dfe5f2);
+}
+.pieVacante svg { color: var(--texto-inicio); }
+.fecha { margin-top: 13px; font-size: 13px; color: #596782; }
+
+@media (hover: hover) and (pointer: fine) {
+  .enlaceVacante:hover .flecha { background: var(--activo); color: white; }
+  .enlaceVacante:hover .tituloVacante { color: var(--activo); }
+  @media (prefers-reduced-motion: no-preference) {
+    .flecha svg { transition: transform 180ms var(--salida); }
+    .enlaceVacante:hover .flecha svg { transform: translateX(2px); }
   }
 }

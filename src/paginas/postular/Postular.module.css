@@ -1,114 +1,95 @@
-/*
- * Postular.
- *
- * Aqui vive el unico descarte automatico de todo el sistema: un requisito
- * indispensable sin confirmar cierra la postulacion en el acto. Por eso los
- * requisitos no son casillas que se marcan sin leer, sino preguntas de si o no,
- * y responder «no» dice en voz alta lo que va a pasar.
- */
+/* En escritorio, el formulario conserva su medida de lectura junto al índice.
+   La versión compacta del índice queda antes del primer campo en móvil. */
+.pagina { composes: hoja from '../../estilos/pagina.module.css'; }
+.volver { composes: volver from '../../estilos/piezas.module.css'; }
+.acento { color: var(--activo); }
+.pagina .empresa { color: var(--activo); font-weight: 540; text-decoration: underline; text-decoration-color: #a4b5df; }
+.empresa svg { display: inline; vertical-align: -.1em; }
 
-.pagina {
-  composes: hojaFormulario from '../../estilos/pagina.module.css';
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(288px, 28vw, 330px);
+  grid-template-areas: 'formulario avance';
+  align-items: start;
+  gap: clamp(18px, 2.4vw, 30px);
 }
-
-.volver {
-  composes: volver from '../../estilos/piezas.module.css';
-}
-
-.encabezado {
-  composes: encabezado from '../../estilos/pagina.module.css';
-}
-
-.titular {
-  composes: titular from '../../estilos/pagina.module.css';
-}
-
-.puesto {
-  display: block;
-  margin-top: var(--e2);
-  font-size: var(--t-prosa);
-  color: var(--tinta2);
-}
-
-.formulario {
+.formulario, .bloque, .envio {
   display: flex;
   flex-direction: column;
-  gap: var(--e7);
-  margin-top: var(--e7);
+  min-width: 0;
+  gap: 16px;
 }
-
-.bloque {
+.formulario { grid-area: formulario; gap: clamp(16px, 1.8vw, 22px); }
+.bloque, .marco, .requisitos, .opcionales {
+  padding: var(--aire-paso);
+  background: white;
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  box-shadow: var(--sombra-tarjeta);
+  min-width: 0;
+}
+.tituloBloque, .opcionales summary {
   display: flex;
-  flex-direction: column;
-  gap: var(--e4);
-  padding-top: var(--e5);
-  border-top: 1px solid var(--regla);
-}
-
-.tituloBloque {
+  gap: 10px;
+  align-items: flex-start;
   margin: 0;
+  font: 560 clamp(19px, 2vw, 23px)/1.25 var(--fuente);
+  letter-spacing: -.033em;
+  text-wrap: pretty;
 }
-
-.explicacion {
-  font-size: var(--t-prosa);
+.tituloBloque svg, .opcionales summary > svg:first-child {
+  flex: none;
+  margin-top: .06em;
+  color: var(--activo);
+  width: 1.1em;
+  height: 1.1em;
+}
+.explicacion, .anonimo, .avisoOtroCv, .marcoTexto, .avisoTexto {
+  font-size: 15px;
   line-height: 1.55;
   color: var(--tinta2);
-  max-width: var(--medida);
+  text-wrap: pretty;
 }
 
 /* ---------- El currículum ---------- */
 
-.zona {
-  display: flex;
-  flex-wrap: wrap;
+.zona, .elegido {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--e4);
-  border: 1px dashed var(--borde-control);
-  background: var(--nube-hundida);
-  padding: var(--e5);
-  border-radius: var(--radio-menor);
+  gap: 8px 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--cielo-hundido);
+  border: 1px solid #d9e4fc;
 }
-
-/*
- * Mientras se arrastra encima: la forma cambia, no solo el color.
- *
- * ⚠️ **El relleno era la bruma coral y se fue.** El coral significa «te toca a
- * ti» y esto es un estado del puntero, no un turno: gastarlo aqui lo deja sin
- * significar nada donde si hace falta. El borde macizo de 2 px ya dice que el
- * archivo va a caer aqui, que es lo que el comentario de arriba promete.
- */
-.zona.encima {
-  border-style: solid;
-  border-width: 2px;
-  border-color: var(--activo);
-  background: var(--nube-honda);
+.zona {
+  border: 1px dashed #93a9d6;
+  padding-block: 24px;
+  transition: background-color 130ms ease, border-color 130ms ease;
 }
-
+.zona > svg, .anonimo svg { flex: none; color: var(--activo); }
+/* Una sombra interior refuerza el borde sin desplazar el archivo al soltarlo. */
 .zona.conError {
-  border-style: solid;
-  border-width: 2px;
-  border-color: var(--mal);
+  border: 1px solid var(--mal);
+  box-shadow: inset 0 0 0 1px var(--mal);
   background: var(--mal-bruma);
 }
-
-.zonaTexto {
-  font-size: var(--t-prosa);
-  font-weight: 550;
+.zona.encima {
+  border: 1px solid var(--activo);
+  box-shadow: inset 0 0 0 1px var(--activo);
+  background: #e3edff;
 }
-
-.zonaDetalle {
+.zonaTexto, .nombreArchivo { font: 550 16px/1.4 var(--fuente); overflow-wrap: anywhere; }
+.detalle {
   display: block;
-  margin-top: var(--e1);
-  font-size: var(--t-apoyo);
-  font-weight: 400;
+  margin-top: 3px;
+  font: 410 14px/1.45 var(--fuente);
+  letter-spacing: -.006em;
   color: var(--tinta2);
+  font-variant-numeric: tabular-nums;
 }
-
-.elegir {
-  composes: secundario from '../../estilos/piezas.module.css';
-}
-
+.elegir { composes: secundario from '../../estilos/piezas.module.css'; }
 .oculto {
   position: absolute;
   width: 1px;
@@ -120,414 +101,190 @@
   white-space: nowrap;
   border: 0;
 }
-
-/* El archivo elegido. La marca de aceptado va en forma, no solo en color. */
-.elegido {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--e3);
-  border: 1px solid var(--tinta);
-  background: var(--nube);
-  padding: var(--e4);
-  border-radius: var(--radio);
-}
-
 .marcaElegido {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  background: var(--tinta);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--activo);
+  color: white;
 }
-
-.nombreArchivo {
-  font-size: var(--t-prosa);
-  font-weight: 550;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.pesoArchivo {
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-  font-variant-numeric: tabular-nums;
-}
-
-.quitar {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--e3);
-  background: none;
+.marcaElegido svg { stroke-width: 2; }
+.cambiar {
+  padding: 0;
   border: 0;
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
+  background: transparent;
+  font: 540 14px/1.35 var(--fuente);
+  color: var(--activo);
+  text-align: left;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 0.22em;
+  text-underline-offset: 4px;
+  transition: transform 140ms var(--salida);
 }
+.elegido .cambiar { min-height: 44px; }
+.anonimo { display: flex; gap: 8px; font-size: 14px; }
+.anonimo svg { margin-top: 2px; }
+.avisoOtroCv { font-size: 14px; }
+.avisoOtroCv .cambiar { text-decoration: underline; }
 
-.quitar:hover {
-  color: var(--tinta);
+/* ---------- Pretensión y enlaces opcionales ---------- */
+
+.sueldo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.loQueOfrecen {
+  --tamano-monto: clamp(20px, 1.8vw, 23px);
+  display: grid;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--cielo-hundido);
 }
-
-.anonimo {
-  font-size: var(--t-apoyo);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
+.opcionales { padding: 0; }
+.opcionales summary {
+  padding: 20px var(--aire-paso);
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(18px, 1.7vw, 21px);
+  border-radius: inherit;
+  transition: background-color 140ms ease;
 }
-
-/* ---------- Enlaces ---------- */
-
+.opcionales summary::-webkit-details-marker { display: none; }
+.opcionales summary > svg:last-child { flex: none; align-self: center; margin-left: auto; color: var(--activo); }
+.opcionales[open] summary > svg:last-child { transform: rotate(180deg); }
 .enlaces {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--e4);
+  gap: 16px;
+  padding: 0 var(--aire-paso) var(--aire-paso);
 }
 
-/* ---------- Requisitos: el descarte automático ---------- */
+/* ---------- Requisitos y consecuencias ---------- */
 
-.requisitos {
-  composes: indispensable from '../../estilos/piezas.module.css';
-  padding: var(--e5);
-}
-
+.requisitos { border-color: #d4e1fc; background: #f2f6ff; }
+.requisitos .tituloBloque { color: var(--activo); }
+.explicacion { margin-top: 10px; }
 .listaRequisitos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e4);
-  margin-top: var(--e5);
+  margin-top: 18px;
+  padding-inline: clamp(14px, 1.7vw, 22px);
+  border: 1px solid var(--regla);
+  background: white;
+  border-radius: 16px;
 }
-
-.requisito {
-  background: var(--nube);
-  border: 1px solid var(--regla2);
-  padding: var(--e4);
-  margin: 0;
-  min-width: 0;
-  border-radius: var(--radio);
-}
-
-/* Cierra el float del legend. */
-.requisito::after {
-  content: '';
-  display: table;
-  clear: both;
-}
-
-.requisito.respondidoNo {
-  border-color: var(--duda);
-}
-
-/*
- * El `legend` nativo se incrusta en el borde del `fieldset` y lo parte. Con
- * `float` sale de ese hueco y se comporta como texto normal, sin renunciar a la
- * semantica de grupo que necesita el lector de pantalla.
- */
+.requisito { display: flow-root; min-width: 0; border: 0; margin: 0; padding: 16px 0; }
+.requisito + .requisito { border-top: 1px solid var(--regla); }
+/* El legend flotante queda dentro del fieldset sin dividir su borde. */
 .textoRequisito {
   float: left;
-  width: 100%;
-  padding: 0;
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  margin-bottom: var(--e3);
+  width: calc(100% - 170px);
+  padding: 10px 0;
+  font: 480 15px/1.5 var(--fuente);
 }
-
-/* Dos botones de radio, no una casilla: marcar sin leer no puede ser el
-   camino corto cuando la respuesta cierra la postulacion. */
-.siNo {
-  display: flex;
-  gap: var(--e2);
-  clear: both;
-}
-
+.siNo { display: flex; justify-content: flex-end; gap: 8px; }
 .opcion {
-  /* El radio va dentro en posicion absoluta: sin esto se posicionaria respecto
-     al primer ancestro posicionado, que puede ser cualquiera de la pagina. */
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 4.5rem;
+  min-width: 70px;
   min-height: 44px;
-  padding: 0 var(--e4);
-  border: 1px solid var(--borde-control);
-  background: var(--nube);
-  font-size: var(--t-prosa);
-  font-weight: 550;
+  padding: 0 16px;
+  border: 1px solid var(--regla2);
+  color: var(--activo);
+  background: white;
+  font: 540 15px/1.3 var(--fuente);
   cursor: pointer;
-  border-radius: var(--radio-menor);
+  border-radius: 30px;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--salida);
 }
-
-/* La elegida se rellena: la forma dice cual es antes que el color. */
-.opcion.elegida {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--nube);
-}
-
-.opcion:has(input:focus-visible) {
-  outline: 2px solid var(--activo);
-  outline-offset: 2px;
-}
-
-.radio {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Lo que pasa si dijo «no» en alguno. Ambar, no rojo: no es un error suyo. */
-.consecuencia {
-  composes: enDuda from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
-  padding: var(--e4);
-  font-size: var(--t-prosa);
+.opcion.elegida { background: var(--activo); border-color: var(--activo); color: white; }
+.opcion:has(input:focus-visible) { outline: 2px solid var(--activo); outline-offset: 2px; }
+.opcion:has(input[aria-invalid=true]) { border-color: var(--mal); }
+.radio { position: absolute; opacity: 0; pointer-events: none; }
+.consecuencia, .resumenErrores {
+  padding: 14px 16px;
+  border-radius: 14px;
   line-height: 1.55;
+  font-size: 15px;
 }
-
-.faltaResponder {
-  margin-top: var(--e4);
-  font-size: var(--t-apoyo);
-  color: var(--tinta2);
-}
+.consecuencia { margin-top: 16px; background: #fff4df; color: #724108; }
+.respondidoNo .elegida { color: white; background: #824e10; border-color: #824e10; }
+.faltaResponder { margin-top: 16px; color: var(--mal); font-size: 14px; }
+.resumenErrores { border: 1px solid var(--mal-regla); background: var(--mal-bruma); color: var(--mal); }
 
 /* ---------- Enviar ---------- */
-
-.envio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e4);
-}
 
 .enviar {
   composes: acentoGrande from '../../estilos/piezas.module.css';
   align-self: flex-start;
+  padding: 14px 24px;
+  gap: 12px;
+  min-width: min(240px, 100%);
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
 }
-
-.resumenErrores {
-  border: 1px solid var(--mal-regla);
-  border-radius: var(--radio);
-  background: var(--mal-bruma);
-  padding: var(--e4);
-  font-size: var(--t-prosa);
-  line-height: 1.5;
-  color: var(--mal);
-}
-
-/* ---------- El aviso antes de enviar sin cumplir ---------- */
-
+.enviar svg { flex: none; }
 .aviso {
   width: min(32rem, calc(100vw - 2rem));
-  padding: var(--e6);
-  border: 1px solid var(--duda);
-  background: var(--nube);
+  padding: var(--aire-paso);
+  border: 1px solid var(--regla);
+  background: white;
   color: var(--tinta);
-  border-radius: var(--radio);
+  border-radius: var(--radio-paso);
+  box-shadow: var(--sombra-aviso);
 }
-
-.aviso::backdrop {
-  background: var(--velo);
-}
-
-.avisoTitulo {
-  margin: 0;
-}
-
-.avisoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-}
-
+.aviso::backdrop { background: #09184966; }
+.avisoTitulo { font-size: clamp(21px, 2vw, 25px); margin: 0; text-wrap: balance; }
+.avisoTexto, .marcoTexto { margin-top: 12px; }
 .avisoLista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-  margin-top: var(--e4);
-  padding-left: var(--e4);
-  border-left: 1px solid var(--duda);
-  font-size: var(--t-apoyo);
-  line-height: 1.5;
-  color: var(--tinta);
+  padding: 14px 18px 14px 32px;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: #fff4df;
+  color: #724108;
+  list-style: disc;
+  font-size: 15px;
 }
-
-.avisoBotones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e3);
-  margin-top: var(--e6);
-}
-
-.volverAtras {
-  composes: solido from '../../estilos/piezas.module.css';
-}
-
-.enviarIgual {
-  composes: secundario from '../../estilos/piezas.module.css';
-  color: var(--tinta2);
-}
-
-.enviarIgual:hover:not(:disabled) {
-  color: var(--tinta);
-}
+.avisoLista li + li { margin-top: 8px; }
+.avisoBotones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.volverAtras { composes: solido from '../../estilos/piezas.module.css'; }
+.enviarIgual { composes: secundario from '../../estilos/piezas.module.css'; }
 
 /* ---------- Estados ---------- */
 
-.marco {
-  margin-top: var(--e6);
-  border: 1px solid var(--regla);
-  padding: var(--e6);
-  border-radius: var(--radio);
-}
+.pagina .marco { max-width: 760px; margin: 24px auto; }
+.reintentar { composes: secundario from '../../estilos/piezas.module.css'; margin-top: 20px; }
+.barra { height: 12px; background: var(--nube-honda); margin-top: 12px; border-radius: 12px; }
+.barraCorta { width: 42%; }
+.barraMedia { width: 68%; }
 
-.marcoTexto {
-  font-size: var(--t-prosa);
-  line-height: 1.55;
-  color: var(--tinta2);
-  margin-top: var(--e3);
-  max-width: var(--medida-corta);
+@media (hover: hover) and (pointer: fine) {
+  .cambiar:hover { text-decoration: underline; }
+  .opcion:not(.elegida):hover { border-color: #a1b4ec; background: var(--activo-bruma); }
+  .opcionales summary:hover { background: var(--cielo-hundido); }
 }
-
-.reintentar {
-  composes: secundario from '../../estilos/piezas.module.css';
-  margin-top: var(--e5);
+@media (prefers-reduced-motion: no-preference) {
+  .opcion:active:not(:has(input:focus-visible)), .cambiar:active:not(:focus-visible) { transform: scale(.97); }
+  .opcionales summary:not(:focus-visible) > svg:last-child, .enviar svg { transition: transform 160ms var(--salida); }
+  @media (hover: hover) and (pointer: fine) {
+    .enviar:hover:enabled svg { transform: translateX(3px); }
+  }
+  .aviso[open] { transition: opacity 170ms ease, transform 210ms var(--salida); }
+  @starting-style {
+    .aviso[open] { opacity: 0; transform: scale(.97) translateY(5px); }
+  }
 }
-
-.barra {
-  height: 12px;
-  background: var(--nube-honda);
-  margin-top: var(--e3);
+@media (max-width: 900px) {
+  .contenido { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'avance' 'formulario'; gap: 16px; }
 }
-
-.barraCorta {
-  width: 42%;
-}
-
-.barraMedia {
-  width: 68%;
-}
-
 @media (max-width: 640px) {
-  .pagina {
-    padding: var(--e4) var(--e4) var(--e7);
-  }
-
-  .enlaces {
-    grid-template-columns: 1fr;
-  }
-
-  .enviar {
-    width: 100%;
-  }
-
-  .opcion {
-    flex: 1;
-  }
-}
-
-/* ---------- El currículum que ya tiene guardado ---------- */
-
-/*
- * Sin zona de arrastrar, sin botón grande y sin nada que pedir: quien ya guardó
- * su currículum no tiene trabajo aquí. Es el bloque más silencioso del
- * formulario a propósito.
- */
-.delPerfil {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e3);
-  margin-top: var(--e4);
-}
-
-.explicacionPerfil {
-  margin: 0;
-  font-size: var(--t-apoyo);
-  line-height: 1.5;
-  color: var(--tinta2);
-  max-width: var(--medida);
-}
-
-.otroCv {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--tinta2);
-  font-size: var(--t-apoyo);
-  font-family: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: var(--regla2);
-  text-underline-offset: 3px;
-}
-
-.otroCv:hover {
-  color: var(--tinta);
-  text-decoration-color: var(--borde-control);
-}
-
-/*
- * En bruma ámbar: `--duda` es «lo que cambia tu decisión», y saber que el
- * archivo de esta vacante NO reemplaza el del perfil es exactamente eso. No es
- * un error, así que no lleva rojo.
- */
-.avisoOtroCv {
-  margin: var(--e4) 0 0;
-  padding: var(--e3) var(--e4);
-  border-radius: var(--radio-menor);
-  background: var(--duda-bruma);
-  font-size: var(--t-apoyo);
-  line-height: 1.5;
-  color: var(--duda-tinta);
-}
-
-.volverAlDelPerfil {
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-  font-family: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/*
- * Lo que la empresa ofrece, encima del campo donde se escribe lo propio.
- *
- * Va en nube hundida, un escalon por debajo de la superficie del formulario: es
- * un recordatorio, no un campo. Que se distinga de un vistazo de la casilla
- * donde SI hay que escribir evita el segundo de duda de «¿esto lo relleno yo?».
- *
- * Sin margen superior: este bloque ya no lleva encabezado, asi que lo primero
- * que hay dentro se pega al borde de la seccion como en cualquier otra.
- */
-.loQueOfrecen {
-  margin: 0 0 var(--e4);
-  padding: var(--e3) var(--e4);
-  border-radius: var(--radio-menor);
-  background: var(--nube-hundida);
-}
-
-/*
- * El aviso de tratamiento de datos, justo encima del boton de enviar.
- *
- * Aqui habia una casilla y ahora es una frase: enviar la candidatura es el acto,
- * y lo que la ley pide en este punto es que se sepa QUIEN la recibe. Va pegado al
- * boton a proposito — leerlo y pulsarlo tienen que ser el mismo gesto.
- */
-.avisoDatos {
-  margin: 0 0 var(--e4);
-  padding: var(--e3) 0 0;
-  border-top: 1px solid var(--regla);
-  font-size: var(--t-menor);
-  line-height: 1.55;
-  color: var(--tinta2);
-  max-width: var(--medida);
+  .sueldo, .enlaces { grid-template-columns: minmax(0, 1fr); }
+  .zona, .elegido { grid-template-columns: auto minmax(0,1fr); padding: 14px; gap: 10px; }
+  .zona .elegir, .elegido .cambiar { grid-column: 1/-1; justify-self: start; }
+  .zona .elegir { width: 100%; }
+  .elegido { padding-bottom: 6px; }
+  .enviar, .avisoBotones > * { width: 100%; }
+  .textoRequisito { width: 100%; padding: 0 0 12px; }
+  .siNo { clear: both; }
+  .opcion { flex: 1; }
 }

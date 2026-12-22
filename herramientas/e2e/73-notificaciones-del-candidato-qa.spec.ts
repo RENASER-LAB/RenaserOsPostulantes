@@ -251,25 +251,25 @@ test.describe('Notificaciones del candidato (V92)', () => {
 
       // AC-01 · la guía sobre la campana, y ninguna tarjeta ni botón de WhatsApp en sus procesos
       await page.goto('/procesos')
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       await expect(paso1).toBeVisible()
       await expect(paso1.getByText('1 de 3')).toBeVisible()
-      await expect(paso1.getByText('Cada vez que tu proceso avanza, la campana se marca con un número.')).toBeVisible()
+      await expect(paso1.getByText('El número de la campana indica cuántos avisos te quedan por leer.')).toBeVisible()
       await expect(paso1.getByRole('button', { name: 'Siguiente' })).toBeFocused()
       await expect(page.getByRole('region', { name: /novedades por WhatsApp/i })).toHaveCount(0)
       await expect(page.locator('main button', { hasText: /Notificaciones|Escribir por WhatsApp|Dejar de recibir/ })).toHaveCount(0)
       expect(guiaVistaEn(ana.personaId)).toBeNull()
 
       await paso1.getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
-      await expect(paso2.getByText('Enciende o apaga cada canal cuando quieras.')).toBeVisible()
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
+      await expect(paso2.getByText('En los ajustes puedes activar o desactivar cada canal cuando quieras.')).toBeVisible()
       // La campana se abre debajo, con el puntito verde en la tuerca: WhatsApp por activar.
       await expect(page.locator('[role="dialog"][aria-label="Tus avisos"]')).toBeVisible()
       await expect(puntito(page)).toHaveCount(1)
       await paso2.getByRole('button', { name: 'Siguiente' }).click()
 
       const paso3 = page.getByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' })
-      await expect(paso3.getByText('Y pregúntanos tus dudas. Correo y portal ya están encendidos.')).toBeVisible()
+      await expect(paso3.getByText('Activa este canal si quieres recibir novedades y resolver dudas por WhatsApp.')).toBeVisible()
       await expect(paso3.getByText(CONSENTIMIENTO)).toBeVisible()
       await expect(paso3.getByRole('button', { name: 'Activar WhatsApp' })).toBeFocused()
 
@@ -313,7 +313,7 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await postulada(hugo, vacantes[0]!)
 
       await page.goto('/procesos')
-      await expect(page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })).toBeVisible()
+      await expect(page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(laGuia(page)).toHaveCount(0)
       // El foco vuelve a la campana.
@@ -360,7 +360,7 @@ test.describe('Notificaciones del candidato (V92)', () => {
 
       await postulada(iris, vacantes[0]!)
       await page.reload()
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       await paso1.getByRole('button', { name: 'Saltar guía' }).click()
       await expect(laGuia(page)).toHaveCount(0)
       await expect.poll(() => guiaVistaEn(iris.personaId) !== null).toBe(true)
@@ -380,10 +380,10 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await entrarAlPortalCon(page, ema.token)
       await page.goto('/procesos')
 
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       await expect(paso1.getByText('1 de 3')).toBeVisible()
       await paso1.getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       await expect(page.locator('[role="dialog"][aria-label="Tus avisos"]')).toBeVisible()
       // Encendido: la tuerca va limpia.
       await expect(puntito(page)).toHaveCount(0)
@@ -424,10 +424,10 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await entrarAlPortalCon(page, olga.token)
       await page.goto('/procesos')
 
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       await expect(paso1.getByText('1 de 3')).toBeVisible()
       await paso1.getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       // Lo ve apagado: la tuerca lleva su puntito.
       await expect(page.locator('[role="dialog"][aria-label="Tus avisos"]')).toBeVisible()
       await expect(puntito(page)).toHaveCount(1)
@@ -460,8 +460,8 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await entrarAlPortalCon(page, rita.token)
       await page.goto('/procesos')
 
-      await page.getByRole('dialog', { name: 'Aquí te avisamos de todo' }).getByRole('button', { name: 'Siguiente' }).click()
-      await page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' }).getByRole('button', { name: 'Siguiente' }).click()
+      await page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' }).getByRole('button', { name: 'Siguiente' }).click()
+      await page.getByRole('dialog', { name: 'Elige dónde recibir avisos' }).getByRole('button', { name: 'Siguiente' }).click()
       await page.getByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' }).getByRole('button', { name: 'Activar WhatsApp' }).click()
 
       await expect(laGuia(page)).toHaveCount(0)
@@ -479,11 +479,11 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await ponerLaBeta(equipo, false)
       try {
         await page.goto('/procesos')
-        const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+        const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
         await expect(paso1.getByText('1 de 2')).toBeVisible()
         await paso1.getByRole('button', { name: 'Siguiente' }).click()
 
-        const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+        const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
         await expect(paso2.getByText('2 de 2')).toBeVisible()
         await expect(paso2.getByRole('listitem')).toHaveText(['Correo', 'En el portal'])
         await expect(page.locator('[role="dialog"][aria-label="Tus avisos"]')).toBeVisible()
@@ -512,8 +512,8 @@ test.describe('Notificaciones del candidato (V92)', () => {
       page.context().on('page', () => { abrioPestana = true })
       await page.goto('/procesos')
 
-      await page.getByRole('dialog', { name: 'Aquí te avisamos de todo' }).getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      await page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' }).getByRole('button', { name: 'Siguiente' }).click()
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       // Sin número también se puede activar: puntito.
       await expect(puntito(page)).toHaveCount(1)
       await paso2.getByRole('button', { name: 'Siguiente' }).click()
@@ -549,8 +549,8 @@ test.describe('Notificaciones del candidato (V92)', () => {
       page.context().on('page', () => { abrioPestana = true })
       await page.goto('/procesos')
 
-      await page.getByRole('dialog', { name: 'Aquí te avisamos de todo' }).getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      await page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' }).getByRole('button', { name: 'Siguiente' }).click()
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       await expect(puntito(page)).toHaveCount(1)
       await paso2.getByRole('button', { name: 'Siguiente' }).click()
       await page.getByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' }).getByRole('button', { name: 'Activar WhatsApp' }).click()
@@ -576,7 +576,7 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await expect(laGuia(page)).toHaveCount(0)
 
       await page.goto('/procesos')
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       const siguiente1 = paso1.getByRole('button', { name: 'Siguiente' })
       // El foco inicial del paso 1 lo exigen «AC-01/02/03» y la 74 (hallazgo QA-06); aquí se
       // pone a mano para probar lo demás del teclado sin depender de él.
@@ -589,7 +589,7 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await expect(siguiente1).toBeFocused()
       await page.keyboard.press('Enter')
 
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       await expect(paso2.getByRole('button', { name: 'Siguiente' })).toBeFocused()
       await paso2.getByRole('button', { name: 'Atrás' }).click()
       await expect(paso1.getByRole('button', { name: 'Siguiente' })).toBeFocused()
@@ -626,21 +626,21 @@ test.describe('Notificaciones del candidato (V92)', () => {
       await expect(laGuia(page)).toHaveCount(0)
     })
 
-    test('movimiento reducido · los pasos y la ventana solo cambian de opacidad, y el foco salta sin deslizarse', async ({ page }) => {
+    test('movimiento reducido · pasos sin animación, ventana solo con opacidad y foco sin desplazamiento', async ({ page }) => {
       const juan = await cuentaCon('Juan')
       await postulada(juan, vacantes[0]!)
       await entrarAlPortalCon(page, juan.token)
       await page.goto('/procesos')
 
       // Testigo: sin la preferencia, el paso entra con desplazamiento.
-      const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+      const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
       expect(await loQueAnima(paso1.locator('h2').locator('xpath=..'))).toContain('transform')
 
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await paso1.getByRole('button', { name: 'Siguiente' }).click()
-      const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
       await expect(paso2.getByRole('button', { name: 'Siguiente' })).toBeFocused()
-      expect(await loQueAnima(paso2.locator('h2').locator('xpath=..'))).toEqual(['opacity'])
+      expect(await loQueAnima(paso2.locator('h2').locator('xpath=..'))).toEqual([])
       await expect(laGuia(page)).toHaveAttribute('data-colocada', '')
       const foco = laGuia(page).locator('div[aria-hidden="true"]').first()
       // `transition: none` (o la regla global de 0,01 ms): nada que se vea deslizarse.
@@ -655,7 +655,7 @@ test.describe('Notificaciones del candidato (V92)', () => {
     })
   })
 
-  test('la tuerca · en escritorio el panel mide 22rem y la tuerca va junto a «Marcar todos como leídos»; «Mis procesos» ya no tiene botón, línea ni mensaje', async ({ page }) => {
+  test('la tuerca · en escritorio el panel mide 380 px y la tuerca va junto a «Marcar todos como leídos»; «Mis procesos» ya no tiene botón, línea ni mensaje', async ({ page }) => {
     const kira = await cuentaCon('Kira')
     const postulacion = await postulada(kira, vacantes[0]!)
     const organizacion = Number(uno(`select organizacion_id as o from vacante where id = ${vacantes[0]!}`).o)
@@ -674,9 +674,8 @@ test.describe('Notificaciones del candidato (V92)', () => {
     await expect(page.getByText('Recibe tus avisos por WhatsApp')).toHaveCount(0)
 
     const panel = await abrirLaCampana(page)
-    // 22rem con el tamaño de letra raíz del portal, una vez terminada la entrada (escala 0,95 → 1).
-    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
-    await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(Math.round(22 * rem))
+    // El panel de Despegue, al terminar su animación de entrada.
+    await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(380)
     const caja = await panel.boundingBox()
     const marcar = await panel.getByRole('button', { name: 'Marcar todos como leídos' }).boundingBox()
     const laTuerca = await tuerca(page).boundingBox()

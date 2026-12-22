@@ -304,10 +304,18 @@ const eventosV2Para = (postulaciones: number[]): number =>
  */
 async function vacanteSencilla(titulo: string, ubicacion: string | null, lugar: { areaId: number; puestoId: number }): Promise<number> {
   const id = await crearVacante(equipo, titulo, lugar, undefined, MARCA)
+  await configurarRecorridoCompleto(id)
   sql(`update vacante set estado = 'PUBLICADA', publicada_en = now(), aplica_evaluacion = false,
                           ubicacion = ${literal(ubicacion)}
         where id = ${id};`)
   return id
+}
+
+// Los casos de consulta y avisos recorren las cinco etapas, incluidas las opcionales.
+async function configurarRecorridoCompleto(id: number) {
+  await exigir(`/panel/vacantes/${id}/etapas`, equipo, 'PUT', {
+    etapas: ['PERFIL_INTEGRAL', 'PRUEBA_PUESTO', 'SIMULACION', 'VALIDACION', 'DECISION'],
+  })
 }
 
 // ---------------------------------------------------------------- las pruebas
@@ -323,6 +331,7 @@ test.describe('El contexto y los resultados por WhatsApp (v2), haciendo de bot c
     // La vacante principal, como la publica el equipo: preguntas, prueba cronometrada de 90
     // minutos con su fecha límite y publicación. Su ficha pública se rellena aparte.
     principal = await crearVacante(equipo, PRINCIPAL, lugar, undefined, MARCA)
+    await configurarRecorridoCompleto(principal)
     await escribirBorrador(equipo, principal, [
       {
         nombre: 'General',
@@ -509,7 +518,7 @@ test.describe('El contexto y los resultados por WhatsApp (v2), haciendo de bot c
     expect(c.accion).toMatchObject({
       tipo: 'EVALUACION_INICIAL', estado: 'HABILITADA', modalidad: 'PLAZO_ABIERTO', duracionMinutos: null,
       plazoDias: null, iniciadaEn: null, zonaHoraria: 'America/Lima',
-      instrucciones: 'Tus respuestas se guardan solas. Puedes salir y volver donde lo dejaste.',
+      instrucciones: 'Entra en el portal, abre «Mis procesos» y responde tu evaluación.',
     })
     expect(ms(c.accion.empezarAntesDe)).toBe(vence)
     expect(ms(c.accion.entregarAntesDe)).toBe(vence)
@@ -595,7 +604,7 @@ test.describe('El contexto y los resultados por WhatsApp (v2), haciendo de bot c
     expect(c.accion).toMatchObject({
       tipo: 'PRUEBA_PUESTO', estado: 'HABILITADA', modalidad: 'CRONOMETRADA', duracionMinutos: 90, plazoDias: null,
       iniciadaEn: null, entregarAntesDe: null, zonaHoraria: 'America/Lima',
-      instrucciones: 'El cronómetro empieza cuando confirmes, y no se detiene al cerrar la página.',
+      instrucciones: 'Entra en el portal, abre «Mis procesos» y empieza la prueba cuando tengas el tiempo libre que pide.',
     })
     expect(ms(c.accion.empezarAntesDe)).toBe(empezar)
     expect(c.accion.ingreso).toContain('Inicia sesión en el portal con tu correo y contraseña')
@@ -766,7 +775,7 @@ test.describe('El contexto y los resultados por WhatsApp (v2), haciendo de bot c
     const porElegir = await detalleOk(paula, dePaula.simulacion.ref)
     expect(porElegir.accion).toMatchObject({ tipo: 'SIMULACION', estado: 'HABILITADA', modalidad: null, duracionMinutos: null,
       plazoDias: null, empezarAntesDe: null, iniciadaEn: null, entregarAntesDe: null,
-      instrucciones: 'Elige una de las fechas disponibles. La sesión es grupal y dura dos horas.' })
+      instrucciones: 'Entra en el portal, abre «Mis procesos» y elige una de las fechas disponibles.' })
     enlaceDelContrato(porElegir.accion.enlace)
   })
 

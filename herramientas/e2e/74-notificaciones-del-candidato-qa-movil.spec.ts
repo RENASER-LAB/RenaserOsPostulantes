@@ -190,7 +190,7 @@ test.describe('la guía en el teléfono', () => {
     await entrarAlPortalCon(page, token)
     await page.goto('/procesos')
 
-    const paso1 = page.getByRole('dialog', { name: 'Aquí te avisamos de todo' })
+    const paso1 = page.getByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
     const burbuja = paso1.locator('h2').locator('xpath=ancestor::div[2]')
     await expect(paso1.getByRole('button', { name: 'Siguiente' })).toBeFocused()
     const arriba = await burbuja.boundingBox()
@@ -200,7 +200,7 @@ test.describe('la guía en el teléfono', () => {
     expect(arriba!.y).toBeGreaterThanOrEqual(cabecera!.y + cabecera!.height - 1)
 
     await paso1.getByRole('button', { name: 'Siguiente' }).click()
-    const paso2 = page.getByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+    const paso2 = page.getByRole('dialog', { name: 'Elige dónde recibir avisos' })
     await expect(paso2.getByRole('button', { name: 'Siguiente' })).toBeFocused()
     const hoja = page.locator('[role="dialog"][aria-label="Tus avisos"]')
     await expect(hoja).toBeVisible()

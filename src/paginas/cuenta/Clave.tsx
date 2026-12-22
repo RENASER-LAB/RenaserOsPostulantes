@@ -15,42 +15,37 @@
  * El formulario y su «enviado» son los mismos del panel: `ui/recuperacion`.
  */
 
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { pedirRecuperacion } from '@/api/portal'
 import { rutas } from '@/rutas'
 import { PedirEnlace } from '@/ui/recuperacion/PedirEnlace'
-import estilos from './Cuenta.module.css'
+import { IconoFlechaDerecha } from '@/ui/Iconos'
+import estilos from '@/ui/acceso/Acceso.module.css'
 
 const CORREO = 'talento@renaser.pe'
 
 export function Clave() {
-  /*
-   * Una tarjeta centrada, como `/ingresar`, desde el 25/09/2026. Era una columna
-   * con un titular de dos lineas a 60 px y se podia desplazar en un portatil de
-   * 768 px de alto. La vuelta a entrar, el formulario, la linea de talento y la
-   * de crear cuenta van TODAS dentro: fuera se leian como de otra pantalla.
-   */
+  const [params] = useSearchParams()
+  const vacante = params.get('vacante') || undefined
   return (
-    <div className={estilos.paginaEntrar}>
-      <div className={estilos.tarjetaEntrar}>
-        <Link className={estilos.volver} to={rutas.ingresar()}>
-          ← Volver a entrar
+    <div>
+      <div className={estilos.tarjeta}>
+        <Link className={estilos.volver} to={rutas.ingresar(vacante)}>
+          <IconoFlechaDerecha tamano={17} /> Volver a entrar
         </Link>
-
         <PedirEnlace
           pedir={pedirRecuperacion}
-          titulo="Te ayudamos a entrar."
-          bajada="Escribe el correo con el que creaste tu cuenta y te enviamos un enlace para elegir una contraseña nueva. Tu proceso sigue igual: no pierdes nada de lo que ya respondiste."
+          titulo={<>Recupera <span className={estilos.acento}>tu acceso</span></>}
+          bajada="Escribe el correo de tu cuenta para recibir un enlace y elegir una contraseña nueva."
           alternativa={
-            <p className={estilos.aparteEnTarjeta}>
+            <p className={estilos.ayuda}>
               ¿No te llega? Escríbenos a{' '}
               <a href={`mailto:${CORREO}?subject=No%20puedo%20entrar%20al%20portal`}>{CORREO}</a>
             </p>
           }
         />
-
-        <p className={estilos.pieEnTarjeta}>
-          ¿Todavía no tienes cuenta? <Link to={rutas.registro()}>Créala aquí</Link>.
+        <p className={estilos.pie}>
+          ¿Aún no tienes cuenta? <Link to={rutas.registro(vacante)}>Crear cuenta</Link>
         </p>
       </div>
     </div>

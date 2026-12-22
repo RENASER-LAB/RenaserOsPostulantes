@@ -193,6 +193,15 @@ beforeEach(() => {
 // ---------- Las pruebas ----------
 
 describe('la evaluacion no pierde respuestas', () => {
+  it('al empezar enfoca la primera pregunta y mantiene el foco durante la escritura', async () => {
+    await empezar()
+    expect(document.activeElement).toBe(enLaTarjeta().getByRole('heading', { level: 1 }))
+    const texto = screen.getByLabelText('Tu respuesta')
+    texto.focus()
+    responder('Respuesta en curso')
+    expect(document.activeElement).toBe(texto)
+  })
+
   it('manda lo escrito al cambiar de pregunta, sin esperar al temporizador', async () => {
     await empezar()
 

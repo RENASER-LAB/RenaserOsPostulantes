@@ -408,7 +408,7 @@ test.describe('QA · los informes por etapa con datos sembrados', () => {
     for (const [quien, etapa] of [[e.carla, 'cv'], [e.maria, 'cv'], [e.maria, 'evaluacion']] as const) {
       await page.goto(`/admin/vacantes/${e.vacante}/informes?postulante=${quien.postulacion}&etapa=${etapa}`)
       await expect(page.getByRole('heading', { level: 2, name: quien.nombre })).toBeVisible()
-      await page.getByRole('link', { name: /Abrir la ficha para ajustar/ }).click()
+      await page.getByRole('link', { name: /^Abrir la ficha para .*ajustar notas/ }).click()
       await expect(page).toHaveURL(new RegExp(`etapa=PERFIL_INTEGRAL&postulante=${quien.postulacion}`))
       const ficha = page.locator(`#ficha-${quien.postulacion}`)
       await expect(ficha, `${quien.nombre} desde «${etapa}»`).toBeVisible({ timeout: 20_000 })
@@ -418,7 +418,7 @@ test.describe('QA · los informes por etapa con datos sembrados', () => {
 
   test('Visor · «Abrir ficha» deja a la vista el comienzo de la ficha, con su barra de informes, en escritorio y a 390 px', async ({ page }) => {
     await entrarAlPanelCon(page, equipo)
-    for (const [ancho, alto, enlace] of [[1440, 900, /Abrir la ficha para ajustar/], [390, 844, /✎ Abrir ficha/]] as const) {
+    for (const [ancho, alto, enlace] of [[1440, 900, /^Abrir la ficha para .*ajustar notas/], [390, 844, /✎ Abrir ficha/]] as const) {
       await page.setViewportSize({ width: ancho, height: alto })
       for (const quien of [e.carla, e.maria]) {
         await page.goto(`/admin/vacantes/${e.vacante}/informes?postulante=${quien.postulacion}&etapa=cv`)

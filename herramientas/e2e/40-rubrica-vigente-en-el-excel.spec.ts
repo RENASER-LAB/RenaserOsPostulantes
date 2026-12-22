@@ -140,19 +140,22 @@ test('AC-09 · el panel sigue igual: el JSON no trae campos nuevos y la tabla si
   expect(campos.sort()).toEqual(['calificados', 'conPasadaFina', 'enCurso', 'fallidos', 'filas', 'nivelPuesto',
     'puedeMoverPostulacion', 'puedeVerPretension', 'puesto', 'total', 'vacante', 'vacanteId',
     // `puedeVerResenas` lo añade a propósito la spec de reseñas de empresas (V63).
-    'vacanteMuestraSueldo', 'puedeVerResenas'].sort())
+    'vacanteMuestraSueldo', 'puedeVerResenas',
+    // La búsqueda en el CV también se configura desde el ranking.
+    'queBuscarEnElCv', 'pesoQueBuscarEnElCv', 'puedeVolverABuscar'].sort())
   const nombresDe = (id: number) => filas.find((f) => f.postulacionId === id)!.notasCriterio.map((n) => n.criterio)
   expect(nombresDe(terreno.bruno.postulacionId)).toEqual(DEMO.map(([, n]) => n))
   expect(nombresDe(terreno.ana.postulacionId)).toEqual(ADMINISTRADOR.map(([, n]) => n))
 
   await abrirLaPrueba(page, terreno.mezclada)
-  const antes = await page.locator('table thead th').count()
+  const columnas = page.getByRole('tabpanel').locator('table thead th')
+  const antes = await columnas.count()
   // Desde la V63 el resumen puede decir «Columnas 1 oculta» (Reseñas arranca apagada).
   await page.locator('summary').filter({ hasText: /^Columnas/ }).click()
   // Fuera de alcance a propósito: la tabla junta las de las filas, 7 de A y 4 de B.
   await expect(page.getByText(`${DE_A.length + DE_B.length} columnas más, una por criterio`)).toBeVisible()
   await page.getByRole('checkbox', { name: 'Ver los criterios en la tabla' }).check()
-  await expect(page.locator('table thead th')).toHaveCount(antes + DE_A.length + DE_B.length)
+  await expect(columnas).toHaveCount(antes + DE_A.length + DE_B.length)
 })
 
 test('AC-04 · AC-08 · con una sola versión y en el perfil integral, columnas y celdas son las de juntar las filas, como antes', async () => {

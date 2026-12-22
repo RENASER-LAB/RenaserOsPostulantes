@@ -74,6 +74,7 @@ function pintar() {
       <MemoryRouter initialEntries={[`/procesos/${UUID}/prueba-tecnica`]}>
         <Routes>
           <Route path="/procesos/:uuid/prueba-tecnica" element={<CuestionarioTecnico />} />
+          <Route path="/procesos/:uuid" element={<p>Mi proceso</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -133,6 +134,18 @@ describe('antes de empezar', () => {
 })
 
 describe('respondiendo', () => {
+  it('el progreso cuenta respuestas guardadas y el foco sigue el cambio de pregunta', async () => {
+    pintar()
+    const progreso = await screen.findByRole('progressbar', { name: 'Respuestas guardadas' })
+    expect(progreso.getAttribute('max')).toBe('2')
+    expect(progreso.getAttribute('value')).toBe('0')
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Tres cajas' } })
+    fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
+    expect(document.activeElement).toBe(screen.getByText(/\(102\)/))
+    await waitFor(() => expect(progreso.getAttribute('value')).toBe('1'))
+    expect(screen.getByText(/1 respondida$/)).toBeTruthy()
+  })
+
   it('lo escrito no se da por guardado hasta que el servidor lo confirma', async () => {
     vi.useFakeTimers()
     let soltar: () => void = () => {}
@@ -276,6 +289,7 @@ describe('entregar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sí, entregar' }))
     await waitFor(() => expect(entregar).toHaveBeenCalledWith(UUID))
+    expect(await screen.findByText('Mi proceso')).toBeTruthy()
   })
 
   it('ya entregado no se puede tocar', async () => {

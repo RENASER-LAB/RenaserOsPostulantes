@@ -152,6 +152,7 @@ test.describe('La descarga del Excel', () => {
         medio, que es exactamente el cambio que este archivo existe para vigilar.
       */
       const titulos = await page
+        .getByRole('tabpanel')
         .locator('table thead th')
         .evaluateAll((ths) => ths.map((th) => th.textContent!.trim()))
       const iNumeroEnPantalla = titulos.findIndex((c) => c === '#')

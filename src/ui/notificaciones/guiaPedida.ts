@@ -41,6 +41,11 @@ export function pedirLaGuia() {
   if (estado === 'sin-pedir') cambiar('pedida')
 }
 
+/** La persona la vuelve a abrir desde la campana, aunque ya la haya visto. */
+export function repetirLaGuia() {
+  cambiar('pedida')
+}
+
 /** La guía terminó (o se saltó): no vuelve en esta visita. */
 export function guiaHecha() {
   cambiar('hecha')
@@ -66,14 +71,15 @@ export function useGuiaPedida(): boolean {
  * lo que traiga después una ventana o un interruptor (que devuelven el estado entero) no la
  * vuelve a sacar.
  */
-export function usePedirLaGuiaAlEntrar(hayPostulaciones: boolean) {
+export function usePedirLaGuiaAlEntrar(hayPostulaciones: boolean, ofrecer = false) {
   const consulta = useNotificaciones(hayPostulaciones)
   const decidido = useRef(false)
   const datos = consulta.data
   useEffect(() => {
-    if (decidido.current || !hayPostulaciones || !datos) return
+    if (ofrecer || decidido.current || !hayPostulaciones || !datos) return
     decidido.current = true
     // `=== false` y no `!`: contra un backend sin la V93 el campo falta, y entonces no sale.
     if (datos.guiaVista === false) pedirLaGuia()
-  }, [hayPostulaciones, datos])
+  }, [hayPostulaciones, datos, ofrecer])
+  return ofrecer && hayPostulaciones && datos?.guiaVista === false
 }

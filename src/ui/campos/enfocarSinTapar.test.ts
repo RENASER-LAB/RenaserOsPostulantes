@@ -145,6 +145,20 @@ describe('enfocarSinTapar', () => {
     expect(rodar).toHaveBeenCalledWith(0, 1100)
   })
 
+  it('deja el error a la vista cuando solo lo tapa el pie fijo del formulario', () => {
+    const de = montar(CABECERA_DEL_PORTAL + UN_CAMPO)
+    de('form').insertAdjacentHTML('beforeend', '<div data-pegada-abajo style="position: sticky; bottom: 0px">Guardar</div>')
+    caja(de('header'), 0, 84)
+    caja(de('label'), 690, 20)
+    caja(de('input'), 720, 44)
+    caja(de('#ciudad-error'), 770, 24)
+    caja(de('[data-pegada-abajo]'), 768, 76)
+
+    enfocarPrimerCampoConError()
+
+    expect(rodar).toHaveBeenCalledWith(0, 590)
+  })
+
   it('una cabecera que no va pegada no reserva nada: al rodar se va con la página', () => {
     const de = montar(`<header data-pegada-arriba="">Suelta</header>` + UN_CAMPO)
     caja(de('header'), 0, 84)

@@ -18,6 +18,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -322,8 +323,39 @@ export function Seccion({
   fallo,
   children,
 }: PropsSeccion) {
+  const seccion = useRef<HTMLElement>(null);
+  const editor = useRef<HTMLFormElement | null>(null);
+  const origen = useRef<HTMLButtonElement | null>(null);
+
+  // En las listas largas el formulario puede abrirse varias pantallas más abajo.
+  // Solo tomamos el foco cuando cambia de fila, nunca mientras se escribe.
+  useLayoutEffect(() => {
+    const actual = seccion.current?.querySelector("form") ?? null;
+    if (actual === editor.current) return;
+    editor.current = actual;
+    if (actual) {
+      actual.focus({ preventScroll: true });
+      actual.scrollIntoView({ block: "start", behavior: "instant" });
+    } else {
+      const boton = origen.current;
+      // «Añadir» se desmonta mientras se edita y vuelve con la misma etiqueta.
+      const destino = boton?.isConnected ? boton : Array.from(
+        seccion.current?.querySelectorAll("button") ?? [],
+      ).find((b) => b.textContent === boton?.textContent);
+      destino?.focus();
+    }
+  });
+
   return (
-    <section className={estilos.seccion} id={anclaDe(titulo)}>
+    <section
+      className={estilos.seccion}
+      id={anclaDe(titulo)}
+      ref={seccion}
+      onClickCapture={(evento) => {
+        const boton = (evento.target as Element).closest("button");
+        if (boton && !boton.form) origen.current = boton;
+      }}
+    >
       <div className={estilos.tituloSeccion}>
         <h2>{titulo}</h2>
         {cuantosSinConfirmar > 0 && (
@@ -514,7 +546,10 @@ export function useEmpleos() {
 
   const formulario =
         editando !== null ? (
-          <form className={estilos.formulario} onSubmit={enviar} noValidate>
+          <form key={editando} className={estilos.formulario} tabIndex={-1}
+            aria-label={editando === "nueva" ? "Añadir empleo" : "Editar empleo"}
+            onSubmit={enviar} noValidate>
+            <h3>{editando === "nueva" ? "Añadir empleo" : "Editar empleo"}</h3>
             <div className={estilos.pareja}>
               <Campo
                 etiqueta="Puesto"
@@ -575,9 +610,8 @@ export function useEmpleos() {
                 type="button"
                 onClick={cerrar}
                 disabled={ocupado}
-                data-rotulo="Dejarlo"
               >
-                Dejarlo
+                Cancelar
               </button>
             </div>
           </form>
@@ -710,7 +744,10 @@ export function useEstudios({ niveles }: { niveles: OpcionCatalogo[] }) {
 
   const formulario =
         editando !== null ? (
-          <form className={estilos.formulario} onSubmit={enviar} noValidate>
+          <form key={editando} className={estilos.formulario} tabIndex={-1}
+            aria-label={editando === "nueva" ? "Añadir estudios" : "Editar estudios"}
+            onSubmit={enviar} noValidate>
+            <h3>{editando === "nueva" ? "Añadir estudios" : "Editar estudios"}</h3>
             <div className={estilos.pareja}>
               <Campo
                 etiqueta="Qué estudiaste"
@@ -792,9 +829,8 @@ export function useEstudios({ niveles }: { niveles: OpcionCatalogo[] }) {
                 type="button"
                 onClick={cerrar}
                 disabled={ocupado}
-                data-rotulo="Dejarlo"
               >
-                Dejarlo
+                Cancelar
               </button>
             </div>
           </form>
@@ -872,7 +908,7 @@ export function Certificaciones({ filas }: { filas: CertificacionPerfil[] }) {
   return (
     <Seccion
       titulo="Certificaciones"
-      explicacion="Certificados, colegiaturas y cursos con constancia. Si alguno caduca, pon la fecha: te avisamos aquí antes de que te pille."
+      explicacion="Certificados, colegiaturas y cursos con constancia. Incluye la fecha de vencimiento si corresponde."
       cuantosSinConfirmar={
         filas.filter((f) => f.origen === "CURRICULUM" && !f.confirmado).length
       }
@@ -1066,7 +1102,10 @@ export function Idiomas({
       )}
 
       {editando !== null ? (
-        <form className={estilos.formulario} onSubmit={enviar} noValidate>
+        <form key={editando} className={estilos.formulario} tabIndex={-1}
+            aria-label={editando === "nueva" ? "Añadir idioma" : "Editar idioma"}
+            onSubmit={enviar} noValidate>
+            <h3>{editando === "nueva" ? "Añadir idioma" : "Editar idioma"}</h3>
           <Campo
             etiqueta="Idioma"
             maxLength={100}
@@ -1112,9 +1151,8 @@ export function Idiomas({
               type="button"
               onClick={cerrar}
               disabled={ocupado}
-              data-rotulo="Dejarlo"
             >
-              Dejarlo
+              Cancelar
             </button>
           </div>
         </form>
@@ -1217,7 +1255,10 @@ export function useCertificados() {
 
   const formulario =
         editando !== null ? (
-          <form className={estilos.formulario} onSubmit={enviar} noValidate>
+          <form key={editando} className={estilos.formulario} tabIndex={-1}
+            aria-label={editando === "nueva" ? "Añadir certificación" : "Editar certificación"}
+            onSubmit={enviar} noValidate>
+            <h3>{editando === "nueva" ? "Añadir certificación" : "Editar certificación"}</h3>
             <div className={estilos.pareja}>
               <Campo
                 etiqueta="Nombre"
@@ -1269,9 +1310,8 @@ export function useCertificados() {
                 type="button"
                 onClick={cerrar}
                 disabled={ocupado}
-                data-rotulo="Dejarlo"
               >
-                Dejarlo
+                Cancelar
               </button>
             </div>
           </form>
@@ -1535,6 +1575,8 @@ export function Enlaces({ filas }: { filas: EnlacePerfil[] }) {
 
       {anadiendo ? (
         <form
+          tabIndex={-1}
+          aria-label="Añadir enlace"
           className={estilos.formulario}
           onSubmit={(e) => {
             e.preventDefault();
@@ -1548,6 +1590,7 @@ export function Enlaces({ filas }: { filas: EnlacePerfil[] }) {
           }}
           noValidate
         >
+          <h3>Añadir enlace</h3>
           <div className={estilos.campoSuelto}>
             <label className={estilos.etiqueta} htmlFor="tipo-enlace">
               Qué es
@@ -1593,9 +1636,8 @@ export function Enlaces({ filas }: { filas: EnlacePerfil[] }) {
               type="button"
               onClick={cerrar}
               disabled={ocupado}
-              data-rotulo="Dejarlo"
             >
-              Dejarlo
+              Cancelar
             </button>
           </div>
         </form>

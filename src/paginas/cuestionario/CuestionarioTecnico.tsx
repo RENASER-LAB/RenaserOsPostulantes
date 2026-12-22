@@ -24,7 +24,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   entregarCuestionarioTecnico,
@@ -38,8 +38,11 @@ import { rutas } from '@/rutas'
 import { useAviso } from '@/ui/Avisos'
 import { Cronometro } from '@/ui/Cronometro'
 import { Cargando, Fallo, VacanteRetirada } from '@/ui/Mensajes'
+import { IconoFlechaDerecha, IconoReloj } from '@/ui/Iconos'
 import { Modal } from '@/ui/Modal'
 import { useColaDeRespuestas } from '../evaluacion/useColaDeRespuestas'
+import { useInicioDeEtapa } from '../unaPorPantalla/useInicioDeEtapa'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './CuestionarioTecnico.module.css'
 import { useRotuloDeEtapa } from '@/paginas/procesos/useRotuloDeEtapa'
 
@@ -165,6 +168,15 @@ export function CuestionarioTecnico() {
     uuid === '' ? undefined : `renaser_tecnica_pendiente_${uuid}`,
   )
 
+  const titulo = useRef<HTMLHeadingElement>(null)
+  const enunciado = useRef<HTMLParagraphElement>(null)
+  useInicioDeEtapa(consulta.data?.estado === 'EN_CURSO', titulo)
+  useEffect(() => {
+    if (!enunciado.current) return
+    enunciado.current.focus({ preventScroll: true })
+    titulo.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [indice])
+
   const inicio = useMutation({
     mutationFn: () => iniciarCuestionarioTecnico(uuid),
     onSuccess: async () => {
@@ -276,7 +288,12 @@ export function CuestionarioTecnico() {
   if (entregado) {
     return (
       <div className={estilos.pagina}>
-        <h1 className={estilos.titulo}>Ya entregaste tu prueba técnica</h1>
+        <Horizonte variante="paso" escena="tecnica">
+          <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+            ← Volver a mi proceso
+          </Link>
+          <h1 className={estilos.titulo}>Ya entregaste tu prueba técnica</h1>
+        </Horizonte>
         <p className={estilos.texto}>
           La está revisando el equipo. Te avisamos en cuanto haya novedades.
         </p>
@@ -287,34 +304,44 @@ export function CuestionarioTecnico() {
   if (sinEmpezar) {
     return (
       <div className={estilos.pagina}>
-        <h1 className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
-        <p className={estilos.texto}>
-          Son {cuestionario.total} preguntas sobre este puesto y esta empresa. Se responden
-          escribiendo: no hay que subir ningún archivo. Cuéntalo con casos que hayas vivido,
-          con las cifras y los nombres que recuerdes — eso es lo que se lee.
-        </p>
-        {cuestionario.minutosObjetivo !== null && (
-          <p className={estilos.aviso} role="status">
-            Tendrás <b>{cuestionario.minutosObjetivo} minutos</b> desde que empieces. El reloj
-            no se detiene al cerrar la página, así que empieza cuando tengas ese rato.
+        <Horizonte variante="paso" escena="tecnica">
+          <Link className={estilos.volver} to={rutas.proceso(uuid)}>
+            ← Volver a mi proceso
+          </Link>
+          <h1 className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
+        </Horizonte>
+        <div className={estilos.introduccion}>
+          <p className={estilos.texto}>
+            {cuestionario.total === 1 ? 'Es una pregunta' : `Son ${cuestionario.total} preguntas`} sobre
+            el puesto. Responde con ejemplos de tu experiencia. No hay que subir ningún archivo.
           </p>
-        )}
-        <p className={estilos.texto}>
-          Lo que escribas se guarda solo, y puedes volver atrás y corregir hasta que entregues.
-        </p>
-        {error && (
-          <p className={estilos.error} role="alert">
-            {error}
+          {cuestionario.minutosObjetivo !== null && (
+            <p className={estilos.aviso} role="status">
+              <IconoReloj tamano={22} />
+              <span>
+                Tendrás <b>{cuestionario.minutosObjetivo} minutos</b> desde que empieces.
+                El reloj sigue corriendo aunque cierres la página.
+              </span>
+            </p>
+          )}
+          <p className={estilos.texto}>
+            Tus respuestas se guardan automáticamente y puedes corregirlas antes de entregar.
           </p>
-        )}
-        <button
-          className={estilos.empezar}
-          type="button"
-          onClick={() => inicio.mutate()}
-          disabled={inicio.isPending}
-        >
-          {inicio.isPending ? 'Abriendo…' : 'Empezar la prueba'}
-        </button>
+          {error && (
+            <p className={estilos.error} role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            className={estilos.empezar}
+            type="button"
+            onClick={() => inicio.mutate()}
+            disabled={inicio.isPending}
+          >
+            {inicio.isPending ? 'Abriendo…' : 'Empezar la prueba'}
+            <IconoFlechaDerecha tamano={18} />
+          </button>
+        </div>
       </div>
     )
   }
@@ -323,9 +350,9 @@ export function CuestionarioTecnico() {
     <div className={estilos.pagina}>
       <header className={estilos.cabecera}>
         <div>
-          <h1 className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
+          <h1 ref={titulo} tabIndex={-1} className={estilos.titulo} data-seccion={rotulo}>Tu prueba técnica</h1>
           <p className={estilos.avance} role="status">
-            Pregunta {indice + 1} de {cuestionario.total} · {respondidas} respondidas
+            Pregunta {indice + 1} de {cuestionario.total} · {respondidas === 1 ? '1 respondida' : `${respondidas} respondidas`}
           </p>
         </div>
         {cuestionario.venceEn !== null && (
@@ -341,14 +368,23 @@ export function CuestionarioTecnico() {
             }}
           />
         )}
+        {cuestionario.total > 0 && (
+          <progress
+            className={estilos.progreso}
+            aria-label="Respuestas guardadas"
+            max={cuestionario.total}
+            value={respondidas}
+          />
+        )}
       </header>
 
       {pregunta && (
         <section className={estilos.pregunta}>
-          <p className={estilos.enunciado}>{pregunta.enunciado}</p>
+          <p ref={enunciado} tabIndex={-1} className={estilos.enunciado}>{pregunta.enunciado}</p>
           <label className={estilos.campo}>
             <span className={estilos.etiqueta}>Tu respuesta</span>
             <textarea
+              aria-describedby="estado-respuesta"
               className={estilos.area}
               value={
                 borrador.preguntaId === pregunta.id
@@ -361,7 +397,7 @@ export function CuestionarioTecnico() {
               placeholder="Cuenta un caso concreto: qué pasó, qué hiciste tú, con qué cifras."
             />
           </label>
-          <p className={estilos.pista}>
+          <p className={estilos.pista} role="status" id="estado-respuesta">
             {cola.atascadas.includes(pregunta.id)
               ? 'No se pudo guardar. Revisa tu conexión y vuelve a escribirla.'
               : cola.sinConfirmar.some((p) => p.id === pregunta.id)
@@ -373,7 +409,7 @@ export function CuestionarioTecnico() {
         </section>
       )}
 
-      <nav className={estilos.pasos}>
+      <nav className={estilos.pasos} aria-label="Preguntas">
         <button
           className={estilos.secundario}
           type="button"
@@ -384,7 +420,7 @@ export function CuestionarioTecnico() {
           ← Anterior
         </button>
         <button
-          className={estilos.secundario}
+          className={estilos.siguiente}
           type="button"
           onClick={() => irA(indice + 1)}
           disabled={indice >= preguntas.length - 1}
@@ -414,12 +450,13 @@ export function CuestionarioTecnico() {
           type="button"
           onClick={() => setConfirmarEntrega(true)}
           disabled={faltan > 0 || entrega.isPending}
+          aria-describedby={faltan > 0 ? 'preguntas-pendientes' : undefined}
           data-rotulo="Entregar"
         >
           Entregar
         </button>
         {faltan > 0 && (
-          <span className={estilos.pista}>
+          <span className={estilos.pista} id="preguntas-pendientes">
             {faltan === 1
               ? 'Falta 1 pregunta por responder.'
               : `Faltan ${faltan} preguntas por responder.`}

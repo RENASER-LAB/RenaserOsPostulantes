@@ -51,6 +51,8 @@ import { rutas } from '@/rutas'
 import { Campo, Consentimiento, Seleccion } from '@/ui/campos/Campo'
 import { CampoCelular } from '@/ui/campos/CampoCelular'
 import { enfocarPrimerCampoConError } from '@/ui/campos/enfocarSinTapar'
+import { IconoCandado, IconoFlechaDerecha, IconoPersonas, IconoVisto, IconoDocumento } from '@/ui/Iconos'
+import { Horizonte } from '@/paginas/vacantes/Horizonte'
 import estilos from './Cuenta.module.css'
 
 const Datos = z
@@ -59,6 +61,7 @@ const Datos = z
     apellidos: z.string().trim().min(1, 'Escribe tus apellidos.'),
     correo: z
       .string()
+      .trim()
       .min(1, 'Escribe tu correo.')
       .email('Esto no parece un correo. Revisa que tenga arroba y dominio.'),
     // El celular (WhatsApp), obligatorio desde la V73. La misma regla que el backend
@@ -145,6 +148,8 @@ export function Registro() {
   const [fallo, setFallo] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const cuantosFaltan = Object.keys(errores).length
+  const coinciden = valores.repetir !== '' && valores.repetir === valores.contrasena
+    && Datos.shape.contrasena.safeParse(valores.contrasena).success
 
   /*
     El catálogo de provincias, público como los textos legales: quien está
@@ -172,18 +177,21 @@ export function Registro() {
   function cambiar<C extends keyof typeof VACIO>(campo: C, valor: (typeof VACIO)[C]) {
     setValores((v) => ({ ...v, [campo]: valor }))
     setErrores((e) => {
-      if (e[campo] === undefined) return e
+      const repetidaCorregida = campo === 'contrasena' && valor === valores.repetir && valor !== '' && e.repetir
+      if (e[campo] === undefined && !repetidaCorregida) return e
       const quedan = { ...e }
       // Se borra la clave, no se pone en `undefined`: el resumen de arriba cuenta
       // las claves del objeto, y una clave vacia seguiria sumando un dato que ya
       // no falta.
       delete quedan[campo]
+      if (repetidaCorregida) delete quedan.repetir
       return quedan
     })
   }
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
+    if (enviando) return
     setFallo(null)
 
     const revision = Datos.safeParse(valores)
@@ -244,27 +252,16 @@ export function Registro() {
 
   return (
     <div className={estilos.paginaAncha}>
-      {vacante && (
-        <Link className={estilos.volver} to={rutas.vacante(vacante)}>
-          ← Volver al puesto
-        </Link>
-      )}
-
-      <h1 className={estilos.titular} data-seccion="Cuenta / Registro">Crea tu cuenta.</h1>
-      {/*
-        Solo cuando se viene de una vacante: ahi la frase hace un trabajo —dice
-        que la postulacion no se pierde por crear la cuenta en medio—. Llegando
-        por tu cuenta no habia nada que contar, y un parrafo de relleno bajo el
-        titulo solo aleja el primer campo.
-      */}
-      {vacante && (
-        <p className={estilos.bajada}>
-          Al terminar seguimos con tu postulación, justo donde la dejaste.
-        </p>
-      )}
-
-      <form className={estilos.formulario} onSubmit={enviar} noValidate>
-        {/* Cuantos faltan, antes de que empiece a buscarlos por su cuenta. */}
+      <Horizonte escena="registro" variante="paso">
+        {vacante && (
+          <Link className={estilos.volver} to={rutas.vacante(vacante)}>
+            ← Volver al puesto
+          </Link>
+        )}
+        <h1>Crea <span className={estilos.acento}>tu cuenta</span></h1>
+        {vacante && <p>Al terminar, vuelves a tu postulación.</p>}
+      </Horizonte>
+      <form className={estilos.formulario} onSubmit={enviar} noValidate aria-busy={enviando}>
         <p aria-live="polite" className={cuantosFaltan > 0 ? estilos.resumenErrores : estilos.oculto}>
           {cuantosFaltan > 0 &&
             (cuantosFaltan === 1
@@ -272,182 +269,147 @@ export function Registro() {
               : `Faltan ${cuantosFaltan} datos por revisar. Te los marcamos abajo.`)}
         </p>
 
-        {/*
-          Qué significa el asterisco, dicho una vez y antes del primer campo.
-          Con siete marcas en la pantalla, un símbolo sin explicar es un símbolo
-          que cada cual interpreta. Va después del resumen de errores a propósito:
-          cuando hay algo que corregir, eso es lo primero que hay que leer.
+        <section className={estilos.bloque} aria-labelledby="datos-personales">
+          <div className={estilos.cabecera}>
+            <h2 id="datos-personales"><IconoPersonas />Tus datos</h2>
+            <p>Los campos con <b>*</b> son obligatorios.</p>
+          </div>
+          <div className={estilos.pareja}>
+            <Campo
+              etiqueta="Nombre"
+              obligatorio={exigido('nombre')}
+              autoComplete="given-name"
+              value={valores.nombre}
+              onChange={(e) => cambiar('nombre', e.target.value)}
+              error={errores.nombre}
+            />
+            <Campo
+              etiqueta="Apellidos"
+              obligatorio={exigido('apellidos')}
+              autoComplete="family-name"
+              value={valores.apellidos}
+              onChange={(e) => cambiar('apellidos', e.target.value)}
+              error={errores.apellidos}
+            />
+          </div>
 
-          Para el lector de pantalla esta línea es de más —cada etiqueta ya dice
-          «obligatorio» por su cuenta—, pero tampoco estorba: es una frase corta y
-          se oye una sola vez, al entrar al formulario.
-        */}
-        <p className={estilos.leyendaObligatorios}>
-          Los campos con <span className={estilos.obligatorioEnLaLeyenda}>*</span> son
-          obligatorios.
-        </p>
-
-        <div className={estilos.pareja}>
           <Campo
-            etiqueta="Nombre"
-            obligatorio={exigido('nombre')}
-            autoComplete="given-name"
-            value={valores.nombre}
-            onChange={(e) => cambiar('nombre', e.target.value)}
-            error={errores.nombre}
+            etiqueta="Correo"
+            obligatorio={exigido('correo')}
+            type="email"
+            placeholder="tu@correo.com"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={valores.correo}
+            onChange={(e) => cambiar('correo', e.target.value)}
+            error={errores.correo}
           />
-          <Campo
-            etiqueta="Apellidos"
-            obligatorio={exigido('apellidos')}
-            autoComplete="family-name"
-            value={valores.apellidos}
-            onChange={(e) => cambiar('apellidos', e.target.value)}
-            error={errores.apellidos}
-          />
-        </div>
+          <div className={estilos.pareja}>
+            <CampoCelular
+              etiqueta="Celular (WhatsApp)"
+              obligatorio={exigido('telefono')}
+              autoComplete="tel-national"
+              valor={valores.telefono}
+              alCambiar={(telefono) => cambiar('telefono', telefono)}
+              error={errores.telefono}
+            />
+            <Seleccion
+              etiqueta="Ciudad"
+              obligatorio={exigido('ciudadUbigeo')}
+              value={valores.ciudadUbigeo}
+              onChange={(e) => cambiar('ciudadUbigeo', e.target.value)}
+              disabled={ubigeo.isPending || ubigeo.isError}
+              /*
+                ⚠️ **Un fallo del catálogo se dice, no se disimula.** Sin la lista no
+                se puede crear la cuenta —el campo es obligatorio— y un desplegable
+                apagado y mudo deja a la persona pulsando «Crear cuenta» contra un
+                error que no explica nada.
 
-        <Campo
-          etiqueta="Correo"
-          obligatorio={exigido('correo')}
-          type="email"
-          autoComplete="email"
-          value={valores.correo}
-          onChange={(e) => cambiar('correo', e.target.value)}
-          error={errores.correo}
-        />
-
-        {/*
-          El celular (V73), justo después del correo: los dos son por dónde se le
-          escribe. Con el +51 dibujado delante, que es el caso de casi todos; quien
-          vive fuera escribe su número entero con su prefijo. Es el número desde el
-          que escribirá al bot de WhatsApp, y por eso lo dice la etiqueta. La máscara
-          (solo cifras, «987 654 321») es la de `CampoCelular`.
-        */}
-        <CampoCelular
-          etiqueta="Celular (WhatsApp)"
-          obligatorio={exigido('telefono')}
-          autoComplete="tel-national"
-          valor={valores.telefono}
-          alCambiar={(telefono) => cambiar('telefono', telefono)}
-          error={errores.telefono}
-        />
-
-        {/*
-          Un solo desplegable con las provincias agrupadas por departamento, no
-          dos encadenados: dos obligan a esperar una petición entre el primero y
-          el segundo, y aquí solo se pregunta una cosa.
-
-          ⚠️ **Se pide UNA vez, al crear la cuenta.** A quien ya tiene cuenta no
-          se le pregunta nunca, así que esta pantalla es el único sitio del
-          producto donde entra el dato.
-        */}
-        {/*
-          ⚠️ **La etiqueta es «Ciudad», y eso cambió el 17/09/2026.** Se llamó
-          «Dónde vives» y luego «Ubicación» (15/09). Ahora dice lo mismo que el
-          dato que guarda —`ciudadUbigeo`—, lo mismo que la columna del panel y lo
-          mismo que el aviso cuando falta: tres nombres distintos para un solo
-          campo obligan a quien lo lee a adivinar que hablan de lo mismo.
-
-          Sin `ayuda`: las ayudas de campo de este formulario se quitaron a
-          propósito el 15/09, y lo que explicaría —que son provincias y que «Fuera
-          del Perú» existe— ya se lee en el propio desplegable.
-        */}
-        <Seleccion
-          etiqueta="Ciudad"
-          obligatorio={exigido('ciudadUbigeo')}
-          value={valores.ciudadUbigeo}
-          onChange={(e) => cambiar('ciudadUbigeo', e.target.value)}
-          disabled={ubigeo.isPending || ubigeo.isError}
-          /*
-            ⚠️ **Un fallo del catálogo se dice, no se disimula.** Sin la lista no
-            se puede crear la cuenta —el campo es obligatorio— y un desplegable
-            apagado y mudo deja a la persona pulsando «Crear cuenta» contra un
-            error que no explica nada.
-
-            Y el fallo del catálogo tapa el de «no has elegido»: sin lista, que
-            no haya ciudad elegida no es culpa de nadie, y pedirle que elija de
-            un desplegable vacío sería echarle la culpa del fallo.
-          */
-          error={
-            ubigeo.isError
-              ? 'No pudimos cargar la lista de ciudades. Vuelve a intentarlo.'
-              : errores.ciudadUbigeo
-          }
-        >
-          <option value="">
-            {ubigeo.isPending ? 'Cargando las ciudades…' : 'Elige tu ciudad…'}
-          </option>
-          {departamentos.map(([departamento, provincias]) => (
-            <optgroup key={departamento} label={departamento}>
-              {provincias.map((provincia) => (
-                <option key={provincia.codigo} value={provincia.codigo}>
-                  {provincia.nombre}
+                Y el fallo del catálogo tapa el de «no has elegido»: sin lista, que
+                no haya ciudad elegida no es culpa de nadie, y pedirle que elija de
+                un desplegable vacío sería echarle la culpa del fallo.
+              */
+              error={
+                ubigeo.isError
+                  ? 'No pudimos cargar la lista de ciudades. Vuelve a intentarlo.'
+                  : errores.ciudadUbigeo
+              }
+            >
+              <option value="">
+                {ubigeo.isPending ? 'Cargando las ciudades…' : 'Elige tu ciudad…'}
+              </option>
+              {departamentos.map(([departamento, provincias]) => (
+                <optgroup key={departamento} label={departamento}>
+                  {provincias.map((provincia) => (
+                    <option key={provincia.codigo} value={provincia.codigo}>
+                      {provincia.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+              {/* `EXT` y cualquier otro sin departamento: sueltas al final, porque
+                  no cuelgan de ningún sitio del Perú. */}
+              {sueltas.map((opcion) => (
+                <option key={opcion.codigo} value={opcion.codigo}>
+                  {opcion.nombre}
                 </option>
               ))}
-            </optgroup>
-          ))}
-          {/* `EXT` y cualquier otro sin departamento: sueltas al final, porque
-              no cuelgan de ningún sitio del Perú. */}
-          {sueltas.map((opcion) => (
-            <option key={opcion.codigo} value={opcion.codigo}>
-              {opcion.nombre}
-            </option>
-          ))}
-        </Seleccion>
-        {/*
-          Reintentar sin perder lo escrito. Antes el aviso decía «recarga la
-          página», que con este formulario a medias es pedirle que lo escriba
-          otra vez por un fallo que no es suyo. `type="button"`: dentro de un
-          formulario, uno sin tipo envía —la trampa que este portal ya pagó.
-        */}
-        {ubigeo.isError && (
-          <button
-            type="button"
-            className={estilos.reintentarCatalogo}
-            onClick={() => void ubigeo.refetch()}
-            disabled={ubigeo.isFetching}
-          >
-            {ubigeo.isFetching ? 'Cargando las ciudades…' : 'Volver a cargar las ciudades'}
-          </button>
-        )}
+            </Seleccion>
+          </div>
+          {ubigeo.isError && (
+            <button
+              type="button"
+              className={estilos.reintentarCatalogo}
+              onClick={() => void ubigeo.refetch()}
+              disabled={ubigeo.isFetching}
+            >
+              {ubigeo.isFetching ? 'Cargando las ciudades…' : 'Volver a cargar las ciudades'}
+            </button>
+          )}
+        </section>
 
-        <div className={estilos.pareja}>
-          <Campo
-            etiqueta="Contraseña"
-            obligatorio={exigido('contrasena')}
-            type="password"
-            autoComplete="new-password"
-            ayuda="Al menos 8 caracteres."
-            value={valores.contrasena}
-            onChange={(e) => cambiar('contrasena', e.target.value)}
-            error={errores.contrasena}
-          />
-          <Campo
-            etiqueta="Repite la contraseña"
-            obligatorio={exigido('repetir')}
-            type="password"
-            autoComplete="new-password"
-            value={valores.repetir}
-            onChange={(e) => cambiar('repetir', e.target.value)}
-            error={errores.repetir}
-          />
-        </div>
+        <section className={estilos.bloque} aria-labelledby="clave-cuenta">
+          <div className={estilos.cabecera}>
+            <h2 id="clave-cuenta"><IconoCandado />Tu contraseña</h2>
+            <p id="regla-clave" aria-live="polite">
+              {coinciden ? <span className={estilos.coinciden}><IconoVisto tamano={16} />Las contraseñas coinciden</span>
+                : 'Al menos 8 caracteres.'}
+            </p>
+          </div>
+          <div className={estilos.pareja}>
+            <Campo
+              etiqueta="Contraseña"
+              obligatorio={exigido('contrasena')}
+              type="password"
+              autoComplete="new-password"
+              aria-describedby="regla-clave"
+              value={valores.contrasena}
+              onChange={(e) => cambiar('contrasena', e.target.value)}
+              error={errores.contrasena}
+            />
+            <Campo
+              etiqueta="Repite la contraseña"
+              obligatorio={exigido('repetir')}
+              type="password"
+              autoComplete="new-password"
+              value={valores.repetir}
+              onChange={(e) => cambiar('repetir', e.target.value)}
+              error={errores.repetir}
+            />
+          </div>
+        </section>
 
-        <div className={estilos.bloque}>
-          <h2 className={estilos.tituloBloque}>Antes de seguir, dos permisos</h2>
-
+        <section className={estilos.bloque} aria-labelledby="permisos">
+          <h2 id="permisos"><IconoDocumento />Tus permisos</h2>
           <Consentimiento
-            titulo="Acepto el tratamiento de mis datos"
-            obligatorio={exigido('aceptaPlataforma')}
-            explicacion={
-              <>
-                Puedes leer el permiso entero en la{' '}
-                <Link to={rutas.politica(rutas.anclaDeLosTextos)} target="_blank" rel="noreferrer">
-                  política de privacidad
-                </Link>
-                .
-              </>
+            titulo="Acepto la"
+            enlace={
+              <Link to={rutas.politica(rutas.anclaDeLosTextos)} target="_blank" rel="noreferrer">
+                política de privacidad
+              </Link>
             }
+            obligatorio={exigido('aceptaPlataforma')}
             marcado={valores.aceptaPlataforma}
             checked={valores.aceptaPlataforma}
             onChange={(e) => cambiar('aceptaPlataforma', e.target.checked)}
@@ -457,34 +419,24 @@ export function Registro() {
           <Consentimiento
             titulo="Quiero que me avisen de futuras vacantes"
             obligatorio={exigido('aceptaFuturosContactos')}
-            explicacion="Conserva tu perfil para avisarte de otras vacantes. Es un permiso aparte y lo retiras cuando quieras."
+            explicacion="Podemos conservar tu perfil para contactarte. Puedes retirar este permiso cuando quieras."
             marcado={valores.aceptaFuturosContactos}
             checked={valores.aceptaFuturosContactos}
             onChange={(e) => cambiar('aceptaFuturosContactos', e.target.checked)}
           />
-        </div>
+        </section>
 
-        {fallo && (
-          <p className={estilos.falloEnvio} role="alert">
-            {fallo}
+        {fallo && <p className={estilos.resumenErrores} role="alert">{fallo}</p>}
+        <div className={estilos.acciones}>
+          <button type="submit" className={estilos.enviar} disabled={enviando}>
+            {enviando ? 'Creando tu cuenta…' : 'Crear cuenta y seguir'}
+            <IconoFlechaDerecha tamano={19} />
+          </button>
+          <p>¿Ya tienes cuenta?{' '}
+            <Link to={vacante ? rutas.ingresar(vacante) : rutas.ingresar()}>Inicia sesión</Link>
           </p>
-        )}
-
-        <button
-          type="submit"
-          className={estilos.enviar}
-          disabled={enviando}
-          data-rotulo={enviando ? 'Creando tu cuenta…' : 'Crear cuenta y seguir'}
-        >
-          {enviando ? 'Creando tu cuenta…' : 'Crear cuenta y seguir'}
-        </button>
+        </div>
       </form>
-
-      <p className={estilos.pie}>
-        ¿Ya tienes cuenta?{' '}
-        <Link to={vacante ? rutas.ingresar(vacante) : rutas.ingresar()}>Entra aquí</Link>
-        .
-      </p>
     </div>
   )
 }

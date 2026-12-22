@@ -1,14 +1,6 @@
-/*
- * El perfil público de una empresa (V85). La cabecera copia la del perfil del
- * candidato —`.portada`, `.identidad`, `.zonaFoto` y `.disco` de
- * `paginas/perfil/Cabecera.module.css`, que se importan tal cual— y el cuerpo en
- * dos columnas copia `Perfil.module.css` (`.pagina`, `.cuerpo` con columna de
- * 20rem) y `Lateral.module.css`. Aquí solo va lo que es de esta pantalla.
- */
-
-/* El logo lleva radio 8, no círculo (el disco del candidato es redondo). */
+/* Horizonte y las tarjetas del perfil también se usan en la ficha pública. */
 .discoLogo {
-  border-radius: 8px;
+  border-radius: 24%;
   background: #ffffff;
 }
 
@@ -170,12 +162,9 @@
 }
 
 .fila dt {
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
-  padding-top: 2px;
+  font: 530 14px/1.5 var(--fuente);
+  letter-spacing: -.01em;
+  color: var(--tinta2);
 }
 
 .fila dd {
@@ -203,3 +192,18 @@
   composes: secundario from '../../estilos/piezas.module.css';
   text-decoration: none;
 }
+
+.estado {
+  composes: pagina from '../perfil/Perfil.module.css';
+  padding: 40px max(16px, (100% - 780px) / 2);
+}
+.estado .noEncontrada h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); }
+.discoLogo img { object-fit: contain; }
+.cabeceraDatos > * { min-width: 0; }
+.seccion { padding: var(--aire-ficha); box-shadow: var(--sombra-tarjeta); }
+.seccion .tituloSeccion { font: 560 clamp(20px, 2vw, 24px)/1.25 var(--fuente); letter-spacing: -.03em; }
+.proposito { background: linear-gradient(120deg, #edf3ff, #fafbff); border-color: #d5e0fb; }
+.proposito .texto { font-size: clamp(18px, 1.7vw, 21px); letter-spacing: -.02em; line-height: 1.48; color: var(--activo); }
+.beneficio { background: var(--nube-hundida); color: var(--activo); border: 0; border-radius: 24px; font-weight: 520; padding-block: 6px; }
+.seccion :is(.vacantes, .beneficios, .texto) { margin-top: 14px; }
+.vacantes > li { min-width: 0; }

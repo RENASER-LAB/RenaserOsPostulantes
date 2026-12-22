@@ -292,7 +292,7 @@ test.describe('Los logros clave · QA', () => {
     await expect(grupo.getByText('100 de 100 caracteres').last()).toBeVisible()
 
     // Lo pegado no se guarda: se deja el formulario como estaba.
-    await page.getByRole('button', { name: 'Dejarlo' }).click()
+    await page.getByRole('form', { name: 'Editar perfil' }).getByRole('button', { name: 'Cancelar' }).click()
     expect((await pedirPerfil(await tokenDelCandidato(conLogros))).logros).toEqual([CORTO, CIEN])
   })
 

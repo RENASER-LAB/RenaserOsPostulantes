@@ -540,3 +540,51 @@
     opacity: 0;
   }
 }
+
+:global(body:has([data-despegue])) .recomendado {
+  font: 520 12px/1.4 var(--fuente);
+  letter-spacing: 0;
+  text-transform: none;
+  border: none;
+  border-radius: 16px;
+  background: var(--nube-hundida);
+  color: var(--activo);
+  padding: 4px 9px;
+}
+:global(body:has([data-despegue])) .abrirChat { border-radius: 24px; font: 540 14px var(--fuente); text-transform: none; letter-spacing: 0; }
+
+:global(body:has([data-despegue])) .canal[data-encendido] .sello,
+:global(body:has([data-despegue])) .interruptor[aria-checked=true]:not(.interruptorVerde) {
+  background: var(--activo);
+  border-color: var(--activo);
+}
+
+.ventana {
+  box-shadow: 0 22px 76px -24px #0513454f;
+  overscroll-behavior: contain;
+  border-color: var(--regla);
+}
+.ventana .titulo { font: 555 clamp(23px, 4vw, 26px)/1.16 var(--fuente); letter-spacing: -.035em; }
+.ventana .subtitulo { font-size: 14px; color: var(--tinta2); line-height: 1.45; margin-top: 6px; }
+.ventana .cerrar { border-radius: 50%; background: #f2f5fd; color: var(--activo); }
+.ventana .nombre { flex-wrap: wrap; gap: 4px 8px; font-size: 16px; letter-spacing: -.015em; }
+.ventana .sello { border-radius: 14px; background: #f6f8fe; }
+.ventana .detalle, .ventana .destino, .ventana .dudasTexto { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.ventana .interruptor { border-radius: 24px; }
+.ventana .interruptor::after { border-radius: 50%; box-shadow: 0 1px 4px #12256233; }
+.ventana .dudas { border-radius: 18px; background: #f2f6ff; border-color: #e1e9fb; }
+.ventana .dudasTitulo { font: 555 16px/1.25 var(--fuente); letter-spacing: -.02em; color: var(--activo); }
+.ventana .guardar { border-radius: 28px; font: 530 15px/1.2 var(--fuente); text-transform: none; }
+@media (min-width: 30.01rem) {
+  .ventana { border-radius: 26px; width: min(504px, calc(100vw - 32px)); }
+  .cabeza { padding: 26px 26px 12px; }
+  .canales { padding-inline: 26px; }
+  .canal { padding-block: 19px; }
+}
+@media (max-width: 370px) {
+  .canal { gap: 5px 9px; grid-template-columns: 32px minmax(0,1fr) auto; }
+  .ventana .sello { width: 32px; height: 32px; border-radius: 11px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ventana .cerrar:hover { background: #e5ebfe; }
+}

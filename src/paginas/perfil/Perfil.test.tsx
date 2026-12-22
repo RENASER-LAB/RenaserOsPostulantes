@@ -144,7 +144,7 @@ vi.mock('@/api/perfil', () => ({
   descargarDiploma: () => Promise.resolve({ contenido: new Blob(), nombre: 'diploma.pdf' }),
 }))
 
-function montar() {
+function montar(ruta = '/perfil') {
   const datos = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -152,7 +152,7 @@ function montar() {
     <QueryClientProvider client={datos}>
       <ProveedorSesion>
         <ProveedorAvisos>
-          <MemoryRouter initialEntries={['/perfil']}>
+          <MemoryRouter initialEntries={[ruta]}>
             <Perfil />
           </MemoryRouter>
         </ProveedorAvisos>
@@ -162,9 +162,6 @@ function montar() {
 }
 
 async function abrirLaCabecera() {
-  // Hay dos puertas al mismo formulario: «Editar perfil», en la cabecera de
-  // identidad, y este de dentro de la sección. Se usa el de la sección porque el
-  // otro hace scroll, que en jsdom no existe.
   const editar = await screen.findByRole('button', { name: 'Editar lo tuyo' })
   fireEvent.click(editar)
   await screen.findByRole('textbox', { name: /titular/i })
@@ -177,6 +174,48 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('la cabecera del perfil', () => {
+  it('abre el editor desde la cabecera y cancelar descarta el borrador completo', async () => {
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar perfil' }))
+    const formulario = await screen.findByRole('form', { name: 'Editar perfil' })
+    const campos = within(formulario)
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Editar perfil' }))
+    fireEvent.change(campos.getByLabelText('Titular'), { target: { value: 'Cambio provisional' } })
+    fireEvent.change(campos.getByLabelText('Logro 1'), { target: { value: 'Otro logro' } })
+    fireEvent.click(campos.getByRole('button', { name: 'Quitar Excel avanzado' }))
+    fireEvent.click(campos.getByRole('button', { name: 'Cancelar' }))
+    expect(guardados).toHaveLength(0)
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Acerca de ti' }))
+    await abrirLaCabecera()
+    expect((screen.getByLabelText('Titular') as HTMLInputElement).value).toBe(PERFIL.titular)
+    expect((screen.getByLabelText('Logro 1') as HTMLInputElement).value).toBe(LOGROS[0])
+    expect(screen.getByRole('button', { name: 'Quitar Excel avanzado' })).toBeTruthy()
+  })
+
+  it('abre el enlace al editor y guarda la habilidad escrita sin pulsar Enter', async () => {
+    montar('/perfil?editar=perfil')
+    const editor = within(await screen.findByRole('form', { name: 'Editar perfil' }))
+    fireEvent.change(editor.getByRole('textbox', { name: 'Lo que sabes hacer' }), { target: { value: 'SQL' } })
+    fireEvent.click(editor.getByRole('button', { name: 'Guardar' }))
+    await screen.findByRole('region', { name: 'Acerca de ti' })
+    expect(guardados[0]).toMatchObject({ habilidades: [...PERFIL.habilidades, 'SQL'] })
+    expect(await screen.findByText('SQL')).toBeTruthy()
+  })
+
+  it('lleva el foco a una fila que se edita y lo devuelve al cancelar', async () => {
+    montar()
+    const abrir = await screen.findByRole('button', { name: /Editar Analista senior en Clínica San Juan/ })
+    fireEvent.click(abrir)
+    const formulario = await screen.findByRole('form', { name: 'Editar empleo' })
+    expect(document.activeElement).toBe(formulario)
+    const puesto = within(formulario).getByLabelText('Puesto')
+    puesto.focus()
+    fireEvent.change(puesto, { target: { value: 'Temporal' } })
+    expect(document.activeElement).toBe(puesto)
+    fireEvent.click(within(formulario).getByRole('button', { name: 'Cancelar' }))
+    expect(document.activeElement).toBe(abrir)
+  })
+
   it('manda los siete campos —y los logros tal cual— aunque solo se cambie uno', async () => {
     montar()
     await abrirLaCabecera()

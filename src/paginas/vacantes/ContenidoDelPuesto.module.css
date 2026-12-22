@@ -1,0 +1,71 @@
+.contenido, .compacto {
+  --separacion: clamp(22px, 2.4vw, 32px);
+  --prosa: 16px;
+  --encabezado: 22px;
+  color: var(--tinta2);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.compacto {
+  --separacion: 22px;
+  --prosa: 15px;
+  --encabezado: 18px;
+  margin-top: var(--separacion);
+  border-top: var(--borde-tarjeta);
+  padding-top: var(--separacion);
+}
+.bloque + .bloque {
+  border-top: var(--borde-tarjeta);
+  padding-top: var(--separacion);
+}
+:is(.contenido, .compacto) > * + * { margin-top: var(--separacion); }
+:root .bloque .titulo, :root .requisitos .titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--tinta);
+  margin: 0 0 10px;
+  font: 570 var(--encabezado)/1.24 var(--fuente);
+  letter-spacing: -.033em;
+  text-wrap: pretty;
+}
+.titulo svg { flex: none; margin-top: .06em; color: var(--activo); width: 1.1em; height: 1.1em; }
+.texto, .puntos {
+  margin-block: 0;
+  max-width: 68ch;
+  font: 410 var(--prosa)/1.65 var(--fuente);
+  letter-spacing: -.008em;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.tramo + .tramo, .texto + .texto, .texto + .puntos, .video, .enlaces { margin-top: 14px; }
+:root .tramo .subtitulo { margin: 0 0 6px; color: var(--tinta); font: 560 1.04em/1.4 var(--fuente); }
+.puntos { list-style: none; padding: 0; }
+.punto { position: relative; padding-left: 18px; }
+.punto + .punto { margin-top: 6px; }
+.punto::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: .65em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5a76bd;
+}
+.requisitos {
+  background: #f0f4ff;
+  border: 1px solid #dce5fc;
+  border-radius: 17px;
+  padding: clamp(18px, 1.8vw, 26px);
+  color: #344973;
+}
+:root .requisitos .titulo, .requisitos b { color: var(--activo); font-weight: 570; }
+.perfil { display: inline-block; color: var(--activo); font: 550 15px/1.4 var(--fuente); text-decoration: none; padding-block: 13px; }
+.video { max-width: 34rem; }
+@media (hover: hover) and (pointer: fine) {
+  .perfil:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 700px) {
+  .contenido { --encabezado: 19px; --prosa: 15px; }
+}

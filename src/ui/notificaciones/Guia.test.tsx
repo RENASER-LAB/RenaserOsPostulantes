@@ -65,7 +65,7 @@ async function empezar(datos: Notificaciones) {
   await screen.findByRole('button', { name: /^Avisos/ })
   // Lo que hace «Mis procesos» al entrar con alguna postulación y la guía sin ver.
   act(() => pedirLaGuia())
-  return screen.findByRole('dialog', { name: 'Aquí te avisamos de todo' })
+  return screen.findByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
 }
 
 const boton = (dentro: HTMLElement, nombre: string) => within(dentro).getByRole('button', { name: nombre })
@@ -90,22 +90,33 @@ afterEach(() => {
 })
 
 describe('la guía, paso a paso', () => {
+  it('se puede volver a ver desde la campana sin guardar ni activar canales otra vez', async () => {
+    const primera = await empezar({ ...notificaciones(), guiaVista: true })
+    fireEvent.click(boton(primera, 'Saltar guía'))
+    fireEvent.click(screen.getByRole('button', { name: /^Avisos/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver guía de avisos' }))
+    const repetida = await screen.findByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
+    fireEvent.click(boton(repetida, 'Saltar guía'))
+    expect(marcarGuiaVista).not.toHaveBeenCalled()
+    expect(activarWhatsapp).not.toHaveBeenCalled()
+  })
+
   it('1 · la campana; 2 · el panel abierto y la tuerca; 3 · WhatsApp. «Ahora no» la da por vista', async () => {
     const paso1 = await empezar(notificaciones())
 
     expect(paso1.getAttribute('aria-modal')).toBe('true')
     expect((paso1 as HTMLDialogElement).open).toBe(true)
     expect(within(paso1).getByText('1 de 3')).toBeTruthy()
-    expect(within(paso1).getByText('Cada vez que tu proceso avanza, la campana se marca con un número.')).toBeTruthy()
+    expect(within(paso1).getByText('El número de la campana indica cuántos avisos te quedan por leer.')).toBeTruthy()
     expect(boton(paso1, 'Saltar guía')).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(boton(paso1, 'Siguiente')))
     // Con la campana cerrada.
     expect(screen.queryByRole('dialog', { name: 'Tus avisos' })).toBeNull()
 
     fireEvent.click(boton(paso1, 'Siguiente'))
-    const paso2 = await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+    const paso2 = await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' })
     expect(within(paso2).getByText('2 de 3')).toBeTruthy()
-    expect(within(paso2).getByText('Enciende o apaga cada canal cuando quieras.')).toBeTruthy()
+    expect(within(paso2).getByText('En los ajustes puedes activar o desactivar cada canal cuando quieras.')).toBeTruthy()
     expect(within(paso2).getAllByRole('listitem').map((chip) => chip.textContent)).toEqual([
       'WhatsApp',
       'Correo',
@@ -119,7 +130,7 @@ describe('la guía, paso a paso', () => {
     fireEvent.click(boton(paso2, 'Siguiente'))
     const paso3 = await screen.findByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' })
     expect(within(paso3).getByText('3 de 3')).toBeTruthy()
-    expect(within(paso3).getByText('Y pregúntanos tus dudas. Correo y portal ya están encendidos.')).toBeTruthy()
+    expect(within(paso3).getByText('Activa este canal si quieres recibir novedades y resolver dudas por WhatsApp.')).toBeTruthy()
     expect(
       within(paso3).getByText(
         'Al activarlo aceptas recibir por WhatsApp las novedades de tus procesos. Escribe BAJA cuando quieras dejarlo.',
@@ -145,11 +156,11 @@ describe('la guía, paso a paso', () => {
   it('«Atrás» vuelve al paso anterior y en el 1 la campana se cierra otra vez', async () => {
     const paso1 = await empezar(notificaciones())
     fireEvent.click(boton(paso1, 'Siguiente'))
-    const paso2 = await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+    const paso2 = await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' })
 
     fireEvent.click(boton(paso2, 'Atrás'))
 
-    expect(await screen.findByRole('dialog', { name: 'Aquí te avisamos de todo' })).toBeTruthy()
+    expect(await screen.findByRole('dialog', { name: 'Tus avisos, en un solo lugar' })).toBeTruthy()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tus avisos' })).toBeNull())
   })
 
@@ -230,7 +241,7 @@ describe('el foco, con la burbuja ya a la vista (QA-06)', () => {
       await waitFor(() => expect(document.activeElement).toBe(boton(paso1, 'Siguiente')))
 
       fireEvent.click(boton(paso1, 'Siguiente'))
-      const paso2 = await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+      const paso2 = await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' })
       await waitFor(() => expect(document.activeElement).toBe(boton(paso2, 'Siguiente')))
 
       fireEvent.click(boton(paso2, 'Siguiente'))
@@ -268,11 +279,11 @@ describe('el foco, con la burbuja ya a la vista (QA-06)', () => {
     await waitFor(() => expect(document.activeElement).toBe(boton(paso1, 'Siguiente')))
 
     fireEvent.click(boton(paso1, 'Siguiente'))
-    const paso2 = await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+    const paso2 = await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' })
     await waitFor(() => expect(document.activeElement).toBe(boton(paso2, 'Siguiente')))
 
     fireEvent.click(boton(paso2, 'Atrás'))
-    const otraVez1 = await screen.findByRole('dialog', { name: 'Aquí te avisamos de todo' })
+    const otraVez1 = await screen.findByRole('dialog', { name: 'Tus avisos, en un solo lugar' })
     await waitFor(() => expect(document.activeElement).toBe(boton(otraVez1, 'Siguiente')))
   })
 })
@@ -283,7 +294,7 @@ describe('el final de la guía', () => {
     vi.mocked(activarWhatsapp).mockReturnValue(new Promise(() => undefined))
     const paso1 = await empezar(notificaciones())
     fireEvent.click(boton(paso1, 'Siguiente'))
-    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
+    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' }), 'Siguiente'))
     const paso3 = await screen.findByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' })
 
     fireEvent.click(boton(paso3, 'Activar WhatsApp'))
@@ -300,7 +311,7 @@ describe('el final de la guía', () => {
   it('sin número, «Activar WhatsApp» abre los ajustes en el campo del celular', async () => {
     const paso1 = await empezar(notificaciones({ estado: 'SIN_NUMERO', numero: null }))
     fireEvent.click(boton(paso1, 'Siguiente'))
-    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
+    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' }), 'Siguiente'))
 
     fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' }), 'Activar WhatsApp'))
 
@@ -315,7 +326,7 @@ describe('el final de la guía', () => {
   it('QA-08 · sin número, Esc en los ajustes que abrió «Activar WhatsApp» devuelve el foco a la campana, no al <body>', async () => {
     const paso1 = await empezar(notificaciones({ estado: 'SIN_NUMERO', numero: null }))
     fireEvent.click(boton(paso1, 'Siguiente'))
-    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
+    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' }), 'Siguiente'))
     fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Recibe tus avisos por WhatsApp' }), 'Activar WhatsApp'))
     const ventana = screen.getByRole('dialog', { name: 'Ajustes de avisos' }) as HTMLDialogElement
     const campo = await within(ventana).findByLabelText(/Agrega tu celular para recibir avisos por WhatsApp/)
@@ -334,7 +345,7 @@ describe('el final de la guía', () => {
   it('con WhatsApp ACTIVO: «Todo listo» y un solo «Entendido»', async () => {
     const paso1 = await empezar(notificaciones({ estado: 'ACTIVO', comprobado: true }))
     fireEvent.click(boton(paso1, 'Siguiente'))
-    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' }), 'Siguiente'))
+    fireEvent.click(boton(await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' }), 'Siguiente'))
 
     const paso3 = await screen.findByRole('dialog', { name: 'Todo listo' })
     expect(within(paso3).getByText('Te avisamos de todos tus procesos y puedes escribirnos tus dudas.')).toBeTruthy()
@@ -353,7 +364,7 @@ describe('el final de la guía', () => {
     expect(within(paso1).getByText('1 de 2')).toBeTruthy()
     fireEvent.click(boton(paso1, 'Siguiente'))
 
-    const paso2 = await screen.findByRole('dialog', { name: 'Con la tuerca eliges por dónde' })
+    const paso2 = await screen.findByRole('dialog', { name: 'Elige dónde recibir avisos' })
     expect(within(paso2).getByText('2 de 2')).toBeTruthy()
     expect(within(paso2).getAllByRole('listitem').map((chip) => chip.textContent)).toEqual(['Correo', 'En el portal'])
     expect(within(paso2).queryByRole('button', { name: 'Siguiente' })).toBeNull()

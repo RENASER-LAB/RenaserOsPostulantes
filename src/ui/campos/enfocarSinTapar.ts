@@ -21,9 +21,8 @@
  *    grupo de opciones, la `<legend>` del `fieldset`; y si quien pinta el
  *    formulario lo marcó, el bloque entero (`data-bloque-del-campo`).
  * 2. **Dónde cabe**: en cada contenedor que rueda —el cuerpo de un modal—, su
- *    hueco; en la ventana, lo que queda por debajo de lo que lleve
- *    `data-pegada-arriba`, medido en ese momento y no copiado de un token, que ya
- *    se quedó viejo una vez.
+ *    hueco. En la ventana se mide el espacio entre la cabecera y el pie de
+ *    acciones del formulario, si se mantienen fijos al desplazar la página.
  * 3. **Cuánto mover**: nada si ya se ve entero; si no, lo justo para que lo de
  *    arriba —la etiqueta— quede `AIRE` px por debajo de la cabecera. Si lo grande
  *    no cabe, se prueba con menos —sin el bloque, sin la leyenda— y, como último
@@ -64,7 +63,9 @@ function dejarALaVista(campo: HTMLElement): void {
 
   // Lo que va dentro de algo `fixed` —un modal— no se mueve con la ventana.
   if (dentroDeAlgoFijo) return
-  const delta = cuantoMover(grupos, loQueTapaArriba(campo) + AIRE, window.innerHeight - AIRE)
+  const arriba = loQueTapa(campo, 'arriba') + AIRE
+  const abajo = window.innerHeight - loQueTapa(campo, 'abajo') - AIRE
+  const delta = cuantoMover(grupos, arriba, abajo)
   if (delta !== 0) window.scrollBy(0, delta)
 }
 
@@ -165,19 +166,21 @@ function contenedoresQueRuedan(campo: HTMLElement): {
 }
 
 /**
- * Hasta dónde tapa lo que va pegado arriba: el alto de cada pieza marcada con
- * `data-pegada-arriba` más su `top`. Se mide su alto y no su posición de ahora,
- * porque después de rodar estará pegada arriba aunque ahora no lo esté.
+ * Cada barra ocupa su alto más la separación del borde de la ventana.
+ * El pie solo reserva espacio para los campos de su propio formulario.
  */
-function loQueTapaArriba(campo: HTMLElement): number {
+function loQueTapa(campo: HTMLElement, borde: 'arriba' | 'abajo'): number {
+  const zona = borde === 'arriba' ? document : campo.closest('form')
+  if (!zona) return 0
   let tope = 0
-  for (const pieza of document.querySelectorAll<HTMLElement>('[data-pegada-arriba]')) {
+  for (const pieza of zona.querySelectorAll<HTMLElement>(`[data-pegada-${borde}]`)) {
     if (pieza.contains(campo)) continue
     const estilo = getComputedStyle(pieza)
     if (estilo.position !== 'sticky' && estilo.position !== 'fixed') continue
     const alto = pieza.getBoundingClientRect().height
     if (alto <= 0) continue
-    tope = Math.max(tope, (Number.parseFloat(estilo.top) || 0) + alto)
+    const separacion = borde === 'arriba' ? estilo.top : estilo.bottom
+    tope = Math.max(tope, (Number.parseFloat(separacion) || 0) + alto)
   }
   return tope
 }

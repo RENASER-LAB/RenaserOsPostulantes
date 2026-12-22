@@ -177,7 +177,13 @@ export function BarraDelMarco(props: PropsBarra) {
 
       {props.progreso && (
         <div className={estilos.progreso}>
-          <div className={estilos.riel} aria-hidden="true">
+          <div
+            className={estilos.riel}
+            role="progressbar"
+            aria-label="Preguntas respondidas"
+            aria-valuenow={props.progreso.respondidas}
+            aria-valuemax={props.progreso.total}
+          >
             <div className={estilos.recorrido} style={{ width: `${porcentaje}%` }} />
           </div>
           <span>
@@ -483,6 +489,7 @@ export function TarjetaDePregunta({
         <span className={estilos.etiqueta}>{etiqueta}</span>
         {guardado && (
           <span
+            role="status"
             className={`${estilos.guardado}${
               guardado.tono === 'duda' ? ` ${estilos.duda}` : guardado.tono === 'fallo' ? ` ${estilos.fallo}` : ''
             }`}

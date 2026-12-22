@@ -122,7 +122,8 @@ describe('limpieza exacta', () => {
   })
   it('restaura remuneración real y borra solo IDs nuevos aunque falle la acción', async () => {
     const original = { remuneracion_tipo: 'RANGO', remuneracion_min: 1234, remuneracion_max: 5678,
-      remuneracion_moneda: 'USD', remuneracion_actualizada_en: '2026-01-01T10:00:00.123456Z' }
+      remuneracion_moneda: 'USD', remuneracion_actualizada_en: '2026-01-01T10:00:00.123456Z',
+      contexto_actualizado_en: '2026-01-02T12:30:00.654321Z' }
     const consultar = vi.fn((_consulta: string) => '')
       .mockReturnValueOnce(JSON.stringify([original]))
       .mockReturnValueOnce('[{"id":10}]').mockReturnValueOnce('[{"id":20}]')
@@ -133,6 +134,7 @@ describe('limpieza exacta', () => {
     const consulta = consultar.mock.lastCall![0]
     expect(consulta).toContain('remuneracion_min = 1234')
     expect(consulta).toContain('2026-01-01T10:00:00.123456Z')
+    expect(consulta).toContain("update vacante set contexto_actualizado_en = E'2026-01-02T12:30:00.654321Z' where id = 9")
     expect(consulta).toContain('aviso_portal where id in (11) and vacante_id = 9')
     expect(consulta).toContain('correo_enviado where id in (21)')
     expect(consulta).not.toMatch(/in \(10|in \(20|plantilla_correo_codigo/)

@@ -1,25 +1,4 @@
-/**
- * La cabecera de identidad del perfil: la portada, la foto y quién eres.
- *
- * Es la pieza que hace que la pantalla deje de leerse como un formulario. Antes
- * de esto, «Mi perfil» eran ocho cajas de texto apiladas y nada que dijera
- * «este soy yo».
- *
- * ⚠️ **La portada no lleva texto encima, y no es un detalle de gusto.** La regla
- * del mundo dice que el color vive en el canto y el campo donde se lee se queda
- * en nube; el nombre va DEBAJO, sobre blanco. Una portada con el nombre encima
- * —como la de LinkedIn— rompe eso y de paso el contraste, porque el texto tendría
- * que sobrevivir a cualquier imagen que suba cualquiera.
- *
- * ⚠️ **Sin foto no queda un hueco.** Un disco con las iniciales sobre un tono del
- * espectro. Un contorno vacío diría «te falta algo» en una pantalla donde nada es
- * obligatorio.
- *
- * ⚠️ **Nada de aquí es violeta.** El acento significa «te toca a ti» y en esta
- * pantalla lo tiene el panel de datos por revisar. Un botón «Editar perfil» en
- * violeta le quitaría el significado a los seis sitios donde de verdad importa.
- */
-
+/** La identidad queda en una tarjeta blanca, independiente de la portada elegida. */
 import { useEffect, useRef, useState } from 'react'
 import {
   useMutation,
@@ -39,6 +18,9 @@ import {
   urlDeLaPortada,
 } from '@/api/perfil'
 import type { PerfilCompleto } from '@/api/tipos'
+import { Link } from 'react-router-dom'
+import { rutas } from '@/rutas'
+import { Horizonte } from '../vacantes/Horizonte'
 import { useSesion } from '@/app/Sesion'
 import { useAviso } from '@/ui/Avisos'
 import {
@@ -46,6 +28,7 @@ import {
   IconoDeEnlace,
   IconoEstrella,
   IconoLapiz,
+  IconoFlechaDerecha,
   IconoReloj,
   IconoUbicacion,
 } from '@/ui/Iconos'
@@ -185,67 +168,6 @@ function inicialesDe(nombre: string | null, apellidos: string | null): string {
   return partes.slice(0, 2).join('')
 }
 
-/**
- * El tono del disco, **derivado de la portada que la persona eligió**.
- *
- * ⚠️ **Antes salía de un hash del nombre, y eran dos identidades sueltas.** La
- * cabecera tenía una portada elegida a propósito y, al lado, un disco de 128px
- * de un color que nadie había decidido: la mitad de la composición era un
- * sorteo. Ahora el disco y la banda son la misma decisión.
- *
- * El violeta vuelve a ser posible aquí, y no contradice la regla del acento: lo
- * que la rompía era **imponérselo** a uno de cada cuatro candidatos. Elegir la
- * portada violeta es un acto deliberado, y el disco acompaña a lo que eligió.
- *
- * Sin portada de galería —la de bruma, una foto propia, o ninguna— no hay nada
- * que seguir, y ahí sí decide el nombre: ver `tonoDelNombre`.
- */
-function tonoDeLaPortada(portada: PerfilCompleto['portada'], nombre: string): string {
-  if (portada.tipo === 'GALERIA' && portada.codigo?.startsWith('CANTO_')) {
-    return portada.codigo.slice('CANTO_'.length).toLowerCase();
-  }
-  return tonoDelNombre(nombre);
-}
-
-/**
- * El tono del disco, derivado del nombre.
- *
- * Del espectro del canto, y **siempre el mismo para la misma persona**: si
- * cambiara entre visitas dejaría de ser suyo. No significa nada —no es un
- * estado— y por eso puede ser cualquiera de los cuatro.
- */
-function tonoDelNombre(texto: string): string {
-  /*
-    ⚠️ **Sin violeta, y es la regla del acento.** El violeta significa una sola
-    cosa en este portal: «te toca a ti». Repartiendo los cuatro tonos por el
-    hash del nombre, **uno de cada cuatro candidatos** abría su perfil con un
-    disco violeta de 128px que no eligió, y al lado el panel que de verdad le
-    reclamaba algo quedaba como el violeta más pálido de la pantalla. El acento
-    no puede salir de un sorteo.
-
-    En la galería de portadas sí sigue: ahí lo elige la persona a propósito, y
-    una banda de fondo no compite con un panel a la misma escala.
-  */
-  const tonos = ['menta', 'aqua', 'rosa']
-  let suma = 0
-  for (const letra of texto) suma += letra.codePointAt(0) ?? 0
-  return tonos[suma % tonos.length]!
-}
-
-/**
- * Un menú flotante que se cierra como cualquiera espera que se cierre.
- *
- * ⚠️ **Los tres cierres hacen falta, y ninguno venía de serie.** Sin Escape, un
- * panel abierto no se puede cerrar con teclado más que acertando otra vez con su
- * propio botón. Sin el toque fuera —el primer gesto que prueba cualquiera en un
- * teléfono, donde el panel tapa media cabecera— la pantalla parece colgada. Y
- * sin devolver el foco al disparador, quien navega con teclado se queda mirando
- * un panel que ya no está.
- *
- * El cierre viaja por una referencia para que el efecto dependa solo de si está
- * abierto: pasado como dependencia, una función escrita en línea vuelve a
- * suscribir los dos escuchas en cada repintado.
- */
 function useMenuFlotante(abierto: boolean, cerrar: () => void) {
   const caja = useRef<HTMLDivElement>(null)
   const disparador = useRef<HTMLButtonElement>(null)
@@ -259,16 +181,18 @@ function useMenuFlotante(abierto: boolean, cerrar: () => void) {
       cerrarAhora.current()
       disparador.current?.focus()
     }
-    function alPulsarFuera(evento: PointerEvent) {
+    function alPulsarFuera(evento: PointerEvent | FocusEvent) {
       const donde = evento.target as Node
       if (caja.current?.contains(donde) || disparador.current?.contains(donde)) return
       cerrarAhora.current()
     }
     document.addEventListener('keydown', alTeclear)
     document.addEventListener('pointerdown', alPulsarFuera)
+    document.addEventListener('focusin', alPulsarFuera)
     return () => {
       document.removeEventListener('keydown', alTeclear)
       document.removeEventListener('pointerdown', alPulsarFuera)
+      document.removeEventListener('focusin', alPulsarFuera)
     }
   }, [abierto])
 
@@ -305,7 +229,6 @@ export function CabeceraDelPerfil({
         <Foto
           tieneFoto={perfil.tieneFoto}
           iniciales={iniciales}
-          tono={tonoDeLaPortada(perfil.portada, nombreCompleto || 'EX')}
           abierto={menu === 'foto'}
           onAlternar={() => setMenu((m) => (m === 'foto' ? null : 'foto'))}
           onCerrar={() => setMenu(null)}
@@ -322,7 +245,7 @@ export function CabeceraDelPerfil({
               */}
               {nombreCompleto || 'Tu perfil'}
             </h1>
-            <button type="button" className={estilos.editar} onClick={onEditar}>
+            <button type="button" className={estilos.editar} onClick={onEditar} aria-controls="seccion-acerca-de-ti">
               <IconoLapiz tamano={16} />
               Editar perfil
             </button>
@@ -412,14 +335,12 @@ function nombreDelTipo(tipo: string): string {
 function Foto({
   tieneFoto,
   iniciales,
-  tono,
   abierto,
   onAlternar,
   onCerrar,
 }: {
   tieneFoto: boolean
   iniciales: string
-  tono: string
   abierto: boolean
   onAlternar: () => void
   onCerrar: () => void
@@ -488,7 +409,7 @@ function Foto({
 
   return (
     <div className={estilos.zonaFoto}>
-      <div className={`${estilos.disco} ${estilos[`tono-${tono}`]}`}>
+      <div className={estilos.disco}>
         {tieneFoto && foto.data ? (
           <img className={estilos.imagen} src={foto.data} alt="Tu foto de perfil" />
         ) : (
@@ -633,94 +554,94 @@ function Portada({
   // Sin portada elegida, la de la casa por defecto. La pantalla nunca sale con un
   // hueco gris arriba: eso se lee como que algo no cargó.
   const codigo = perfil.portada.tipo === 'GALERIA' ? perfil.portada.codigo : 'BRUMA'
-  const esPropia = perfil.portada.tipo === 'PROPIA' && propia.data
+  const imagen = perfil.portada.tipo === 'PROPIA' ? propia.data : undefined
 
   return (
-    <div className={estilos.zonaPortada}>
-      <div
-        className={`${estilos.portada} ${esPropia ? '' : estilos[`portada-${codigo}`]}`}
-        style={esPropia ? { backgroundImage: `url(${propia.data})` } : undefined}
-        /*
-          Decorativa de verdad: no dice nada del candidato ni de su proceso, y
-          describirla («banda de color verde azulado») solo alargaría el camino
-          hasta el nombre para quien navega con lector de pantalla.
-        */
-        aria-hidden="true"
-      />
+    <div className={`${estilos.zonaPortada} ${estilos[`portada-${codigo}`]}`}>
+      <Horizonte escena="perfil" portada={imagen}>
+        <Link to={rutas.procesos()} className={estilos.volver}>
+          <IconoFlechaDerecha tamano={18} /> Volver a mis procesos
+        </Link>
+        <p className={estilos.tituloCuenta}>Mi <span>cuenta</span></p>
+      </Horizonte>
+      <div className={estilos.controles}>
+        <button
+          type="button"
+          ref={disparador}
+          className={estilos.botonPortada}
+          aria-label="Portada"
+          onClick={onAlternar}
+          aria-expanded={abierto}
+          aria-haspopup="true"
+          aria-controls="menu-de-la-portada"
+        >
+          <IconoCamara tamano={16} />
+          <span>Portada</span>
+        </button>
 
-      <button
-        type="button"
-        ref={disparador}
-        className={estilos.botonPortada}
-        onClick={onAlternar}
-        aria-expanded={abierto}
-        aria-haspopup="true"
-        aria-controls="menu-de-la-portada"
-      >
-        <IconoCamara tamano={16} />
-        Portada
-      </button>
-
-      {abierto && (
-        <div ref={caja} id="menu-de-la-portada" className={estilos.menuPortada}>
-          <p className={estilos.tituloMenu}>Elige un fondo</p>
-          <ul className={estilos.galeria}>
-            {PORTADAS_DE_LA_CASA.map((opcion) => {
-              const elegida = perfil.portada.tipo === 'GALERIA' && perfil.portada.codigo === opcion.codigo
-              return (
-                <li key={opcion.codigo}>
-                  <button
-                    type="button"
-                    className={`${estilos.muestra} ${estilos[`portada-${opcion.codigo}`]} ${
-                      elegida ? estilos.muestraElegida : ''
-                    }`}
-                    onClick={() => cambio.mutate({ tipo: 'galeria', codigo: opcion.codigo })}
-                    aria-pressed={elegida}
-                  >
-                    <span className={estilos.soloLectores}>{opcion.nombre}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          <div className={estilos.accionesPortada}>
-            {/*
-              Solo con foto: sin ella no hay colores de los que sacarla, y un
-              botón que no puede hacer nada es peor que no estar.
-            */}
-            {perfil.tieneFoto && (
+        {abierto && (
+          <div ref={caja} id="menu-de-la-portada" className={estilos.menuPortada} role="group" aria-label="Portada">
+            <p className={estilos.tituloMenu}>Elige un fondo</p>
+            <ul className={estilos.galeria}>
+              {PORTADAS_DE_LA_CASA.map((opcion) => {
+                const elegida = perfil.portada.tipo === 'GALERIA' && perfil.portada.codigo === opcion.codigo
+                return (
+                  <li key={opcion.codigo}>
+                    <button
+                      type="button"
+                      className={`${estilos.muestra} ${estilos[`portada-${opcion.codigo}`]} ${
+                        elegida ? estilos.muestraElegida : ''
+                      }`}
+                      onClick={() => cambio.mutate({ tipo: 'galeria', codigo: opcion.codigo })}
+                      disabled={cambio.isPending}
+                      title={opcion.nombre}
+                      aria-pressed={elegida}
+                    >
+                      <span className={estilos.soloLectores}>{opcion.nombre}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className={estilos.accionesPortada}>
+              {/*
+                Solo con foto: sin ella no hay colores de los que sacarla, y un
+                botón que no puede hacer nada es peor que no estar.
+              */}
+              {perfil.tieneFoto && (
+                <button
+                  type="button"
+                  className={estilos.accionMenor}
+                  onClick={() => cambio.mutate({ tipo: 'deLaFoto' })}
+                  disabled={cambio.isPending}
+                  data-rotulo="Los colores de mi foto"
+                >
+                  Los colores de mi foto
+                </button>
+              )}
               <button
                 type="button"
                 className={estilos.accionMenor}
-                onClick={() => cambio.mutate({ tipo: 'deLaFoto' })}
+                onClick={() => entrada.current?.click()}
                 disabled={cambio.isPending}
-                data-rotulo="Los colores de mi foto"
               >
-                Los colores de mi foto
+                Subir la mía
               </button>
-            )}
-            <button
-              type="button"
-              className={estilos.accionMenor}
-              onClick={() => entrada.current?.click()}
-              data-rotulo="Subir la mía"
-            >
-              Subir la mía
-            </button>
-            {perfil.portada.tipo !== 'NINGUNA' && (
-              <button
-                type="button"
-                className={estilos.accionMenor}
-                onClick={() => cambio.mutate({ tipo: 'ninguna' })}
-                data-rotulo="Quitar"
-              >
-                Quitar
-              </button>
-            )}
+              {perfil.portada.tipo !== 'NINGUNA' && (
+                <button
+                  type="button"
+                  className={estilos.accionMenor}
+                  onClick={() => cambio.mutate({ tipo: 'ninguna' })}
+                  disabled={cambio.isPending}
+                >
+                  Quitar
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
+      </div>
       <input
         ref={entrada}
         className={estilos.entradaOculta}

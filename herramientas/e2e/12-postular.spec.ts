@@ -9,10 +9,8 @@ import { borrarCuentasDePrueba, celularUnico, CLAVE_DE_CANDIDATO, correoDePrueba
  *
  *   1. El tablón dice de qué empresa es cada vacante.
  *   2. La ficha también, y no como un metadato más.
- *   3. **Antes del botón se dice quién va a recibir la candidatura**, con enlace
- *      al texto que se acepta. Aquí había una casilla obligatoria y se retiró:
- *      enviar la postulación a una empresa que el candidato eligió, después de
- *      leer quién la recibe, ya es el acto afirmativo que pide la ley 29733.
+ *   3. El botón identifica a quien recibe la postulación y la cabecera enlaza la
+ *      política de la empresa para la vacante.
  *   4. La postulación entra y sale en «Mis procesos» con su empresa.
  *
  * ⚠️ **ESCRIBE**: crea una cuenta `e2e.postular.<uuid>@example.com` y una
@@ -124,28 +122,12 @@ test.describe('Regresión · postular de punta a punta', () => {
     await expect(page.getByText(vacante.nombreEmpresa).first()).toBeVisible()
   })
 
-  test('antes del botón se dice quién recibe la candidatura, con enlace al texto', async ({
-    page,
-  }) => {
-    // Lo único que la casilla aportaba de verdad era el nombre de quien trata los
-    // datos. Sin ella, esa frase es lo que sostiene que el consentimiento esté
-    // informado, y el enlace tiene que llevar al texto de ESTA vacante, no al
-    // general: una empresa puede publicar el suyo y entonces es el que se firma.
+  test('el botón nombra al destinatario y su empresa enlaza la política de la vacante', async ({ page }) => {
     await entrarAlPortal(page, CORREO, CLAVE_DE_CANDIDATO)
     await page.goto(`/vacantes/${vacante.id}/postular`)
-
-    const aviso = page.getByText(/Al enviar,/)
-    await expect(aviso).toBeVisible()
-    await expect(aviso).toContainText(vacante.nombreEmpresa)
-
-    /*
-      ⚠️ **Acotado al aviso, y hace falta.** El pie del portal lleva otro enlace
-      que se llama igual —«Política de privacidad», desde el #17—, asi que
-      buscarlo en la pagina entera casa con dos y Playwright para en modo
-      estricto. El de aqui es el unico que interesa: el del pie va al texto
-      general y este al de ESTA vacante, que es justo lo que la prueba fija.
-    */
-    const enlace = aviso.getByRole('link', { name: /política de privacidad/i })
+    await expect(page.getByRole('button', { name: `Enviar mi postulación a ${vacante.nombreEmpresa}` })).toBeVisible()
+    await expect(page.getByText(/quedará registrado tu permiso|Guardamos ambas versiones|Si respondes «No»/i)).toHaveCount(0)
+    const enlace = page.getByRole('main').getByRole('link', { name: /política de privacidad/i })
     await expect(enlace).toHaveAttribute(
       'href',
       `/politica-de-privacidad?vacante=${vacante.id}#el-texto-que-aceptas`,

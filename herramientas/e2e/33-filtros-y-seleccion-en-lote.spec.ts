@@ -59,16 +59,18 @@ test.describe('«Filtros» sobre la vacante de siempre', () => {
 
   // AC-04 y AC-04b: en escritorio el panel flota; abrirlo y cerrarlo no mueve la tabla.
   test('el panel flota: no es modal, abrirlo y cerrarlo no mueve ni una fila, y el foco vuelve al botón', async ({ page }) => {
-    const cabecera = page.locator('table thead')
-    const antes = await cabecera.boundingBox()
+    const cabecera = page.getByRole('tabpanel').locator('table thead')
+    // El foco puede desplazar la ventana. Solo debe variar la medida si se mueve la tabla.
+    const posicion = () => cabecera.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+    const antes = await posicion()
     await abrirFiltros(page)
     // En escritorio no es modal: sin fondo apagado, la tabla sigue detrás.
     await expect(panelFiltros(page)).toHaveAttribute('aria-modal', 'false')
-    const abierto = await cabecera.boundingBox()
+    const abierto = await posicion()
     await cerrarFiltros(page)
-    const despues = await cabecera.boundingBox()
-    expect(abierto!.y).toBe(antes!.y)
-    expect(despues!.y).toBe(antes!.y)
+    const despues = await posicion()
+    expect(abierto).toBe(antes)
+    expect(despues).toBe(antes)
     await expect(botonFiltros(page)).toBeFocused()
   })
 

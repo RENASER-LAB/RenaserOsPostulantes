@@ -14,17 +14,31 @@ import { test } from './ayuda-candidato'
  * No escribe nada en la base.
  *
  * Lo que aquí no se mide —la nitidez a 2× y 3× y si la hormiga se reconoce a
- * 28 px— es de mirar, y lo mira QA con `herramientas/capturar-logo.mjs`. A 360
- * y 375 px, la cabecera se comprueba en `07-movil.spec.ts`.
+ * 34 px— es de mirar, y lo mira QA con `herramientas/capturar-logo.mjs`. A 320,
+ * 360 y 375 px, la cabecera se comprueba en `07-movil.spec.ts`.
  */
 
-/** `--tinta`. Literal a propósito: el AC pide este color y no negro puro. */
-const TINTA = 'rgb(16, 24, 40)'
+const TINTA = 'rgb(17, 19, 18)'
+const NEGRO = 'rgb(0, 0, 0)'
+const AZUL_DESPEGUE = 'rgb(5, 24, 127)'
+const BLANCO = 'rgb(255, 255, 255)'
 
 const cabecera = (page: Page) => page.getByRole('banner')
 const pie = (page: Page) => page.getByRole('contentinfo')
 /** El dibujo en sí. Por clase y no por rol: en los estados vacíos va dentro de un `aria-hidden`. */
 const dibujo = (dentro: Locator) => dentro.locator('.marca')
+
+async function comprobarColorDeCabecera(page: Page, enlace: Locator) {
+  const logo = dibujo(enlace)
+  await page.mouse.move(0, 0)
+  await enlace.focus()
+  await expect(logo).toHaveCSS('background-color', NEGRO)
+  await logo.hover()
+  await expect(logo).toHaveCSS('background-color', AZUL_DESPEGUE)
+  await expect(enlace).toHaveCSS('opacity', '1')
+  await page.mouse.move(0, 0)
+  await expect(logo).toHaveCSS('background-color', NEGRO)
+}
 
 async function medir(marca: Locator) {
   await expect(marca).toBeVisible()
@@ -63,18 +77,17 @@ const hayScrollHorizontal = (page: Page) =>
 
 test.describe('El logotipo nuevo en el portal', () => {
   // AC-01, AC-05
-  test('la cabecera de la portada lleva el logotipo de 28 px, en tinta, que vuelve a Inicio', async ({ page }) => {
+  test('el logo de 34 px vuelve a Inicio y solo se vuelve azul con el cursor encima', async ({ page }) => {
     await page.goto('/')
     const enlace = cabecera(page).getByRole('link', { name: 'EX, inicio' })
     await expect(enlace).toBeVisible()
     await expect(enlace).toHaveAttribute('href', '/')
 
     const marca = await medir(dibujo(enlace))
-    expect(Math.abs(marca.alto - 28), `alto ${marca.alto}`).toBeLessThanOrEqual(1)
+    expect(marca.alto).toBeCloseTo(34, 0)
     // El ancho sale de la proporción del archivo, 808 × 714.
-    expect(Math.abs(marca.ancho - 28 * (808 / 714)), `ancho ${marca.ancho}`).toBeLessThanOrEqual(1)
-    expect(marca.color).toBe(TINTA)
-    expect(marca.fondo, 'se pinta con currentColor, no en negro fijo').toBe(TINTA)
+    expect(marca.ancho).toBeCloseTo(34 * (808 / 714), 1)
+    await comprobarColorDeCabecera(page, enlace)
     expect(marca.mascara).toContain('logotipo')
 
     // La palabra con la hormiga vista desde arriba ya no existe en ningún sitio.
@@ -83,16 +96,16 @@ test.describe('El logotipo nuevo en el portal', () => {
   })
 
   // AC-03
-  test('en el pie mide 56 px en la portada y 24 en cualquier otro pie en columnas', async ({ page }) => {
+  test('en el pie oscuro de la portada y de vacantes la marca es blanca y mide 56 px', async ({ page }) => {
     await page.goto('/')
     const dePortada = await medir(dibujo(pie(page).getByRole('link', { name: 'EX, inicio' })))
     expect(Math.abs(dePortada.alto - 56), `alto ${dePortada.alto}`).toBeLessThanOrEqual(1)
-    expect(dePortada.fondo).toBe(TINTA)
+    expect(dePortada.fondo).toBe(BLANCO)
 
     await page.goto('/vacantes')
     const deVacantes = await medir(dibujo(pie(page).getByRole('link', { name: 'EX, inicio' })))
-    expect(Math.abs(deVacantes.alto - 24), `alto ${deVacantes.alto}`).toBeLessThanOrEqual(1)
-    expect(deVacantes.fondo).toBe(TINTA)
+    expect(Math.abs(deVacantes.alto - 56), `alto ${deVacantes.alto}`).toBeLessThanOrEqual(1)
+    expect(deVacantes.fondo).toBe(BLANCO)
   })
 
   // AC-04
@@ -109,12 +122,14 @@ test.describe('El logotipo nuevo en el portal', () => {
   })
 
   // AC-06
-  test('el enlace del correo que falla lo enseña a 48 px, sin anunciarlo', async ({ page }) => {
+  test('el enlace del correo que falla conserva el logo en la cabecera sin repetirlo en el mensaje', async ({ page }) => {
     await page.goto('/acceso')
-    await expect(page.getByRole('heading', { name: 'No pudimos abrir tu enlace.' })).toBeVisible()
-    const marca = await medir(dibujo(page.getByRole('main')))
-    expect(Math.abs(marca.alto - 48), `alto ${marca.alto}`).toBeLessThanOrEqual(1)
-    expect(marca.fondo).toBe(TINTA)
+    await expect(page.getByRole('heading', { name: 'No pudimos abrir tu enlace', exact: true })).toBeVisible()
+    const enlace = cabecera(page).getByRole('link', { name: 'EX, inicio' })
+    const marca = await medir(dibujo(enlace))
+    expect(marca.alto).toBeCloseTo(34, 0)
+    expect(marca.fondo).toBe(NEGRO)
+    await expect(dibujo(page.getByRole('main'))).toHaveCount(0)
   })
 
   // AC-06
@@ -129,7 +144,7 @@ test.describe('El logotipo nuevo en el portal', () => {
   })
 
   // AC-07
-  test('la pestaña lleva `/favicon.png`, nadie pide `/hormiga.svg` y la consola queda limpia', async ({ page }) => {
+  test('la pestaña lleva la hormiga blanca sobre azul Despegue y la consola queda limpia', async ({ page }) => {
     const pedidas: string[] = []
     const errores: string[] = []
     page.on('request', (r) => pedidas.push(new URL(r.url()).pathname))
@@ -143,12 +158,16 @@ test.describe('El logotipo nuevo en el portal', () => {
 
     const icono = page.locator('link[rel="icon"]')
     await expect(icono).toHaveCount(1)
-    await expect(icono).toHaveAttribute('href', '/favicon.png')
-    await expect(icono).toHaveAttribute('type', 'image/png')
+    await expect(icono).toHaveAttribute('href', /^\/favicon\.svg(\?.*)?$/)
+    await expect(icono).toHaveAttribute('type', 'image/svg+xml')
 
-    const favicon = await page.request.get('/favicon.png')
+    const favicon = await page.request.get((await icono.getAttribute('href'))!)
     expect(favicon.status()).toBe(200)
-    expect(favicon.headers()['content-type']).toContain('image/png')
+    expect(favicon.headers()['content-type']).toContain('image/svg+xml')
+    const svg = await favicon.text()
+    expect(svg).toMatch(/<rect\b[^>]*fill="#05187f"/)
+    expect(svg).toMatch(/<svg\b[^>]*fill="#ffffff"/)
+    expect(svg).toContain('stroke="#ffffff"')
 
     expect(pedidas.filter((ruta) => ruta.endsWith('/hormiga.svg'))).toEqual([])
     expect(existsSync(resolve(process.cwd(), 'public/hormiga.svg')), 'el SVG viejo sigue en public/').toBe(false)
@@ -192,7 +211,7 @@ test.describe('El logotipo nuevo en el portal', () => {
     expect(fondo).toBe(textoDelSistema)
     expect(fondo).not.toBe('rgba(0, 0, 0, 0)')
     const caja = (await marca.boundingBox())!
-    expect(caja.height).toBeGreaterThan(27)
+    expect(caja.height).toBeCloseTo(34, 0)
   })
 
   // Punto 8 de la spec: si el PNG no llega, el hueco se queda y el enlace conserva su nombre.
@@ -216,8 +235,8 @@ test.describe('El logotipo nuevo en el portal', () => {
     await expect(enlace).toBeVisible()
     await expect.poll(() => cortadas.length, 'la imagen del logotipo debe haberse pedido y cortado').toBeGreaterThan(0)
     const caja = (await dibujo(enlace).boundingBox())!
-    expect(Math.abs(caja.height - 28)).toBeLessThanOrEqual(1)
-    expect(Math.abs(caja.width - 28 * (808 / 714))).toBeLessThanOrEqual(1)
+    expect(caja.height).toBeCloseTo(34, 0)
+    expect(caja.width).toBeCloseTo(34 * (808 / 714), 1)
     expect((await cabecera(page).boundingBox())!.height, 'la cabecera no cambia de alto').toBeCloseTo(await altoDeLaCabeceraMedido(page), 0)
     // Nada de imagen rota del navegador: el logotipo no es un `<img>`.
     await expect(enlace.locator('img')).toHaveCount(0)
@@ -230,7 +249,7 @@ test.describe('El logotipo nuevo en el portal', () => {
 
 test.describe('El logotipo nuevo en el panel', () => {
   // AC-02
-  test('la cabecera lleva el logotipo de 28 px y «Panel del equipo», y lleva a Vacantes', async ({ page }) => {
+  test('la cabecera lleva el logotipo de 34 px y «Panel del equipo», y lleva a Vacantes', async ({ page }) => {
     await entrarAlPanel(page)
     // Cualquier pantalla del panel que no sea Vacantes, para que el clic de abajo
     // lleve a algún sitio. Era `/admin/pruebas`, que se retiró y ahora redirige.
@@ -241,8 +260,9 @@ test.describe('El logotipo nuevo en el panel', () => {
     await expect(enlace).toHaveAttribute('href', '/admin')
 
     const marca = await medir(dibujo(enlace))
-    expect(Math.abs(marca.alto - 28), `alto ${marca.alto}`).toBeLessThanOrEqual(1)
-    expect(marca.fondo).toBe(TINTA)
+    expect(marca.alto).toBeCloseTo(34, 0)
+    await expect(cabecera(page)).toHaveCSS('height', '58px')
+    await comprobarColorDeCabecera(page, enlace)
 
     await enlace.click()
     await expect(page).toHaveURL(/\/admin\/?$/)

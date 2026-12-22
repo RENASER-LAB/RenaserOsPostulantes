@@ -30,22 +30,8 @@
  * En el telefono (≤ 30rem) el panel es una hoja inferior con velo, y los
  * ajustes se pintan como la misma hoja, con la flecha «Volver a tus avisos».
  *
- * Los avisos entran **escalonados y desenfocandose**: `x: 20, blur(10px)` con
- * un retraso por posicion. Es la unica animacion del portal que dibuja una
- * entrada, y aqui se gana el sitio — la campana se abre sobre contenido que ya
- * estaba, asi que el movimiento es lo que dice cual es la parte nueva.
- *
- * ⚠️ **Lo que se copio es el diseño, no el stack.** El original viene en
- * shadcn + Tailwind + lucide, y cuando se hizo el portal no tenia ninguno de los
- * tres —desde el 01/10/2026 tiene los dos primeros, solo en `/vacantes`—: esto
- * son modulos CSS y los tokens de «El escaparate». Lo que si se usa tal cual es `motion`,
- * que ya estaba en el proyecto — esta es la primera pantalla que la estrena.
- *
- * ⚠️ **Y la superficie se queda clara.** El original va en negro translucido con
- * desenfoque de fondo, pensado para flotar sobre una imagen. Aqui flota sobre la
- * cabecera blanca del portal: no hay nada detras que desenfocar, y seria el unico
- * elemento oscuro de todo el mundo visual. La forma es la suya; el color, el de
- * la casa.
+ * El panel nace junto a la campana o desde abajo en móvil. Con teclado,
+ * movimiento reducido o la guía abierta se muestra en su posición final.
  *
  * Dos decisiones que el diseño trae y valen mas que la forma:
  *
@@ -75,7 +61,9 @@ import {
   type ManejoDeAjustes,
 } from './notificaciones/Ajustes'
 import { GuiaDeAvisos, type PasoDeLaGuia } from './notificaciones/Guia'
-import { guiaHecha, olvidarLaGuia, useGuiaPedida } from './notificaciones/guiaPedida'
+import { useCorte } from './useCorte'
+import { IconoInformacion } from './Iconos'
+import { guiaHecha, olvidarLaGuia, repetirLaGuia, useGuiaPedida } from './notificaciones/guiaPedida'
 import estilos from './Campana.module.css'
 
 /**
@@ -110,15 +98,10 @@ export function Campana() {
   const ajustes = useRef<ManejoDeAjustes>(null)
   const guiaPedida = useGuiaPedida()
   const [paso, setPaso] = useState<PasoDeLaGuia | null>(null)
-  /*
-    Quien pidio menos movimiento no recibe ninguno.
-
-    `motion` lo respeta si se le pregunta, y aqui importa mas que en otros sitios:
-    la entrada escalonada con desenfoque es justo el tipo de animacion que provoca
-    mareo a quien es sensible a ella. Sin esto, la unica forma de leer sus avisos
-    seria esperar a que pararan de moverse.
-  */
-  const sinMovimiento = useReducedMotion()
+  const [teclado, setTeclado] = useState(false)
+  const hoja = useCorte('(max-width: 30rem)')
+  const sinMovimiento = useReducedMotion() || teclado || guiaPedida
+  const origen = hoja ? { y: 18, scale: 1 } : { y: -5, scale: .975 }
 
   const consulta = useQuery({
     queryKey: ['avisos'],
@@ -223,7 +206,7 @@ export function Campana() {
   /** Saltada, «Ahora no», «Entendido», Esc o «Activar WhatsApp»: vista, aquí y en el servidor. */
   function darLaGuiaPorVista() {
     // Que no se guarde no es para tanto: saldría otra vez en la próxima visita.
-    marcarGuiaVista().catch(() => undefined)
+    if (!datos?.guiaVista) marcarGuiaVista().catch(() => undefined)
     cache.setQueryData<Notificaciones>(CLAVE_NOTIFICACIONES, (antes) => (antes ? { ...antes, guiaVista: true } : antes))
     guiaHecha()
     setPaso(null)
@@ -275,7 +258,8 @@ export function Campana() {
         ref={boton}
         type="button"
         className={estilos.boton}
-        onClick={() => {
+        onClick={evento => {
+          setTeclado(evento.detail === 0)
           // Al abrirla, lo de ahora y no lo de hace un rato: un aviso que llegó por una
           // acción de otra pantalla o del equipo no puede esperar a que se recargue (AC-10).
           if (!abierta) void consulta.refetch()
@@ -303,12 +287,13 @@ export function Campana() {
           <motion.div
             ref={panel}
             className={estilos.panel}
+            data-en-guia={enGuia || undefined}
             role="dialog"
             aria-label="Tus avisos"
-            initial={sinMovimiento ? false : { opacity: 0, y: 10, scale: 0.95 }}
+            initial={sinMovimiento ? false : { opacity: 0, ...origen }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={sinMovimiento ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: sinMovimiento ? 0 : 0.2 }}
+            exit={sinMovimiento ? { opacity: 1 } : { opacity: 0, ...origen, transition: { duration: .13 } }}
+            transition={{ duration: sinMovimiento ? 0 : .2, ease: [.23, 1, .32, 1] }}
           >
             <span className={estilos.asa} aria-hidden="true" />
             <div className={estilos.cabecera}>
@@ -375,6 +360,11 @@ export function Campana() {
                 />
               ))}
             </div>
+            {datos?.guiaVista !== undefined && !enGuia && (
+              <button className={estilos.verGuia} type="button" onClick={repetirLaGuia}>
+                <IconoInformacion tamano={17} /> Ver guía de avisos
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -436,10 +426,7 @@ export function destinoDelAviso(aviso: AvisoDelPortal): string | null {
 /**
  * Un aviso de la lista.
  *
- * Entra desde la derecha desenfocandose, con un retraso proporcional a su
- * posicion: los de arriba primero. El tope de retraso existe porque quien lleva
- * meses sin entrar puede tener veinte, y sin el, el ultimo tardaria dos segundos
- * en aparecer sobre un panel que ya se puede desplazar.
+ * Breve aparición en orden, incluso con un historial largo.
  */
 function Aviso({
   aviso,
@@ -454,7 +441,7 @@ function Aviso({
   alAbrir: () => void
   alNavegar: () => void
 }) {
-  const retraso = Math.min(posicion * 0.06, 0.5)
+  const retraso = Math.min(posicion * .02, .08)
 
   const cuerpo = (
     <>
@@ -474,9 +461,10 @@ function Aviso({
   return (
     <motion.div
       className={estilos.aviso}
-      initial={sinMovimiento ? false : { opacity: 0, x: 20, filter: 'blur(10px)' }}
-      animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-      transition={{ duration: sinMovimiento ? 0 : 0.3, delay: sinMovimiento ? 0 : retraso }}
+      data-nuevo={!aviso.leidoEn || undefined}
+      initial={sinMovimiento ? false : { opacity: 0, y: -3 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: sinMovimiento ? 0 : .16, delay: sinMovimiento ? 0 : retraso }}
     >
       {/*
         Con proceso detras es un enlace; sin el, un boton. Los dos se estiran

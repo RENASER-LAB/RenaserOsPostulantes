@@ -126,13 +126,16 @@
 .saber {
   display: flex;
   flex-direction: column;
-  gap: var(--e4);
-  margin-top: var(--e6);
+  gap: 10px;
+  margin-top: 22px;
 }
+.saber .presentacion { margin: 0; font-size: 15px; }
+.saber b { color: var(--tinta); font-weight: 550; }
 
 .empezar {
   composes: acentoGrande from '../../estilos/piezas.module.css';
-  margin-top: var(--e6);
+  gap: 10px;
+  margin-top: 24px;
   align-self: flex-start;
 }
 
@@ -187,3 +190,19 @@
     padding: var(--e3) var(--e4) var(--e7);
   }
 }
+
+.portada, .marco {
+  max-width: 760px;
+  margin-inline: auto;
+  background: white;
+  padding: var(--aire-paso);
+  border: 1px solid var(--regla);
+  border-radius: var(--radio-paso);
+  box-shadow: var(--sombra-tarjeta);
+}
+.portada > .presentacion:first-child, .marco h1 { margin: 0; }
+.presentacion { max-width: 62ch; font-size: clamp(16px,1.45vw,18px); }
+.datos { border: none; border-radius: 16px; padding: 20px; gap: 20px 40px; background: var(--nube-hundida); margin-top: 24px; }
+.cifra { color: var(--activo); }
+.barra { border-radius: 20px; }
+@media (max-width: 520px) { .empezar { width: 100%; } }

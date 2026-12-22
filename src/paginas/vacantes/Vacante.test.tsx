@@ -53,6 +53,14 @@ async function abrir(v: VacantePublica) {
 }
 
 describe('la vacante del portal con la presentación de su empresa', () => {
+  it('mantiene una vía a la lista, la remuneración y el destino de postulación al abrir un enlace directo', async () => {
+    await abrir(vacante({ proposito: '   ', descripcion: 'Preparar los despachos del día.' }))
+    expect(screen.getByText('Preparar los despachos del día.')).toBeTruthy()
+    expect(screen.getByText('La empresa no publica el sueldo')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Volver a las vacantes/ }).getAttribute('href')).toBe('/vacantes')
+    expect(screen.getByRole('link', { name: 'Postular a este puesto' }).getAttribute('href')).toBe('/registro?vacante=7')
+  })
+
   it('7b: ya no lleva la etiqueta «Vacante / Ficha del puesto»', async () => {
     const { container } = await abrir(vacante())
     expect(container.querySelector('[data-seccion="Vacante / Ficha del puesto"]')).toBeNull()

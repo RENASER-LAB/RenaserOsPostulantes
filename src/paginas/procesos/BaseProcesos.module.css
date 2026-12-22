@@ -1,0 +1,57 @@
+.pagina {
+  composes: pagina from '../vacantes/Horizonte.module.css';
+  --limite: 1120px;
+  --aire-ficha: clamp(20px, 2.2vw, 30px);
+  --fondo-suave: #f2f6ff;
+  min-height: calc(100svh - var(--alto-cabecera));
+}
+.pagina :where(p, h2, h3, ol) { margin: 0; }
+.pagina ol { padding: 0; list-style: none; }
+.pagina a { text-underline-offset: 4px; }
+.pagina :is(a, button, summary):focus-visible { outline-offset: 4px; border-radius: 12px; }
+.pagina :is(a, button, summary) { scroll-margin-top: calc(var(--alto-cabecera) + 16px); }
+.tarjeta {
+  padding: var(--aire-ficha);
+  background: white;
+  border: var(--borde-tarjeta);
+  border-radius: 24px;
+  box-shadow: var(--sombra-tarjeta);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.autor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  align-items: baseline;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -.01em;
+  color: var(--tinta2);
+}
+.autor span:first-child:not(:last-child) { font-weight: 550; }
+.autor span:last-child { font-size: 14px; text-wrap: pretty; }
+.autor span + span::before { content: '·'; margin-right: 10px; }
+.estado {
+  composes: tarjeta;
+  width: min(660px, var(--ancho-util));
+  margin-inline: auto;
+}
+.pagina:has(> .estado) { padding-top: clamp(20px, 6vw, 86px); }
+:root .pagina .estado h1 {
+  font: 540 clamp(26px, 3vw, 38px)/1.18 var(--fuente);
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.estado p { margin: 14px 0 22px; color: var(--tinta2); }
+.barra { height: 12px; margin-top: 20px; background: var(--fondo-suave); border-radius: 12px; }
+.barraMedia { width: 80%; }
+.barraCorta { width: 59%; }
+@media (max-width: 700px) {
+  .pagina { --aire-ficha: 18px; }
+  .tarjeta { border-radius: 20px; }
+  .autor { flex-direction: column; gap: 2px; margin-top: 4px; font-size: 14px; }
+  .autor span:last-child { font-size: 13px; }
+  .autor span + span::before { content: none; }
+}

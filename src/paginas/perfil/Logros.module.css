@@ -9,14 +9,13 @@
  */
 
 .rotulo {
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-etiqueta);
-  text-transform: uppercase;
-  color: var(--tinta3);
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 550;
+  letter-spacing: -.02em;
+  color: var(--tinta);
 }
 
-/* Debajo de las señas y de las reseñas, antes de los enlaces. */
 .enLaCabecera .rotulo {
   margin: var(--e4) 0 var(--e2);
 }
@@ -49,7 +48,7 @@
 
 .logro {
   display: grid;
-  grid-template-columns: 1.25em minmax(0, 1fr);
+  grid-template-columns: 25px minmax(0, 1fr);
   column-gap: var(--e2);
   align-items: baseline;
 }
@@ -69,7 +68,13 @@
 /* El número en un tono neutro, con cifras del mismo ancho para que alineen. */
 .numero {
   font-weight: 550;
-  color: var(--tinta3);
+  display: grid;
+  place-items: center;
+  height: 25px;
+  background: var(--activo-bruma);
+  color: var(--tinta2);
+  border-radius: 50%;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 

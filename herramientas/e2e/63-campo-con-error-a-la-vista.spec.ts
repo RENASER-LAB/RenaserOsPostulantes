@@ -135,8 +135,10 @@ test('3 · descartar: el motivo, opcional, se ve entero dentro de la ventana, y 
     await page.getByRole('button', { name: /^Vista Campo/i }).click()
     await page.getByRole('button', { name: 'Descartar', exact: true }).click()
     const ventana = page.getByRole('dialog')
-    await ventana.getByLabel('Por qué no continúa (opcional)').focus()
-    await loEnfocadoSeVeEntero(page, `descartar a ${tamano.width} px`)
+    const motivo = ventana.getByLabel('Por qué no continúa (opcional)')
+    await motivo.focus()
+    await expect(motivo).not.toHaveAttribute('aria-invalid', 'true')
+    await loEnfocadoSeVeEntero(page, `descartar a ${tamano.width} px`, 'ayuda')
     await ventana.getByRole('button', { name: 'Cancelar' }).click()
     await expect(ventana).toBeHidden()
   }

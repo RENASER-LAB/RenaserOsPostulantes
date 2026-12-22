@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { entrarAlPanel } from './ayuda'
+import { entrarAlPanel, idDeVacante, VACANTES } from './ayuda'
+import { bancosDeRenaser, pruebaDeRenaser } from './ayuda-pesos-con-candidatos'
 import { crearCuentaDeCandidato, test } from './ayuda-candidato'
 import { correoDePrueba, limpiarSiempre, literal, sql } from './base-de-datos'
 import {
@@ -104,15 +105,18 @@ test.afterAll(async () => {
 
 test.describe('El origen de las preguntas', () => {
   test('AC-02 · las vacantes de antes siguen con el banco de su nivel', async () => {
-    // Las que existían al aplicar la V66 en este clon: las de la siembra.
+    // MigracionPreguntasPropiasIT prueba la migración desde V65. El clon sintético
+    // crea las tres vacantes de nivel después de instalar V66.
     const deAntes = consultar(`select v.id from vacante v
        where v.eliminada_en is null and v.aplica_evaluacion
          and v.creado_en < (select installed_on from flyway_schema_history where version = '66')`)
-    expect(deAntes.length).toBeGreaterThan(0)
-    for (const v of deAntes) {
-      const d = await vacanteDe(equipo, Number(v.id))
-      expect.soft(d.origenPreguntas, `vacante ${v.id}`).toBe('NIVEL')
-      expect.soft(d.bancoPrestado, `vacante ${v.id}`).toBe(false)
+    const ids = deAntes.length ? deAntes.map(v => Number(v.id)) : await Promise.all(Object.values(VACANTES).map(idDeVacante))
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) {
+      const d = await vacanteDe(equipo, id)
+      expect.soft(d.aplicaEvaluacion, `vacante ${id}`).toBe(true)
+      expect.soft(d.origenPreguntas, `vacante ${id}`).toBe('NIVEL')
+      expect.soft(d.bancoPrestado, `vacante ${id}`).toBe(false)
     }
   })
 
@@ -203,6 +207,8 @@ test.describe('El origen de las preguntas', () => {
     const sinEval = await crearVacante(equipo, apagada, ejecucion)
     await exigir(`/panel/vacantes/${sinEval}/origen-preguntas`, equipo, 'POST', { origen: 'SIN_EVALUACION' })
 
+    // La cabecera solo se muestra desde 1440 px. La misma fila se mide luego hasta 375 px.
+    await page.setViewportSize({ width: 1440, height: 900 })
     await entrarAlPanel(page)
     await page.goto('/admin')
     await expect(page.getByRole('cell', { name: titulo(sinPreguntas), exact: true })).toBeVisible({ timeout: 20_000 })
@@ -387,7 +393,11 @@ test.describe('Una empresa sin banco propio', () => {
     // se miden con la misma vara. Apagar y encender por el endpoint de antes no puede
     // dejar a una vacante con gente dentro sin el banco con el que ya se midieron.
     const prestada = sembrarVacanteDeAntes(b, 'Prestada con postulantes', true)
-    await elegirLaPruebaDelPuesto(tokenB, prestada)
+    // V74 deja fijados el banco y la prueba que ya estaban asignados.
+    // La empresa B ya no puede elegir una plantilla ajena desde el panel.
+    sql(`update vacante set version_banco_fija_id = ${bancosDeRenaser().anterior},
+         version_plantilla_prueba_id = ${pruebaDeRenaser().version}, instrumento_etapa_tecnica = 'PLANTILLA'
+         where id = ${prestada} and organizacion_id = ${b.id}`)
     const publicacion = await pedir(`/panel/vacantes/${prestada}/publicacion`, tokenB, 'POST', {})
     expect(publicacion.estado, JSON.stringify(publicacion.cuerpo)).toBeLessThan(300)
     const candidata = await cuentaDeCandidato('Postulante prestada', correos)
