@@ -1,26 +1,7 @@
 /*
- * La campana de la cabecera.
- *
- * La forma sigue el `NotificationPopover` —contador en circulo sobre la esquina
- * del boton, panel de 20rem con esquinas de 12px, cabecera con linea inferior,
- * lista con divisores, y cada aviso con su punto a la izquierda del titulo y la
- * hora a la derecha— traducido a los tokens de «El escaparate». Las medidas del
- * original se conservan: `p-4` es `--e4`, `w-80` son 20rem, `max-h-[400px]` son
- * 25rem.
- *
- * ⚠️ **La superficie se queda clara.** El original va en negro translucido con
- * desenfoque de fondo, pensado para flotar sobre una imagen; aqui flota sobre la
- * cabecera blanca del portal, donde no hay nada que desenfocar y seria el unico
- * elemento oscuro de todo el mundo visual.
- *
- * El contador y el punto son `--duda` y no el coral: en este portal el coral
- * significa una sola cosa, «te toca a ti», y un aviso no le da ningun turno — le
- * cuenta algo que puede cambiar su decision, que es lo que ese token nombra.
- *
- * ⚠️ **Llego de `main` escrita contra «El canto» y se migro el 15/09/2026.**
- * Tenia la pastilla de 999 px, un radio de 12 px a mano, la sombra en la pizarra
- * `#232b36` que ya no existe, tres anillos de foco propios y el alto de la
- * cabecera escrito a mano. Nada de eso era decision: era el mundo anterior.
+ * Campana del portal. Los estilos de Despegue se aplican al final
+ * del módulo. La hoja móvil se ancla a la ventana, incluso al abrir
+ * los ajustes o pasar de la campana a la guía durante la entrada.
  */
 
 .contenedor {

@@ -193,7 +193,7 @@
   justify-content: flex-end;
 }
 
-/* Los botones de la casa: en MAYÚSCULAS, como todos los de Northstar. */
+/* Estilos base. Despegue ajusta el texto y los radios al final del módulo. */
 .principal {
   composes: solido from '../../estilos/piezas.module.css';
   padding: 0 var(--e4);

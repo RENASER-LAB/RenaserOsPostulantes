@@ -1,8 +1,8 @@
 /**
  * Quién pide la guía de los avisos y quién la pinta (25/11/2026).
  *
- * La pide «Mis procesos» —es ahí donde sale, la primera vez que se entra con alguna
- * postulación— y la pinta la campana, que vive en la cabecera del armazón y es la que tiene
+ * «Mis procesos» la solicita al entrar o la ofrece desde la confirmación de envío.
+ * La pinta la campana, que vive en la cabecera del armazón y es la que tiene
  * el botón, la tuerca y la ventana sobre los que se pone el foco. Son dos ramas del árbol que
  * no se ven, así que se hablan por aquí, como un interruptor con tres posiciones:
  *

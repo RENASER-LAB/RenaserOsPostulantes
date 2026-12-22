@@ -1,13 +1,7 @@
 /*
- * «Ajustes de avisos» (V92; desde el 25/11/2026 se abre con la tuerca de la campana): la
- * ventana con los tres canales. Hasta ese día vivía aquí también el botón «Notificaciones» de
- * «Mis procesos» y su mensaje flotante; se quitaron.
- *
- * Northstar: papel, tinta, el filete negro al 10 % y esquinas de 4–8 px. El verde es solo de
- * WhatsApp —su interruptor encendido—, como en la tarjeta que sustituyó (ver «La excepción de
- * WhatsApp» en DESIGN.md), y la línea de la confirmación recién llegada. El resto de
- * interruptores, en tinta. «¿Tienes dudas?» (09/12/2026) es el único bloque en el azul de
- * acción: bruma de fondo y el botón con su contorno.
+ * «Ajustes de avisos» se abre desde la campana de Despegue y afecta a
+ * todos los procesos. El diálogo llega a 504 px en escritorio.
+ * El interruptor verde identifica WhatsApp.
  *
  * En el teléfono (≤ 30rem, el mismo corte que la hoja de la campana) la ventana es una hoja
  * inferior con su asa y la flecha «Volver a tus avisos» en lugar de la ×.

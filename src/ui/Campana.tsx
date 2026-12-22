@@ -1,31 +1,11 @@
 /**
- * La campana: lo que paso mientras no estaba.
+ * La campana de Despegue muestra los avisos de la cuenta. Los cambios
+ * de etapa y la contratación enlazan al detalle mediante postulacionUuid.
+ * El contador se conserva al desplegar el panel de hasta 380 px.
  *
- * El portal solo sabia avisar de una forma —mandando un correo— y el correo se
- * pierde: cae en promociones, se marca leido sin abrir, llega a una direccion
- * que el cargador de curriculums invento y que nadie mira. Cuando la persona
- * entra, lo que ocurrio entretanto no estaba en ninguna parte.
- *
- * ## De donde sale la forma
- *
- * Sigue el `NotificationPopover`: boton de icono con el contador en circulo
- * sobre la esquina, panel que entra con escala (22rem desde el 25/11/2026, para
- * que quepan «Marcar todos como leidos» y la tuerca), cabecera con «Marcar
- * todos como leidos», y una lista con divisores donde cada aviso lleva su punto
- * a la izquierda del titulo, la hora a la derecha y el detalle debajo.
- *
- * ## La tuerca y la guia (25/11/2026)
- *
- * En la cabecera del panel, junto a «Marcar todos como leidos», va la tuerca
- * «Ajustes de avisos»: abre la ventana de WhatsApp, correo y campana
- * (`notificaciones/Ajustes.tsx`), que antes colgaba de un boton en «Mis
- * procesos». Lleva un puntito verde, nunca un texto, cuando WhatsApp se puede
- * activar y no esta encendido ni esperando.
- *
- * La primera vez que alguien entra en «Mis procesos» con alguna postulacion,
- * esa pantalla pide la guia (`notificaciones/guiaPedida.ts`) y aqui se pinta
- * (`notificaciones/Guia.tsx`): la campana es la duena del boton, la tuerca y la
- * ventana sobre los que se pone el foco, y abre el panel en el paso 2.
+ * Los ajustes reúnen correo, portal y WhatsApp. La primera visita a Mis
+ * procesos puede pedir la guía. Al llegar de un envío se ofrece mediante
+ * un botón para dejar visible la confirmación. En el paso 2 se abre la hoja.
  *
  * En el telefono (≤ 30rem) el panel es una hoja inferior con velo, y los
  * ajustes se pintan como la misma hoja, con la flecha «Volver a tus avisos».

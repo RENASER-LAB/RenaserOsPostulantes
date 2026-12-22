@@ -3,8 +3,8 @@
  *
  * Los ajustes de avisos dejaron de ser un botón en «Mis procesos» y pasaron a una tuerca
  * dentro de la campana. Para que se sepa dónde están, la primera vez que alguien entra en
- * «Mis procesos» con alguna postulación sale esto, una sola vez por cuenta (el servidor lo
- * recuerda, V93):
+ * «Mis procesos» con alguna postulación se ofrece la guía. Tras un envío, se abre desde
+ * la confirmación. La campana permite repetirla aunque el servidor la marque como vista.
  *
  *   1. «Tus avisos, en un solo lugar», con el foco en la campana.
  *   2. La campana se abre y el foco pasa a la tuerca: «Elige dónde recibir avisos».

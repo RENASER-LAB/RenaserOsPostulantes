@@ -1,12 +1,11 @@
 /*
- * ⚠️ **El mundo vigente es «Northstar» (portal 13/11/2026, panel 14/11/2026)**,
- * y vive en el bloque «EL MUNDO NORTHSTAR» del final de este archivo, que pisa
- * los tokens de aquí arriba. Este encabezado, la Geist de abajo y la base de
- * tokens son de mundos anteriores y se conservan como historia. DESIGN.md
- * describe lo vigente.
+ * Base compartida del portal y del panel. El bloque Northstar del final
+ * define la base que conserva el panel privado y el azul de marca de EX.
+ * Armazon importa postulante.css para las rutas Despegue. Su selector
+ * body:has([data-despegue]) alcanza también los diálogos montados en body.
+ * Las medidas y variantes actuales están en DESIGN.md.
  *
- * El mundo visual del portal: «El escaparate».
- *
+ * Antecedentes de los estilos base de «El escaparate».
  * Un cuarto de luz calida con una sola pieza iluminada. El fondo es un pastel
  * anaranjado y las superficies de encima son nube blanca, asi que se leen como
  * objetos puestos sobre una mesa. En medio hay una vitrina —tarjeta de borde
@@ -774,27 +773,12 @@ time,
 
 
 /* ==================================================================
- * EL MUNDO NORTHSTAR (13/11/2026) — el portal y, desde el 14/11, el panel.
+ * EL MUNDO NORTHSTAR · base del panel privado y valores compartidos.
  *
- * El portal replica el estilo de northstar-template-demo.vercel.app: papel
- * #FCFCFA, tinta #111312, azul #1E3A8A, Onest + Syne, filetes negros al 10 %,
- * esquinas rectas en las celdas. El detalle y el porqué, en DESIGN.md.
- *
- * ⚠️ **Desde el 14/11/2026 vale también para el panel.** Lo de arriba de esta
- * línea es «El cielo despejado» y solo sobrevive donde esto no lo pisa. El
- * `:not(.mundo-panel)` casa siempre —ya nadie pone esa clase en `<html>`— y se
- * dejó para no bajar la especificidad. Las piezas compartidas
- * (`piezas.module.css`, `ui/`) siguen la misma regla: lo que manda es el bloque
- * del final, bajo `:global(html:not(.mundo-panel))`.
+ * Los selectores con :not(.mundo-panel) conservan su especificidad histórica.
+ * El portal define la paleta de Despegue en postulante.css y sus variantes
+ * en los módulos de cada componente. Onest y Syne se sirven desde el sitio.
  * ================================================================== */
-
-/*
- * Desde el 13/11/2026 el estilo es el de northstar-template-demo.vercel.app:
- * Onest para todo (cuerpo y titulares, peso 400 y tracking muy cerrado en el
- * titular) y Syne para la voz de interfaz —el boton de la cabecera, el pie,
- * los titulos de tarjeta oscura—. Las dos son libres (Google Fonts, OFL) y se
- * sirven desde el propio sitio, variables, latin y latin-ext.
- */
 @font-face {
   font-family: Onest;
   font-style: normal;
