@@ -1,20 +1,24 @@
 # Los documentos del portal
 
-Empieza aquí. Cada documento cubre **un tema y dice de qué fecha es**; el estado presente vive
-en los temáticos, y lo que se hizo un día concreto, en las bitácoras de cada mes.
+El portal del postulante y los accesos del equipo usan **Despegue**.
+El panel privado conserva **Northstar**. Las guías temáticas describen el
+comportamiento vigente. Las bitácoras y los estudios previos conservan sus fechas.
 
 ## Para orientarse
 
 | Si vas a… | Lee |
 |---|---|
+| Ver las 21 rutas del postulante, los accesos de empresa y los límites del rediseño | [03-ESTADO-DEL-REDISENO.md](03-ESTADO-DEL-REDISENO.md) |
+| Revisar el aspecto de los componentes y sus estados | [DESIGN.md](../DESIGN.md) y [catálogo visual](../.impeccable/design.json) |
+| Comprobar el flujo desde la búsqueda hasta la contratación y la lectura del aviso | [QA-DESPEGUE.md](QA-DESPEGUE.md) |
+| Consultar el objetivo del portal, los usuarios y las restricciones | [PRODUCT.md](../PRODUCT.md) |
 | Entender qué ve y qué hace quien postula, pantalla por pantalla | [02-QUE-VE-EL-CANDIDATO.md](02-QUE-VE-EL-CANDIDATO.md) |
 | Seguir el proceso entero, los dos lados, con lo que desbloquea cada paso | [06-FLUJO-COMPLETO.md](06-FLUJO-COMPLETO.md) |
-| Tocar el panel del equipo: entrar, el menú lateral, el ranking por etapas, qué exige publicar una vacante, corregirla con el lápiz, archivarla o eliminarla, el plazo de su prueba, las reseñas de empresas y su moderación, los colaboradores, las sedes y los cargos, y contratar; de dónde salen las preguntas de una vacante, su editor y su nota en la ficha; la prueba técnica de cada vacante nueva, su editor (cabecera fija, criterios plegables, archivos por pregunta, configuración con la fecha límite y la guía «!»), su ficha y el ranking por id de criterio; las pruebas sin completar en la tabla, el filtro «Prueba» y «Darle más tiempo»; «Qué buscar en el CV»: la casilla privada, los puntos y el orden del ranking, el bloque de la ficha y el Excel; «Pruebas»: el índice de lo escrito en el editor, la búsqueda con etiquetas, la vista previa al lado o en hoja y «Usar en otra vacante»; los informes por etapa: la barra de la ficha, el visor de la vacante y sus descargas en PDF y `.zip`; el «Perfil de la empresa» con su vista previa, sus pestañas «Perfil» y «Brochure» y el brochure en PDF, y el «Video del puesto»; «Etapas de esta vacante»: el recorrido de cada vacante, su ⓘ, «Fijo desde el primer postulante» y lo que lo sigue en el resto del panel | [PANEL.md](PANEL.md) |
+| Trabajar en el panel, configurar vacantes, revisar informes, contratar y administrar empresas | [PANEL.md](PANEL.md) |
 | Escribir código: los comportamientos que no se reescriben, las trampas que ya costaron un fallo, cómo se nombra aquí | [REGLAS-DEL-CODIGO.md](REGLAS-DEL-CODIGO.md) |
 | Levantarlo, apuntarlo a un backend, saber a qué base escribes y correr los e2e sobre el snapshot de QA | [TRABAJAR-EN-LOCAL.md](TRABAJAR-EN-LOCAL.md) |
-| Tocar diseño: el mundo visual «Northstar» del portal y del panel, sus reglas, el logotipo y la excepción verde de WhatsApp | [DESIGN.md](../DESIGN.md) |
 | Saber dónde está cada carpeta de `src/`, cómo se usa `impeccable` y qué dependencias hay | [MAPA-DEL-CODIGO.md](MAPA-DEL-CODIGO.md) |
-| Saber qué falta y qué está a medias | [PENDIENTES.md](PENDIENTES.md), [03-ESTADO-DEL-REDISENO.md](03-ESTADO-DEL-REDISENO.md) |
+| Revisar limitaciones e incidencias conocidas | [PENDIENTES.md](PENDIENTES.md) |
 | Saber por qué algo quedó así, o qué se probó al construirlo | [BITACORA-2026-11.md](BITACORA-2026-11.md), [BITACORA-2026-10.md](BITACORA-2026-10.md), [BITACORA-2026-09.md](BITACORA-2026-09.md), [BITACORA-2026-08.md](BITACORA-2026-08.md) |
 
 ## Fotos de una fecha

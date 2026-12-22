@@ -1,19 +1,67 @@
-# Estado del rediseño del portal del candidato
+# Despegue · cobertura del portal
 
-Última actualización: 2026-09-11
+Revisión del 22 de diciembre de 2026. Este inventario describe el código de la
+rama de Despegue. La publicación se comprueba por separado en los despliegues.
 
-⚠️ **Este documento cuenta el rediseño de agosto de 2026, y su mundo visual ya no es el
-actual.** Aquél se llamaba «El seguimiento»; después vinieron «El canto», «El escaparate» (del
-10 al 25/09/2026), «El cielo despejado» (25/09–13/11) y desde el 13/11/2026 rige **«Northstar»**. Lo que sigue vigente de aquí son las
-decisiones de producto y las reglas del código, no el color. Para el diseño de hoy:
-[DESIGN.md](../DESIGN.md).
+## Pantallas del postulante
 
-Este documento es el punto de arranque para retomar el rediseño. Cuenta qué se decidió,
-qué queda por hacer y en qué orden.
+Las rutas proceden de [rutas.ts](../src/rutas.ts). [App.tsx](../src/app/App.tsx)
+las monta en [Armazon](../src/app/Armazon.tsx). El acceso a una ruta privada
+sin sesión conserva el destino cuando corresponde. Las escenas de
+[Horizonte](../src/paginas/vacantes/Horizonte.tsx) acompañan el contenido.
+
+| Ruta | Qué muestra | Escena o variante |
+| --- | --- | --- |
+| `/` | Buscador, tres vacantes recientes, seguimiento ilustrativo, propósito y preguntas frecuentes | Vuelo con pausa |
+| `/vacantes` | Resultados, filtros, orden y vista previa desde 1280 px | `explorar` |
+| `/vacantes/:vacanteId` | Ficha y acción de postular | `puesto` |
+| `/empresas/:codigo` | Presentación y vacantes de la empresa | Portada propia o `empresa` |
+| `/ingresar` | Correo, contraseña y recuperación | `puerta` |
+| `/acceso` | Acceso con el enlace recibido por correo | Acceso |
+| `/registro` | Datos, contraseña y permisos separados | `registro` |
+| `/clave` | Solicitar enlace de recuperación | `llave` |
+| `/restablecer` | Elegir nueva contraseña o solicitar otro enlace | `llave` |
+| `/politica-de-privacidad` | Documento público, con el texto de plataforma o de la vacante | `refugio` |
+| `/vacantes/:vacanteId/postular` | Currículum, logro y requisitos de la vacante | `postular` |
+| `/perfil` | Mi cuenta, edición, celular, currículum y reseñas | Portada propia o `perfil` |
+| `/procesos` | Confirmación de envío, tareas, espera y finalizadas | `enviada`, `puesto` o `procesos` |
+| `/procesos/:uuid` | Recorrido, historial, próxima acción y resultado | `proceso`, `cumbre` o `explorar` |
+| `/procesos/:uuid/evaluacion` | Perfil Integral, respuestas guardadas y mapa | `escribir` en la entrada |
+| `/procesos/:uuid/prueba` | Ficha previa, reloj y entregables | `tecnica` en la entrada |
+| `/procesos/:uuid/prueba-tecnica` | Cuestionario técnico, guardado y entrega | `tecnica` en la entrada |
+| `/procesos/:uuid/simulacion` | Selección de sesión y reserva | `conversar` |
+| `/procesos/:uuid/validacion` | Datos disponibles del periodo | `faro` |
+| `/procesos/:uuid/decision` | Evidencia adicional y contacto con el equipo | `faro` |
+| `/privacidad` | Retiro, futuros contactos y borrado | `refugio` |
+
+## Límites de la entrega
+
+- **Empresa.** `/admin/entrar` usa `oficina`. `/admin/clave` y
+  `/admin/restablecer` usan `llave`. El canje de invitaciones tiene una ruta
+  independiente y la gestión privada mantiene [su diseño](PANEL.md).
+- **Funciones que dependen de la API.** Validación tiene vista directa y toma
+  la fecha del historial cuando existe. Sigue fuera de la navegación habitual.
+  En Decisión se puede contactar al equipo. Enviar una evidencia desde el portal
+  sigue deshabilitado. Consulta [Pendientes](PENDIENTES.md).
+- **Elementos sin ruta propia.** Incluye la campana, los ajustes, la guía, las
+  confirmaciones de retiro y borrado, la entrega de pruebas y el mapa de
+  preguntas. Los estados de carga, fallo, vacío y acceso necesario se revisan
+  con la pantalla que los presenta.
+- **Aviso de contratación.** El backend emite `CONTRATACION_CONFIRMADA` para
+  nuevas contrataciones con aviso. La pantalla de resultado se determina por
+  el estado de la postulación, incluso si la persona desactiva la campana.
+
+Las medidas y reglas viven en [DESIGN.md](../DESIGN.md). El [plan de QA](QA-DESPEGUE.md)
+incluye los pasos para comprobar formularios, avisos, teclado y móvil.
 
 ---
 
-## Dónde estamos
+## Archivo del rediseño de agosto y septiembre de 2026
+
+El resto del documento conserva las decisiones, medidas y limitaciones de
+aquel periodo. Para el estado de la versión actual usa el inventario anterior.
+
+## Situación en septiembre de 2026
 
 El maquetado está hecho y aprobado, **el portal entero está construido sobre él**, y los
 comandos de cierre corrieron. No queda nada del `src/` viejo salvo el nombre EX: `base.css`

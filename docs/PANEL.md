@@ -16,22 +16,22 @@ cada vacante elige y que siguen el ranking, la ficha y los informes. El recorrid
 
 ---
 
-## Qué es esto
+## Acceso del equipo y alcance de Despegue
 
-La cara que ve **quien postula** a una vacante de Renaser: elegir oportunidad, postular,
-responder la evaluación, hacer la prueba del puesto, elegir fecha de simulación y seguir el
-estado de su proceso.
+El ingreso en `/admin/entrar` y la recuperación en `/admin/clave` y
+`/admin/restablecer` comparten ilustraciones y controles de Despegue.
+«¿Olvidaste tu contraseña?» conserva el recorrido del equipo. La invitación
+se canjea en una pantalla separada. El menú y los módulos privados conservan
+Northstar. Consulta [DESIGN.md](../DESIGN.md) para los controles de informes
+y la vista pública del perfil de la empresa.
 
-**Y desde el 25/08, también el panel del equipo — aquí mismo y a sabiendas de que es
-provisional.** El plan sigue siendo que viva integrado en RENASER OS (`~/Documentos/RenaserOs`),
-pero mientras un agente de backend trabaja en que otras empresas puedan crear sus propias
-vacantes (modelo Indeed), el panel se construye en este repositorio, bajo `/admin`:
+Al confirmar la contratación con aviso, el postulante recibe «¡Te contrataron!»
+en la campana si tiene el canal activo. El aviso abre el resultado de ese puesto.
+Los movimientos silenciosos conservan su comportamiento.
 
-- **Se entra como usuario del equipo**, no como candidato. El backend tiene
-  `POST /api/v1/panel/auth/dev-login` hecho justo para esto: emite un token de equipo sin
-  RENASER OS, se apaga en producción con `app.seguridad.dev-login-activo=false`, y el primer
-  id que entra se crea solo con los tres roles. En la base local ya existen `andy-dev` y un
-  UUID; el id es **texto**, no número.
+- **Acceso local.** La entrada de desarrollo usa `POST /api/v1/panel/auth/dev-login`.
+  Solo debe usarse con el backend de prueba. Consulta la [guía local](TRABAJAR-EN-LOCAL.md).
+
 - **La base del panel es `/api/v1/panel`**, con token propio (`renaser_panel_token`), aparte
   del token del candidato. Un 401 del panel no puede cerrar la sesión del portal ni al revés.
 - **Un menú lateral por familias** desde el 29/09/2026 (antes, pestañas arriba): en

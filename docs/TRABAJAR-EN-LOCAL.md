@@ -38,15 +38,15 @@ corra en tu máquina**. Apuntando al local, no toca nada de producción.
 ⚠️ **El backend local escucha en 8081, no en 8080.** En el 8080 vive `postgresql-adminer-1`, que
 responde 200 y hace creer que el backend está arriba cuando no lo está.
 
-Aun así, **los scripts de `herramientas/capturar-*.mjs` interceptan todas las respuestas** con
-`contexto.route(...)` y no llegan a pedirle nada a ningún backend. Eso no se toca: es lo que
-hace que mirar una pantalla sea gratis y seguro en cualquiera de las dos configuraciones.
+Los guiones de captura y la suite de navegador tienen requisitos distintos.
+Comprueba el destino y las rutas interceptadas de cada guion antes de usarlo.
+Para probar Despegue con datos ficticios sigue el [plan de QA](QA-DESPEGUE.md).
 
 ---
 
 ## Levantarlo en un equipo nuevo
 
-Hace falta Node **20.19 o superior**. Con 20.17 compila pero Vite avisa en cada arranque.
+Para reproducir el CI usa Node 22 y `npm ci` con el archivo de bloqueo del repositorio.
 
 **Las pruebas unitarias (`npm test`) pasan de Node 22 a 26**; el CI las corre con 22. Dos ajustes
 lo sostienen y no hay que quitarlos (16/10/2026):

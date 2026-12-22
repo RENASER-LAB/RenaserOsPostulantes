@@ -1,63 +1,32 @@
 # EX · el portal del candidato y el panel del equipo
 
-Dos caras en un mismo sitio:
+**Despegue** reúne la búsqueda de trabajo y el seguimiento de cada postulación.
+La persona puede consultar una vacante y conocer el propósito de la empresa antes
+de crear una cuenta. El orden de las etapas depende de la vacante.
 
-- **El portal**, en `/` — quien postula: elige una oportunidad, postula, responde la
-  evaluación, hace la prueba del puesto, elige fecha de simulación y sigue su proceso.
-- **El panel**, en `/admin` — el equipo de Talento: las vacantes con su CRUD, el ranking
-  de cada tanda etapa por etapa, las sesiones de simulación y la configuración.
+- En `/`, el postulante busca por texto y ciudad. En `/procesos` revisa su próxima
+  tarea, el historial y el resultado de cada postulación.
+- El equipo gestiona vacantes y postulantes desde `/admin`, con su propia sesión.
+  Ingreso y recuperación usan Despegue. El panel privado conserva Northstar.
 
-El panel debería vivir integrado en RENASER OS, y ese sigue siendo el plan. Está aquí
-mientras se termina lo que permitirá a otras empresas crear sus propias vacantes; se
-sabe provisional y se construyó a sabiendas.
-
-Si vas a retomar el trabajo, empieza por [CLAUDE.md](CLAUDE.md) —las reglas de trabajo y el
-mapa— y sigue por [docs/README.md](docs/README.md), que indexa todo lo demás: qué ve el
-candidato, el proceso entero, las reglas del código, qué se decidió y qué está a medias.
+Para orientarte, empieza por el [mapa del portal](docs/03-ESTADO-DEL-REDISENO.md),
+el [sistema de diseño](DESIGN.md) y el [índice de documentación](docs/README.md).
 
 ## Levantarlo
 
-Hace falta Node **20.19 o superior**. Con 20.17 compila pero Vite avisa en cada arranque.
+El CI usa Node 22. Instala las versiones del archivo de bloqueo y arranca Vite
+contra el backend local de pruebas.
 
 ```bash
-npm install
+npm ci
+API_URL=http://localhost:8081 npm run dev
 ```
 
-El portal llama a `/api`, y Vite lo reenvía al backend. El destino sale de `API_URL`, que
-va en un `.env.local` que **no está en el repositorio**. Contra tu Spring local:
-
-```bash
-echo "API_URL=http://localhost:8081" > .env.local
-```
-
-⚠️ **El backend local escucha en el 8081, no en el 8080.** En el 8080 vive
-`postgresql-adminer-1`, que responde 200 y hace creer que el backend está arriba cuando
-no lo está.
-
-Y contra el backend desplegado, sin levantar nada más:
-
-```bash
-echo "API_URL=https://34-196-100-108.nip.io" > .env.local
-```
-
-⚠️ **Apuntando ahí escribes en la base de producción**, junto a candidatos reales, aunque
-el portal corra en tu máquina. Registrarse o postular deja rastro de verdad.
-
-```bash
-npm run dev
-```
-
-Queda en `http://localhost:5174`. El panel, en `http://localhost:5174/admin`.
-
-Otros comandos:
-
-```bash
-npm test
-```
-
-```bash
-npm run build
-```
+La dirección habitual del portal es `http://localhost:5174`. Comprueba el puerto
+que imprime Vite si hay otras instancias. La API se resuelve por `/api`.
+Antes de registrar o postular, revisa `API_URL` y `VITE_ORIGEN_API`.
+Una interfaz local puede escribir en producción si apunta al servidor desplegado.
+La [guía local](docs/TRABAJAR-EN-LOCAL.md) describe la preparación de datos y los clones de QA.
 
 ## Cómo está organizado
 
@@ -69,7 +38,7 @@ src/
   ui/         piezas compartidas: modal, avisos, campos, cronómetro
   paginas/    el portal, una carpeta por pantalla
   panel/      el panel del equipo, con su propia sesión y su propia puerta
-  estilos/    mundo.css —la única hoja global— y las piezas que se repiten
+  estilos/    base, tema del postulante, utilidades y módulos compartidos
   rutas.ts    todas las direcciones, en un sitio
 ```
 
@@ -91,87 +60,37 @@ contra `/api/v1/portal` con el token del candidato, y el panel la suya contra
 `/api/v1/panel` con el del equipo. Cada una con su sesión, porque **un 401 del panel no
 puede cerrarle la sesión a quien está respondiendo una evaluación en otra pestaña**.
 
-**`estilos/mundo.css`** — los tokens del mundo visual, con el porqué de cada uno. Todo lo
-demás son CSS Modules, uno por pantalla; lo que se repite se trae con `composes` desde
-`piezas.module.css`, no escribiendo clases en el JSX.
+**`estilos/mundo.css` y `estilos/postulante.css`** definen la base compartida
+y el tema de las pantallas que monta `Armazon`. Los módulos CSS de cada página
+componen los controles y la distribución de `piezas.module.css` y `pagina.module.css`.
 
-## De dónde sale el diseño
+## Diseño y pruebas
 
-El mundo visual se llama **«Northstar»** (portal desde el 13/11/2026, panel desde el 14/11): una
-réplica medida del estilo de northstar-template-demo.vercel.app. Todo lo visual está en
-[DESIGN.md](DESIGN.md); los tokens, en [`src/estilos/mundo.css`](src/estilos/mundo.css).
-
-⚠️ **Hubo cuatro mundos antes y sus nombres siguen apareciendo en documentos viejos.** «El
-seguimiento» —hitos impresos, cero radios—, «El canto» —espectro irisado, violeta `#5638d6`,
-Mulish—, «El escaparate» —pastel cálido `#FBF1E9`, acción negra, coral `#FF7C61`, Figtree— y
-«El cielo despejado» —gris frío, índigo `#615FFF`, Geist—. Si
-encuentras alguno nombrado como si fuera el actual, está desactualizado. La historia de cada
-cambio, en las bitácoras de [docs/](docs/README.md).
-
-- Los tokens con su razón de ser están en [`src/estilos/mundo.css`](src/estilos/mundo.css);
-  el sistema entero, con sus reglas nombradas, en [DESIGN.md](DESIGN.md).
-- Los botones y paneles compartidos en
-  [`src/estilos/piezas.module.css`](src/estilos/piezas.module.css), y el carril, el encabezado
-  y los bloques en [`src/estilos/pagina.module.css`](src/estilos/pagina.module.css).
-  **Ninguna pantalla se dibuja los suyos**: se traen con `composes`.
-- El maquetado de las 17 pantallas, en HTML plano, en [maquetado/](maquetado/LEEME.md). Dice
-  qué información y qué palabras van en cada pantalla, **no el color ni la forma**.
-
-## Verificarlo de verdad
-
-Los guiones de `herramientas/` abren un Chrome real y recorren el producto. Los de
-`capturar-*.mjs` interceptan todas las respuestas y no piden nada a ningún backend: mirar
-una pantalla es gratis y seguro. Los dos e2e sí hablan con el backend local y escriben en
-su base:
+El [sistema visual](DESIGN.md) y el [catálogo de ejemplos](.impeccable/design.json)
+documentan el azul `#05187F`, Onest, el buscador, las escenas SVG, el pie oscuro,
+las tareas y los estados de espera. El [mapa del código](docs/MAPA-DEL-CODIGO.md)
+ubica las piezas. El [maquetado original](maquetado/LEEME.md) se conserva como antecedente.
 
 ```bash
-npx playwright test herramientas/e2e/14-vacante.spec.ts
+npm run typecheck
+npm run typecheck:e2e
+npm test
+npm run build
 ```
 
-De la solicitud de talento a la vacante publicada en el portal, pasando por elegir la
-evaluación y la prueba. Cierra la vacante que crea: una publicada la ve cualquiera y no
-hay forma de borrarla.
+[GitHub Actions](.github/workflows/ci.yml) instala las dependencias, verifica tipos
+de la aplicación, ejecuta Vitest y compila con Vite. La comprobación de tipos de
+Playwright y sus recorridos se ejecutan aparte. Para repetirlos consulta el
+[plan de QA](docs/QA-DESPEGUE.md) y [prepara un entorno aislado](docs/TRABAJAR-EN-LOCAL.md).
+Los recorridos que registran cuentas y vacantes escriben en la base de prueba.
 
-```bash
-npx playwright test herramientas/e2e/13-etapas.spec.ts
-```
+## Publicación
 
-La entrada de desarrollo al panel y la ficha que cambia con la etapa — las dos tablas del
-perfil integral incluidas. Las pestañas del ranking y sus cortes, contrastados con la API,
-van en `18-ranking-contra-api.spec.ts`: cada vacante tiene su recorrido (V95), así que las
-pestañas son las etapas de esa vacante, en su orden, y no cinco fijas.
-La suite entera, clasificada prueba a prueba, en
-[docs/SUITE-E2E-CLASIFICACION-2026-09-25.md](docs/SUITE-E2E-CLASIFICACION-2026-09-25.md).
+[vercel.json](vercel.json) redirige el dominio anterior a `ex.renaser.pe` y
+envía las solicitudes de `/api` al backend de AWS. El resto de las rutas del
+portal se resuelven en React Router. Un enlace directo como `/procesos` debe
+funcionar al recargar.
 
-## Desplegado: Vercel por delante, AWS por detrás
-
-En local, Vite reenvía `/api` al backend. Ese reenvío **solo existe en desarrollo**: en la
-build de producción, `fetch('/api/...')` pegaría contra el dominio de Vercel, donde no hay
-nada. Por eso está [vercel.json](vercel.json), que hace lo mismo en producción.
-
-- **`/api/*` → `https://34-196-100-108.nip.io`**, el Spring en una EC2 con IP fija (desde el
-  08/09/2026, en la cuenta de AWS nueva). El
-  navegador solo habla con el dominio de Vercel, así que para él todo es el mismo origen y
-  **no hace falta CORS en el backend** — que no lo tiene, y no debe tenerlo: añadirlo lo
-  abriría a otros orígenes sin motivo.
-- **Todo lo demás → `index.html`.** Las rutas son reales, no con almohadilla, así que
-  entrar directo a `/procesos` o a `/admin/vacantes/4` tiene que servir el index y dejar
-  que el enrutador decida.
-
-⚠️ **La dirección es prestada.** `nip.io` resuelve cualquier `IP.nip.io` a esa IP, que es
-lo que permitió sacar un certificado de Let's Encrypt sin dominio registrado. Cuando
-Renaser tenga dominio propio se cambia esa línea y ya.
-
-## Lo que falta, y no es diseño
-
-- **La decisión ámbar.** `DECISION_TURNO_CANDIDATO` existe, pero no hay ruta para leer qué
-  evidencia se pide ni para enviarla. La pantalla está entera y el formulario, **apagado**
-  con un `fieldset disabled`, diciendo por qué antes de que nadie escriba.
-- **La validación del candidato.** Su pantalla existe y **no se enlaza**: el backend no
-  expone ni los días, ni el responsable, ni las métricas para quien las vive. El panel sí
-  las tiene.
-- **Saber cómo se llama el candidato.** El backend devuelve solo `{ token, usuarioId }` al
-  entrar. Quien entre desde otro navegador verá el portal sin su nombre.
-- **El correo no sale.** El backend tiene `renaser.correo.transporte` en `log` por defecto:
-  todo «te avisaremos por correo» es hoy una promesa que el sistema desplegado puede no
-  cumplir.
+Los PR comprueban la versión propuesta. Al integrar en `main` se activan las
+publicaciones correspondientes. Las restricciones de Validación, el envío de
+evidencias y otras funciones pendientes figuran en [PENDIENTES.md](docs/PENDIENTES.md).
