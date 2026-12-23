@@ -170,18 +170,19 @@
   }
 }
 
-/* Portada. El artículo conserva el muelle de TarjetaQueResponde. */
+/* El panorama deja espacio para el nombre y el logo de la empresa. */
 .portada {
   height: 100%;
   background: white;
-  border: 1px solid var(--borde-inicio, #dfe5f2);
-  border-radius: 24px;
-  box-shadow: 0 3px 8px #05187f05, 0 15px 40px -22px #05187f26;
+  border: 1px solid var(--borde-inicio, var(--regla));
+  border-radius: var(--radio-paso);
+  box-shadow: var(--sombra-tarjeta);
 }
 .enlaceVacante {
-  --cielo-alto: #c4dbff;
-  --horizonte: #fff1db;
-  --tinte: #233e95;
+  --cielo-alto: #dee9fa;
+  --horizonte: #fbefe1;
+  --tinte: #345083;
+  --lado-logo: 44px;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -191,17 +192,15 @@
   text-decoration: none;
 }
 .enlaceVacante[data-vista="1"] {
-  --cielo-alto: #e1ddff;
-  --horizonte: #ffd4bb;
-  --tinte: #303d7d;
+  --cielo-alto: #e3e7f8;
+  --tinte: #404d86;
 }
 .enlaceVacante[data-vista="2"] {
-  --cielo-alto: #bde3fc;
-  --horizonte: #f6f7e0;
-  --tinte: #204f83;
+  --cielo-alto: #d8ebf6;
+  --tinte: #31567c;
 }
 .panorama { position: relative; }
-.panorama > svg { display: block; width: 100%; aspect-ratio: 360 / 108; }
+.panorama > svg { display: block; width: 100%; aspect-ratio: 360 / 82; max-height: 96px; opacity: .84; }
 .flecha {
   position: absolute;
   display: grid;
@@ -210,13 +209,12 @@
   height: 34px;
   top: 13px;
   right: 13px;
-  border-radius: 50%;
+  border-radius: var(--radio-control);
   background: #ffffffe8;
   color: var(--activo);
-  transform: rotate(-45deg);
   transition: color 150ms ease, background-color 150ms ease;
 }
-.flecha svg { stroke-width: 1.9; }
+.flecha svg { stroke-width: 1.9; rotate: -45deg; }
 .contenido {
   display: flex;
   flex-direction: column;
@@ -227,15 +225,16 @@
 .autor {
   position: relative;
   display: flex;
-  gap: 10px;
-  align-items: end;
-  margin: -16px 0 16px;
-  font: 520 14px/1.4 var(--fuente);
+  gap: 11px;
+  align-items: center;
+  margin: -13px 0 14px;
+  font: 555 14px/1.4 var(--fuente);
   color: var(--texto-inicio);
 }
-.autor > span + span { padding-top: 24px; }
+.autor > span + span { padding-top: 16px; }
 :root .portada .tituloVacante {
   margin: 0;
+  font-weight: 590;
   font-size: clamp(20px, 1.8vw, 24px);
   letter-spacing: -.036em;
   line-height: 1.16;
@@ -248,10 +247,11 @@
   font-size: 14px;
   line-height: 20px;
 }
-.donde { color: var(--activo); margin-top: 10px; font-weight: 500; }
+.donde svg { color: var(--activo); }
+.donde { color: var(--tinta2); margin-top: 10px; font-weight: 500; }
 .donde svg, .pieVacante svg { flex: none; margin-top: 1px; }
 .queSeHace {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   color: var(--texto-inicio);
   font-size: 15px;
   line-height: 1.5;
@@ -272,15 +272,20 @@
   content: '';
   height: 1px;
   margin-bottom: 9px;
-  background: var(--borde-inicio, #dfe5f2);
+  background: var(--borde-inicio, var(--regla));
 }
 .pieVacante svg { color: var(--texto-inicio); }
 .fecha { margin-top: 13px; font-size: 13px; color: #596782; }
 
 @media (hover: hover) and (pointer: fine) {
+  .portada:hover {
+    border-color: #a9bade;
+    box-shadow: 0 9px 24px -12px #19377330;
+  }
   .enlaceVacante:hover .flecha { background: var(--activo); color: white; }
   .enlaceVacante:hover .tituloVacante { color: var(--activo); }
   @media (prefers-reduced-motion: no-preference) {
+    .portada { transition: border-color 160ms ease, box-shadow 160ms ease; }
     .flecha svg { transition: transform 180ms var(--salida); }
     .enlaceVacante:hover .flecha svg { transform: translateX(2px); }
   }

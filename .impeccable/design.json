@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T21:00:22Z",
-  "title": "Design System · EX · Despegue y panel del equipo",
+  "generatedAt": "2026-12-23T15:04:10Z",
+  "title": "Design System · EX · Enfoque y panel del equipo",
   "extensions": {
     "colorMeta": {
       "cielo": {
@@ -11,28 +11,28 @@
         "oklch": "oklch(100.0% 0.000 0.0)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "cielo-hundido": {
         "role": "neutral",
         "displayName": "Papel hundido",
-        "canonical": "#f5f8ff",
-        "oklch": "oklch(97.9% 0.010 267.4)",
+        "canonical": "#f6f8fc",
+        "oklch": "oklch(97.9% 0.006 264.5)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
@@ -43,28 +43,28 @@
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "nube-hundida": {
         "role": "neutral",
         "displayName": "Nube hundida",
-        "canonical": "#f2f6ff",
-        "oklch": "oklch(97.3% 0.013 266.7)",
+        "canonical": "#f3f6fc",
+        "oklch": "oklch(97.3% 0.009 264.5)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
@@ -75,12 +75,12 @@
         "oklch": "oklch(93.9% 0.016 266.3)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
@@ -91,44 +91,44 @@
         "oklch": "oklch(18.4% 0.004 164.6)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "tinta2": {
         "role": "neutral",
         "displayName": "Tinta de prosa",
-        "canonical": "#465370",
-        "oklch": "oklch(44.3% 0.051 265.7)",
+        "canonical": "#414f68",
+        "oklch": "oklch(42.6% 0.045 261.8)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "tinta3": {
         "role": "neutral",
         "displayName": "Tinta apagada",
-        "canonical": "#586784",
-        "oklch": "oklch(51.3% 0.050 263.4)",
+        "canonical": "#56647b",
+        "oklch": "oklch(50.0% 0.041 260.3)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
@@ -151,48 +151,48 @@
       "regla": {
         "role": "neutral",
         "displayName": "Filete",
-        "canonical": "#dfe5f2",
-        "oklch": "oklch(92.1% 0.019 266.0)",
+        "canonical": "#dce3ef",
+        "oklch": "oklch(91.4% 0.018 261.3)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "regla2": {
         "role": "neutral",
         "displayName": "Filete marcado",
-        "canonical": "#cbd6ec",
-        "oklch": "oklch(87.5% 0.033 264.4)",
+        "canonical": "#cad4e6",
+        "oklch": "oklch(86.8% 0.027 262.3)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
       "borde-control": {
         "role": "neutral",
         "displayName": "Borde de control",
-        "canonical": "#bdcae0",
-        "oklch": "oklch(83.6% 0.034 261.0)",
+        "canonical": "#c7d2e4",
+        "oklch": "oklch(86.1% 0.028 260.3)",
         "tonalRamp": [
           "#111312",
-          "#465370",
-          "#586784",
-          "#bdcae0",
-          "#cbd6ec",
-          "#dfe5f2",
-          "#f5f8ff",
+          "#414f68",
+          "#56647b",
+          "#c7d2e4",
+          "#cad4e6",
+          "#dce3ef",
+          "#f6f8fc",
           "#ffffff"
         ]
       },
@@ -207,8 +207,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -223,8 +223,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -239,24 +239,24 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
       "activo-bruma": {
         "role": "primary",
         "displayName": "Halo azul",
-        "canonical": "#edf2ff",
-        "oklch": "oklch(96.1% 0.018 269.1)",
+        "canonical": "#eef3fc",
+        "oklch": "oklch(96.3% 0.013 262.4)",
         "tonalRamp": [
           "#03125f",
           "#05187f",
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -399,8 +399,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -415,8 +415,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -431,8 +431,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -447,8 +447,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ]
       },
@@ -525,8 +525,8 @@
           "#182d68",
           "#3b4f8f",
           "#527ada",
-          "#bdcae0",
-          "#edf2ff",
+          "#c7d2e4",
+          "#eef3fc",
           "#eff4ff"
         ],
         "canonical": "#05187f",
@@ -666,22 +666,22 @@
     "shadows": [
       {
         "name": "sombra-tarjeta",
-        "value": "0 3px 8px #05187f04, 0 14px 32px -22px #05187f26",
+        "value": "0 1px 3px #15265005, 0 9px 24px -15px #132a6121",
         "purpose": "Tarjetas de contenido."
       },
       {
         "name": "sombra-aviso",
-        "value": "0 5px 12px #05187f08, 0 24px 64px -20px #10236038",
+        "value": "0 3px 8px #10255608, 0 20px 50px -16px #10255630",
         "purpose": "Elementos superpuestos."
       },
       {
         "name": "sombra-accion",
-        "value": "0 4px 9px #05187f1c, inset 0 1px 0 #ffffff30",
+        "value": "0 2px 4px #05187f1a, inset 0 1px 0 #ffffff24",
         "purpose": "Botón primario."
       },
       {
         "name": "halo",
-        "value": "0 0 0 3px #05187f1a",
+        "value": "0 0 0 3px #05187f14",
         "purpose": "Campo enfocado, junto con el borde de acción."
       }
     ],
@@ -703,22 +703,32 @@
       },
       {
         "name": "despegar",
-        "value": "1.65s",
+        "value": "1.5s",
         "purpose": "Ascenso inicial de la hormiga solo en Inicio."
       },
       {
         "name": "planear",
-        "value": "7.2s ease-in-out infinite",
-        "purpose": "Vuelo con pausa manual y al salir de vista."
+        "value": "9s ease-in-out infinite",
+        "purpose": "El vuelo se pausa al enfocar el buscador, ocultar la escena o pulsar la pausa manual."
+      },
+      {
+        "name": "rumbo",
+        "value": "17s ease-in-out infinite alternate",
+        "purpose": "Recorrido horizontal del avión en Inicio."
+      },
+      {
+        "name": "tarjeta",
+        "value": "180ms",
+        "purpose": "Eleva la tarjeta de vacante 2 px al pasar el puntero."
       },
       {
         "name": "entrega",
-        "value": "820ms",
+        "value": "460ms",
         "purpose": "Confirmación del envío de la postulación."
       },
       {
         "name": "bandera",
-        "value": "750ms",
+        "value": "480ms",
         "purpose": "Resultado de contratación."
       },
       {
@@ -785,7 +795,7 @@
       "refersTo": "button-accion",
       "description": "Acción con etiqueta visible en caja normal.",
       "html": "<button type=\"button\" class=\"ds-button-accion\">Ver las vacantes abiertas</button>",
-      "css": ".ds-button-accion { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:#05187f;color:white;border:1px solid transparent;box-shadow:0 4px 9px #05187f1c,inset 0 1px 0 #ffffff30; } .ds-button-accion:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
+      "css": ".ds-button-accion { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:12px; text-decoration:none; background:#05187f;color:white;border:1px solid transparent;box-shadow:0 2px 4px #05187f1a,inset 0 1px 0 #ffffff24; } .ds-button-accion:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
     },
     {
       "name": "Ver mis procesos",
@@ -793,7 +803,7 @@
       "refersTo": "button-secundario",
       "description": "Acción con etiqueta visible en caja normal.",
       "html": "<button type=\"button\" class=\"ds-button-secundario\">Ver mis procesos</button>",
-      "css": ".ds-button-secundario { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:white;color:#05187f;border:1px solid #cbd6ec; } .ds-button-secundario:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
+      "css": ".ds-button-secundario { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:12px; text-decoration:none; background:white;color:#05187f;border:1px solid #cad4e6; } .ds-button-secundario:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
     },
     {
       "name": "Iniciar sesión",
@@ -801,7 +811,7 @@
       "refersTo": "button-cabecera",
       "description": "Acción con etiqueta visible en caja normal.",
       "html": "<a href=\"#\" class=\"ds-button-cabecera\">Iniciar sesión</a>",
-      "css": ".ds-button-cabecera { display:inline-flex; align-items:center; box-sizing:border-box; font:545 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:10px 20px; border-radius:48px; text-decoration:none; background:#05187f;color:white;border:0; } .ds-button-cabecera:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
+      "css": ".ds-button-cabecera { display:inline-flex; align-items:center; box-sizing:border-box; font:540 15px/1.32 Onest,system-ui,sans-serif; min-height:44px; padding:0 22px; border-radius:12px; text-decoration:none; background:#05187f;color:white;border:0; } .ds-button-cabecera:focus-visible {outline:2px solid #05187f;outline-offset:4px}"
     },
     {
       "name": "Buscador de Inicio",
@@ -809,7 +819,7 @@
       "refersTo": "buscador",
       "description": "Las etiquetas permanecen visibles. Los campos se apilan hasta 700 px.",
       "html": "<div class=\"ds-buscar\"><label>¿Qué buscas?<input placeholder=\"Puesto o empresa\"></label><label>Ciudad<select><option>Todas las ciudades</option></select></label><button type=\"button\">Buscar vacantes →</button></div>",
-      "css": ".ds-buscar{display:grid;grid-template-columns:1.34fr 1fr auto;gap:6px;padding:8px;max-width:864px;background:white;border:1px solid #dfe5f2;border-radius:40px;font:600 14px Onest,system-ui;color:#111312}.ds-buscar label{min-width:0;align-self:center;padding:0 16px}.ds-buscar :is(input,select){display:block;width:100%;min-width:0;background:white;color:#465370;border:0;font:480 16px Onest,system-ui}.ds-buscar button{min-height:60px;padding:0 24px;border:0;border-radius:40px;background:#05187f;color:white;font:570 16px Onest,system-ui}@media(max-width:700px){.ds-buscar{grid-template-columns:1fr;border-radius:24px;gap:12px;padding:15px}}"
+      "css": ".ds-buscar{display:grid;align-items:center;box-sizing:border-box;grid-template-columns:1.34fr 1fr auto;gap:6px;padding:8px;max-width:864px;background:white;border:1px solid #cfdaed;border-radius:20px;font:630 14px Onest,system-ui;color:#111312}.ds-buscar label{min-width:0;align-self:center;padding:0 16px;min-height:56px;display:grid;align-content:center}.ds-buscar :is(input,select){display:block;width:100%;min-width:0;background:white;color:#556078;border:0;font:480 16px Onest,system-ui}.ds-buscar button{min-height:56px;padding:0 27px;border:0;border-radius:12px;background:#05187f;color:white;font:600 16px Onest,system-ui}@media(max-width:700px){.ds-buscar{grid-template-columns:1fr;max-width:440px;gap:4px}.ds-buscar button{min-height:50px}}"
     },
     {
       "name": "Campo de texto",
@@ -817,7 +827,7 @@
       "refersTo": "input",
       "description": "La etiqueta da nombre al control.",
       "html": "<label class=\"ds-correo\">Correo<input type=\"email\" autocomplete=\"email\"></label>",
-      "css": ".ds-correo{font:520 15px Onest,system-ui;color:#111312}.ds-correo input{box-sizing:border-box;display:block;width:100%;margin-top:6px;background:white;border:1px solid #bdcae0;min-height:46px;border-radius:12px;padding:0 12px;font:420 16px Onest,system-ui}.ds-correo input:focus-visible{outline:0;border-color:#05187f;box-shadow:0 0 0 3px #05187f1a}"
+      "css": ".ds-correo{font:520 15px Onest,system-ui;color:#111312}.ds-correo input{box-sizing:border-box;display:block;width:100%;margin-top:6px;background:white;border:1px solid #c7d2e4;min-height:46px;border-radius:10px;padding:0 12px;font:420 16px Onest,system-ui}.ds-correo input:focus-visible{outline:0;border-color:#05187f;box-shadow:0 0 0 3px #05187f14}"
     },
     {
       "name": "Navegación",
@@ -825,7 +835,7 @@
       "refersTo": "nav-enlace",
       "description": "El destino se distingue con fondo azul claro.",
       "html": "<nav class=\"ds-nav\"><a href=\"#\">Inicio</a><a href=\"#\" aria-current=\"page\">Vacantes</a><a href=\"#\">Mis procesos</a></nav>",
-      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;background:white;border-bottom:1px solid #e4e9f6}.ds-nav a{font:520 15px Onest,system-ui;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:24px;color:#111312;text-decoration:none}.ds-nav [aria-current]{background:#eef2ff;color:#05187f}"
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;background:white;border-bottom:1px solid #e4e9f6}.ds-nav a{font:520 15px Onest,system-ui;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;color:#111312;text-decoration:none}.ds-nav [aria-current]{background:#edf2fc;font-weight:600;color:#05187f}"
     },
     {
       "name": "Analista de datos",
@@ -833,7 +843,7 @@
       "refersTo": "celda",
       "description": "Lima · Híbrido",
       "html": "<section class=\"ds-celda\"><strong>Analista de datos</strong><p>Lima · Híbrido</p></section>",
-      "css": ".ds-celda {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-celda strong {color:#111312;font-size:20px;font-weight:550} .ds-celda p {margin:6px 0 0}"
+      "css": ".ds-celda {font:400 16px/1.5 Onest,system-ui;color:#414f68;border:1px solid #dce3ef;background:white;border-radius:18px;padding:24px;box-shadow:0 1px 3px #15265005,0 9px 24px -15px #132a6121} .ds-celda strong {color:#111312;font-size:20px;font-weight:550} .ds-celda p {margin:6px 0 0}"
     },
     {
       "name": "Prueba del puesto",
@@ -841,7 +851,7 @@
       "refersTo": "panel-te-toca",
       "description": "Revisa qué necesitas antes de empezar.",
       "html": "<section class=\"ds-panel-te-toca\"><strong>Prueba del puesto</strong><p>Revisa qué necesitas antes de empezar.</p></section>",
-      "css": ".ds-panel-te-toca {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-panel-te-toca strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-te-toca p {margin:6px 0 0}"
+      "css": ".ds-panel-te-toca {font:400 16px/1.5 Onest,system-ui;color:#414f68;border:1px solid #dce3ef;background:white;border-radius:18px;padding:24px;box-shadow:0 1px 3px #15265005,0 9px 24px -15px #132a6121} .ds-panel-te-toca strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-te-toca p {margin:6px 0 0}"
     },
     {
       "name": "En espera",
@@ -849,7 +859,7 @@
       "refersTo": "panel-espera",
       "description": "El equipo está revisando tu postulación.",
       "html": "<section class=\"ds-panel-espera\"><strong>En espera</strong><p>El equipo está revisando tu postulación.</p></section>",
-      "css": ".ds-panel-espera {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:#f5f8ff;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-panel-espera strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-espera p {margin:6px 0 0}"
+      "css": ".ds-panel-espera {font:400 16px/1.5 Onest,system-ui;color:#414f68;border:1px solid #dce3ef;background:#f6f8fc;border-radius:18px;padding:24px;box-shadow:0 1px 3px #15265005,0 9px 24px -15px #132a6121} .ds-panel-espera strong {color:#111312;font-size:20px;font-weight:550} .ds-panel-espera p {margin:6px 0 0}"
     },
     {
       "name": "Pregunta 2",
@@ -857,7 +867,7 @@
       "refersTo": "superficie",
       "description": "Consulta el mapa para volver a otra respuesta.",
       "html": "<section class=\"ds-superficie\"><strong>Pregunta 2</strong><p>Consulta el mapa para volver a otra respuesta.</p></section>",
-      "css": ".ds-superficie {font:400 16px/1.5 Onest,system-ui;color:#465370;border:1px solid #dfe5f2;background:white;border-radius:18px;padding:24px;box-shadow:0 3px 8px #05187f04,0 14px 32px -22px #05187f26} .ds-superficie strong {color:#111312;font-size:20px;font-weight:550} .ds-superficie p {margin:6px 0 0}"
+      "css": ".ds-superficie {font:400 16px/1.5 Onest,system-ui;color:#414f68;border:1px solid #dce3ef;background:white;border-radius:18px;padding:24px;box-shadow:0 1px 3px #15265005,0 9px 24px -15px #132a6121} .ds-superficie strong {color:#111312;font-size:20px;font-weight:550} .ds-superficie p {margin:6px 0 0}"
     },
     {
       "name": "Pie del portal",
@@ -893,18 +903,18 @@
     }
   ],
   "narrative": {
-    "northStar": "Despegue",
-    "overview": "Despegue guía al postulante por la búsqueda y el seguimiento de vacantes. El panel privado conserva Northstar.",
+    "northStar": "Enfoque",
+    "overview": "Enfoque es el diseño definitivo de Despegue para buscar trabajo, postular y seguir cada proceso. El panel privado conserva Northstar.",
     "keyCharacteristics": [
       "Onest, blanco y azul #05187F. El pie usa #111312 con marca blanca.",
-      "La hormiga vuela en Inicio y acompaña cada tarea con una escena diferente.",
+      "La hormiga vuela en Inicio, se detiene al buscar y acompaña cada tarea con una escena diferente.",
       "El recorrido de cada postulación viene de la vacante. El historial de Inicio es un ejemplo.",
       "Los accesos de empresa comparten el diseño del portal. El panel privado conserva Northstar."
     ],
     "rules": [
       {
         "name": "Movimiento",
-        "body": "Ofrece pausa en Inicio y conserva estados y acciones con movimiento reducido."
+        "body": "Pausa el vuelo al enfocar el buscador. Conserva la pausa manual y respeta la preferencia de movimiento reducido."
       },
       {
         "name": "Marca",

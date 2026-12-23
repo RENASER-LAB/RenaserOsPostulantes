@@ -53,6 +53,10 @@
 }
 
 .escena {
+  --lejos: #adbdda;
+  --medio: #7289b9;
+  --profundo: #344e8b;
+  --hoja: #d4def4;
   /* El vuelo ocupa la segunda fila, aunque el buscador crezca o cambie de línea. */
   display: grid;
   grid-area: 1 / 1 / -1 / 2;
@@ -63,12 +67,12 @@
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 52% 62% at 50% 26%, #ffffffd4, transparent),
-    linear-gradient(var(--cima), #edf2ff 43%, #ffeadf 67%, #ffdbc6 79%, var(--hoja) 94%);
+    radial-gradient(ellipse 52% 61% at 50% 23%, #fff, transparent),
+    linear-gradient(#e4edfc, #f4f7fe 43%, #f9eee8 71%, #e9eefa 90%);
 }
 
 .escena svg { display: block; }
-.cirros { position: absolute; inset: 0; }
+.cirros { position: absolute; inset: 0; opacity: .16; }
 .cirros svg { position: absolute; opacity: .78; }
 .cirros svg:nth-child(1) { width: 28%; left: -5%; top: 9%; }
 .cirros svg:nth-child(2) { width: 24%; right: -5%; top: 19%; transform: scaleX(-1); }
@@ -82,11 +86,14 @@
   left: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: linear-gradient(#fffefa 4%, #fff2c9 54%, #ffc087);
-  box-shadow: 0 0 64px 32px #ffedc985, 0 0 160px 95px #ffbb7e36;
+  background: linear-gradient(#fff, #fff6df 60%, #ffd6ab);
+  box-shadow: 0 0 80px 38px #fff0dba8;
+  scale: .87;
+  transform-origin: 0 0;
 }
 
 .banda {
+  opacity: .84;
   position: absolute;
   height: 53%;
   bottom: -1px;
@@ -96,17 +103,11 @@
 .banda .andes { width: 100%; }
 .banda .laderas { height: 78%; }
 .banda .cercanas { height: 84%; }
-.banda .aves {
-  width: clamp(86px, 9.2%, 172px);
-  height: auto;
-  left: 20%;
-  top: 11%;
-  fill: var(--sombra);
-  opacity: .68;
-}
 .travesia {
   position: absolute;
   grid-row: 2;
+  scale: .79;
+  transform-origin: 0 0;
   width: clamp(228px, min(25vw, 38svh), 408px);
   left: 50%;
   top: 36%;
@@ -116,88 +117,44 @@
 .planeador > svg { width: 100%; overflow: visible; }
 .hormiga { color: color-mix(in srgb, var(--trama) 45%, var(--tinta)); }
 
-.cabeza { transform-origin: 634px 304px; transform: rotate(-10deg); }
-.antenas path:first-child { transform-origin: 703px 205px; }
-.antenas path:last-child { transform-origin: 666px 203px; }
-.estela { transform-origin: 10px 192px; }
+/* La escala de la silueta se ancla en el apoyo de las patas. */
+.planeador .hormiga { transform-origin: 55px 78px; transform: scale(.8); }
+[data-escena]:not([data-escena=perfil], [data-escena=enviada], [data-escena=cumbre]) .hormiga {
+  transform-origin: 55px 78px;
+  transform: scale(.87);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .mensaje { animation: entrada 480ms var(--salida); }
   .pausa { display: grid; }
   .pausa:active:not(:focus-visible) { transform: scale(.97); }
 
-  /* La inclinación precede a la subida. Los puntos de giro de la cabeza
-     y de cada antena están en las coordenadas originales del logotipo. */
-  .ascenso { animation: despegar 1.65s cubic-bezier(.23, 1, .32, 1); }
-  .travesia { animation: navegar 10s ease-in-out -4s infinite alternate; }
-  .planeador { animation: planear 7.2s ease-in-out infinite; }
-  .estela { animation: estela 7.2s ease-in-out infinite; }
-  .travesia .cabeza { animation: mirar 7.2s ease-in-out infinite; }
-  .travesia .antenas path { animation: antena 3.6s ease-in-out infinite; }
-  .antenas path:first-child { animation-delay: -.22s; }
+  .travesia { animation: rumbo 17s ease-in-out infinite alternate; }
+  .ascenso { animation: elevar 1.5s cubic-bezier(.22,.86,.32,1); }
+  .planeador { animation: sustentacion 9s ease-in-out infinite; }
+  .cirros { animation: cirros 65s ease-in-out infinite alternate; }
+  .vapor { animation: horizonte 155s linear infinite; }
 
-  .cirros { animation: cirros 32s ease-in-out infinite alternate; }
-  :is(.vapor, .laderas, .cercanas, .nubes) {
-    animation: horizonte var(--duracion) linear infinite;
-  }
-  .aves { animation: bandada 16s ease-in-out infinite alternate; }
-  .aves path {
-    transform-origin: 22px 12px;
-    animation: alas 3.5s ease-in-out infinite;
-  }
-  .aves g:first-child path { animation-delay: -1s; }
-  .aves g:last-child path { animation-delay: -2.1s; }
-  .vapor { --duracion: 74s; }
-  .laderas { --duracion: 120s; }
-  .cercanas { --duracion: 64s; }
-  .nubes { --duracion: 36s; }
-
-  /* Mantener el fotograma al pausar evita saltos al volver a la pestaña. */
+  /* Al salir del buscador se conserva la pausa manual o por visibilidad. */
+  .portada:has([role=search]:focus-within) .escena *,
   .escena[data-animar=false] * { animation-play-state: paused; }
 }
 
 @keyframes entrada {
   from { opacity: 0; transform: translateY(8px); }
 }
-@keyframes alas {
-  0%, 32%, 100% { transform: scaleY(1); }
-  16% { transform: scaleY(.33); }
-}
-@keyframes bandada {
-  from { transform: translateY(-18%); }
-  to { transform: translate(-5vw, 29%); }
-}
 @keyframes horizonte { to { transform: translateX(-50%); } }
 @keyframes cirros { to { transform: translateX(-8%); } }
-@keyframes despegar {
-  from { transform: translate(-95%, 58%) rotate(-12deg); }
+@keyframes elevar {
+  from { transform: translate(-32%, 24%) rotate(-5deg); }
 }
-@keyframes navegar {
-  from { transform: translate(calc(-50% - min(8vw, 124px)), -50%); }
-  to { transform: translate(calc(-50% + min(9vw, 144px)), -50%); }
+@keyframes rumbo {
+  from { transform: translate(calc(-50% - 2.6vw), -50%); }
+  to { transform: translate(calc(-50% + 3.6vw), -50%); }
 }
-@keyframes planear {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  26% { transform: translateY(-6%) rotate(.5deg); }
-  45% { transform: translateY(-3%) rotate(4deg); }
-  76% { transform: translateY(5%) rotate(-1deg); }
-}
-@keyframes estela {
-  0%, 100% { transform: rotate(1deg); opacity: 1; }
-  45% { transform: rotate(-5deg); opacity: .72; }
-  76% { transform: rotate(-2deg); opacity: .9; }
-}
-@keyframes mirar {
-  0%, 26%, 100% { transform: rotate(-10deg); }
-  9% { transform: rotate(-17deg); }
-  55%, 61% { transform: rotate(-2deg); }
-  78% { transform: rotate(-13deg); }
-}
-@keyframes antena {
-  0%, 60%, 100% { transform: rotate(0); }
-  20% { transform: rotate(11deg); }
-  34% { transform: rotate(-4deg); }
-  45% { transform: rotate(3deg); }
+@keyframes sustentacion {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  48% { transform: translateY(-3.4%) rotate(1deg); }
 }
 
 @media (max-width: 940px) {
@@ -214,13 +171,12 @@
   }
   .mensaje { padding: 24px 20px 18px; }
   .banda { height: 37%; }
-  .banda .aves { width: 53px; top: 4%; left: 9%; }
   .banda > svg { width: 360%; }
   .banda .andes { width: 111%; left: -5.5%; }
   .cirros svg:nth-child(1) { width: 48%; left: -13%; top: 4%; }
   .cirros svg:nth-child(2) { width: 45%; right: -15%; top: 37%; }
   .cirros svg:nth-child(3) { width: 25%; right: 2%; top: 10%; }
-  .travesia { width: min(55vw, 30svh, 268px); top: 40%; }
+  .travesia { scale: .86; width: min(55vw, 30svh, 268px); top: 40%; }
   .amanecer { width: min(60vw, 35svh); top: 81%; }
 }
 
@@ -236,11 +192,11 @@
   .travesia { width: min(52vw, 27svh); top: 43%; }
 }
 
-/* Las últimas nubes funden el paisaje con el fondo de las vacantes. */
+/* La bruma une el paisaje y las vacantes. */
 .escena::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: clamp(38px, 7.5%, 76px);
-  background: linear-gradient(transparent, white);
+  height: 13%;
+  background: linear-gradient(transparent, #f6f9ff3d 42%, #fff 99%);
 }

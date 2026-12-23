@@ -1,21 +1,10 @@
 @media (prefers-reduced-motion: no-preference) {
-  .entrega { animation: entrega 820ms cubic-bezier(.23,1,.32,1) both; transform-origin: 160px 140px; }
-  .salto { animation: salto 480ms 580ms ease-in-out both; }
-  .sello { transform-origin: 213px 161px; animation: sello 370ms 590ms cubic-bezier(.23,1,.32,1) both; }
-  .banderin { transform-origin: 203px 84px; animation: bandera 750ms cubic-bezier(.23,1,.32,1) both; }
-  .destellos { transform-origin: 160px 120px; animation: destellos 650ms 700ms cubic-bezier(.23,1,.32,1) both; }
+  .entrega { transform-origin: 160px 140px; animation: llegada 460ms var(--salida) both; }
+  .sello { transform-origin: 213px 161px; animation: confirmar 230ms var(--salida) 310ms both; }
+  .banderin { transform-origin: 203px 84px; animation: bandera 480ms var(--salida) both; }
+  .destellos { transform-origin: 160px 120px; animation: destellos 300ms var(--salida) 390ms both; }
 }
-@keyframes entrega {
-  from { transform: translate(-118px,35px) rotate(-14deg) scale(.93); opacity: 0; }
-  32% { opacity: 1; }
-  73% { transform: translate(3px,-4px) rotate(2deg); }
-  to { transform: none; }
-}
-@keyframes salto { 0%,100% { transform: none; } 45% { transform: translateY(-13px); } }
-@keyframes sello {
-  from { opacity: 0; transform: scale(1.3) rotate(-15deg); }
-  58% { opacity: 1; transform: scale(.94); }
-  to { transform: none; }
-}
+@keyframes llegada { from { opacity: 0; transform: translate(-38px, 11px) rotate(-4deg); } }
+@keyframes confirmar { from { opacity: 0; transform: scale(.89); } }
 @keyframes bandera { from { opacity: 0; transform: translateY(44px) scaleX(.92); } }
 @keyframes destellos { from { transform: translateY(8px) scale(.9); opacity: 0; } }

@@ -545,7 +545,7 @@
   color: var(--activo);
   padding: 4px 9px;
 }
-:global(body:has([data-despegue])) .abrirChat { border-radius: 24px; font: 540 14px var(--fuente); text-transform: none; letter-spacing: 0; }
+:global(body:has([data-despegue])) .abrirChat { border-radius: var(--radio-accion); font: 540 14px var(--fuente); text-transform: none; letter-spacing: 0; }
 
 :global(body:has([data-despegue])) .canal[data-encendido] .sello,
 :global(body:has([data-despegue])) .interruptor[aria-checked=true]:not(.interruptorVerde) {
@@ -568,9 +568,9 @@
 .ventana .interruptor::after { border-radius: 50%; box-shadow: 0 1px 4px #12256233; }
 .ventana .dudas { border-radius: 18px; background: #f2f6ff; border-color: #e1e9fb; }
 .ventana .dudasTitulo { font: 555 16px/1.25 var(--fuente); letter-spacing: -.02em; color: var(--activo); }
-.ventana .guardar { border-radius: 28px; font: 530 15px/1.2 var(--fuente); text-transform: none; }
+.ventana .guardar { border-radius: var(--radio-accion); font: 530 15px/1.2 var(--fuente); text-transform: none; }
 @media (min-width: 30.01rem) {
-  .ventana { border-radius: 26px; width: min(504px, calc(100vw - 32px)); }
+  .ventana { border-radius: var(--radio-paso); width: min(504px, calc(100vw - 32px)); }
   .cabeza { padding: 26px 26px 12px; }
   .canales { padding-inline: 26px; }
   .canal { padding-block: 19px; }

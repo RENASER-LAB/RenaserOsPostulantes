@@ -141,7 +141,7 @@ export function Vacantes() {
         <ul className={e.ventajas} role="list">
           {LO_NUESTRO.map((cosa, i) => (
             <li key={cosa.figura}>
-              <AlAsomarse variante="subir" retraso={i * .05}>
+              <AlAsomarse variante="subir" retraso={i * .025}>
                 <Papel figura={cosa.figura} />
                 <h3>{cosa.titulo}</h3>
                 <p>{cosa.texto}</p>

@@ -270,10 +270,10 @@
 }
 
 [data-despegue] .guia .cuenta { font: 545 14px var(--fuente); color: var(--activo); letter-spacing: -.01em; text-transform: none; }
-[data-despegue] .guia .secundario { font-weight: 520; text-transform: none; border-radius: 24px; }
+[data-despegue] .guia .secundario { font-weight: 520; text-transform: none; border-radius: var(--radio-accion); }
 [data-despegue] .guia .barra { border-radius: 8px; }
 
-.guia .burbuja { display: flex; flex-direction: column; border-radius: 22px; box-shadow: 0 18px 55px -12px #09184447; }
+.guia .burbuja { display: flex; flex-direction: column; border-radius: var(--radio-paso); box-shadow: 0 18px 55px -12px #09184447; }
 .guia .paso { overflow-y: auto; overscroll-behavior: contain; margin: -5px; padding: 5px; }
 .guia .cabeza { flex: none; }
 .guia .secundario:first-child { margin-left: 0; }
@@ -295,7 +295,7 @@
   letter-spacing: -.01em;
   text-transform: none;
   min-height: 44px;
-  border-radius: 32px;
+  border-radius: var(--radio-accion);
 }
 .guia .principal { padding-inline: 20px; background: var(--activo); color: white; border: none; }
 .guia .consentimiento { font-size: 13px; }

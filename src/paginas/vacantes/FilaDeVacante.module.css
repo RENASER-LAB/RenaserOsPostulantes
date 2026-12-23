@@ -18,8 +18,8 @@
 :root .fila.compacta { padding: 19px; column-gap: 12px; }
 :root a.fila[aria-current] {
   border-color: var(--activo);
-  box-shadow: 0 0 0 1px var(--activo), 0 6px 22px -10px #05187f31;
-  background: linear-gradient(115deg, #f6f9ff, white);
+  box-shadow: inset 0 0 0 .5px var(--activo);
+  background: #f7f9ff;
 }
 :root .fila .titulo {
   color: inherit;
@@ -75,15 +75,15 @@
 .fila .datos { grid-column: 2 / -1; }
 .compacta .datos { grid-column: 1 / -1; font-size: 13px; gap: 8px 12px; }
 .datos span { display: inline-flex; gap: 5px; align-items: center; min-width: 0; }
-.datos svg { flex: none; color: var(--tinta3); }
+.datos svg { flex: none; color: #566788; }
 .datos .sueldo { font-weight: 550; font-variant-numeric: tabular-nums; color: var(--tinta); }
 .modalidad {
   color: var(--activo);
   font-size: 13px;
-  font-weight: 510;
-  background: #edf2ff;
+  font-weight: 550;
+  background: #f0f4fb;
   padding: 4px 11px;
-  border-radius: 24px;
+  border-radius: var(--radio-etiqueta);
 }
 @media (max-width: 620px) {
   :root a.fila { padding: 17px; column-gap: 11px; --lado-logo: 44px; }

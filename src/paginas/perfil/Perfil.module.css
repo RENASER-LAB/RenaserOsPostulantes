@@ -3,8 +3,6 @@
   --limite: 1120px;
   --aire-ficha: clamp(20px, 2.2vw, 30px);
   --separacion: clamp(18px, 2vw, 26px);
-  --radio: 24px;
-  --radio-menor: 12px;
   --borde-control: #cdd7ec;
   --regla2: #d5dff4;
   --nube-hundida: #f3f6fe;
@@ -19,7 +17,7 @@ body:has(.pagina) { --radio-aviso: 18px; }
 .pagina :is(input,textarea,select) { min-width: 0; max-width: 100%; }
 .pagina :is(input:not([type=file],[type=checkbox],[type=radio]),textarea,select) {
   background-color: white;
-  border-radius: 12px;
+  border-radius: var(--radio-control);
   font: 420 16px/1.45 var(--fuente);
 }
 .pagina :is(input:not([type=file],[type=checkbox],[type=radio]),textarea,select):focus {
@@ -90,7 +88,7 @@ body:has(.pagina) { --radio-aviso: 18px; }
   padding: 7px 13px;
   font-size: 14px;
   font-weight: 500;
-  border-radius: 20px;
+  border-radius: var(--radio-etiqueta);
   line-height: 1.35;
 }
 .pretension {
@@ -150,7 +148,7 @@ body:has(.pagina) { --radio-aviso: 18px; }
   align-items: center;
   min-height: 24px;
   padding: 2px 9px;
-  border-radius: 20px;
+  border-radius: var(--radio-etiqueta);
   font-size: 13px;
   font-weight: 490;
 }
@@ -202,7 +200,7 @@ body:has(.pagina) { --radio-aviso: 18px; }
 .casilla { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .fallo {
   background: var(--mal-bruma); color: var(--mal); font-size: 15px; line-height: 1.5;
-  padding: 14px; border-radius: 12px; margin-top: 12px;
+  padding: 14px; border-radius: var(--radio-control); margin-top: 12px;
 }
 .pieEditor, .pieFormulario {
   display: flex;
@@ -257,7 +255,7 @@ body:has(.pagina) { --radio-aviso: 18px; }
   .conCuando { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 700px) {
-  .pagina { --aire-ficha: 18px; --radio: 20px; --separacion: 16px; }
+  .pagina { --aire-ficha: 18px; --separacion: 16px; }
   .pareja { grid-template-columns: minmax(0,1fr); }
   .trayectoria { --sangria: 20px; }
   .formulario { padding: 15px; }

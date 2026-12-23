@@ -42,19 +42,6 @@ function Nubes() {
   )
 }
 
-/** Una pequeña formación en la distancia, por encima de las cumbres. */
-function Aves() {
-  return (
-    <svg className={e.aves} viewBox="0 0 170 68" focusable="false">
-      {['translate(4 29) scale(.72)', 'translate(61 10)', 'translate(101 52) scale(.6)'].map(trazo => (
-        <g key={trazo} transform={trazo}>
-          <path d="M0 0 Q13 -1 21 9 Q27 -2 45 -5 Q30 1 22 15 Q15 5 0 0" />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
 function Cordillera() {
   return (
     <svg className={e.andes} viewBox="0 0 1440 500" preserveAspectRatio="none" focusable="false">
@@ -136,7 +123,6 @@ export function Paisaje() {
       <div className={e.amanecer} />
       <div className={e.banda}>
         <Cordillera />
-        <Aves />
         <Franja clase={e.vapor} nombre="br-altas">
           <g fill="url(#br-niebla)">
             <use href="#br-nube" transform="translate(41 165) scale(1.14)"/>
@@ -147,12 +133,6 @@ export function Paisaje() {
         </Franja>
         <Laderas />
         <PrimerPlano />
-        <Franja clase={e.nubes} nombre="br-bajas">
-          <use href="#br-mar" transform="translate(0 372) scale(1.02)"/>
-          <use href="#br-mar" transform="translate(451 448) scale(.45)"/>
-          <use href="#br-mar" transform="translate(742 447) scale(.64)"/>
-          <use href="#br-mar" transform="translate(1060 393) scale(.74 .95)"/>
-        </Franja>
       </div>
     </>
   )

@@ -1,24 +1,24 @@
 ---
-name: EX · Despegue y panel del equipo
-description: Despegue guía al postulante por la búsqueda y el seguimiento de vacantes. El panel privado conserva Northstar.
+name: EX · Enfoque y panel del equipo
+description: Enfoque es el diseño definitivo de Despegue para buscar trabajo, postular y seguir cada proceso. El panel privado conserva Northstar.
 colors:
   cielo: "#ffffff"
-  cielo-hundido: "#f5f8ff"
+  cielo-hundido: "#f6f8fc"
   nube: "#ffffff"
-  nube-hundida: "#f2f6ff"
+  nube-hundida: "#f3f6fc"
   nube-honda: "#e6ebf6"
   tinta: "#111312"
-  tinta2: "#465370"
-  tinta3: "#586784"
+  tinta2: "#414f68"
+  tinta3: "#56647b"
   tinta-invertida: "#ffffff"
-  regla: "#dfe5f2"
-  regla2: "#cbd6ec"
-  borde-control: "#bdcae0"
+  regla: "#dce3ef"
+  regla2: "#cad4e6"
+  borde-control: "#c7d2e4"
   activo: "#05187f"
   azul-despegue: "#05187f"
   activo-pulsado: "#03125f"
   activo-regla: "#05187f"
-  activo-bruma: "#edf2ff"
+  activo-bruma: "#eef3fc"
   accion-fuerte: "#111312"
   accion-fuerte-pulsado: "#2b2f2d"
   noche: "#111312"
@@ -43,10 +43,10 @@ colors:
 typography:
   display:
     fontFamily: "Onest, system-ui, sans-serif"
-    fontSize: "min(clamp(52px, 6.6vw, 88px), clamp(46px, 9.2svh, 88px))"
-    fontWeight: 460
-    lineHeight: 1
-    letterSpacing: "-0.055em"
+    fontSize: "min(clamp(50px, 6.2vw, 80px), clamp(46px, 8.8svh, 80px))"
+    fontWeight: 540
+    lineHeight: 1.04
+    letterSpacing: "-0.052em"
   pagina:
     fontFamily: "Onest, system-ui, sans-serif"
     fontSize: "clamp(28px, 3.3vw, 42px)"
@@ -55,10 +55,10 @@ typography:
     letterSpacing: "-0.045em"
   encabezado:
     fontFamily: "Onest, system-ui, sans-serif"
-    fontSize: "clamp(36px, 4.15vw, 56px)"
-    fontWeight: 480
+    fontSize: "clamp(32px, 3.85vw, 50px)"
+    fontWeight: 535
     lineHeight: 1.05
-    letterSpacing: "-0.052em"
+    letterSpacing: "-0.046em"
   title:
     fontFamily: "Onest, system-ui, sans-serif"
     fontSize: "20px"
@@ -116,13 +116,14 @@ typography:
 rounded:
   celda: "0px"
   marca: "4px"
-  menor: "12px"
-  control: "12px"
+  menor: "10px"
+  control: "10px"
+  etiqueta: "7px"
   superficie: "18px"
   tarjeta-oscura: "16px"
-  ventana: "clamp(18px, 2.2vw, 24px)"
-  barra: "999px"
-  boton: "48px"
+  ventana: "18px"
+  barra: "20px"
+  boton: "12px"
   panel: "4px"
 spacing:
   e1: "4px"
@@ -157,8 +158,8 @@ components:
   button-cabecera:
     backgroundColor: "{colors.activo}"
     textColor: "{colors.tinta-invertida}"
-    rounded: "24px"
-    padding: "10px 16px"
+    rounded: "{rounded.boton}"
+    padding: "0 22px"
     height: "44px"
     typography: "{typography.navegacion}"
   button-peligroso:
@@ -201,10 +202,12 @@ components:
     padding: "0 18px 18px"
   nav-enlace:
     textColor: "{colors.tinta}"
-    padding: "0 16px 0 12px"
+    rounded: "{rounded.boton}"
+    padding: "0 clamp(10px, 1.4vw, 20px)"
     height: "44px"
     typography: "{typography.navegacion}"
   nav-enlace-activo:
+    backgroundColor: "#edf2fc"
     textColor: "{colors.activo}"
   nav-panel-activo:
     backgroundColor: "{colors.bruma-panel}"
@@ -224,23 +227,28 @@ components:
   buscador:
     backgroundColor: "{colors.nube}"
     textColor: "{colors.tinta}"
-    rounded: "40px"
+    rounded: "{rounded.barra}"
     padding: "8px"
   label:
     textColor: "{colors.activo}"
     typography: "{typography.label}"
 ---
 
-# Design System · EX · Despegue y panel del equipo
+# Design System · EX · Enfoque y panel del equipo
 
 ## Overview
 
-**Despegue** es el tema claro de las 21 rutas del postulante y de `/admin/entrar`,
+**Enfoque** es el diseño definitivo de Despegue. El puesto, la empresa y la acción
+que sigue tienen prioridad visual. El azul corporativo señala la selección y las
+acciones principales. La ilustración acompaña al título y se detiene al buscar.
+Las rutas del portal cargan este diseño también al abrir un enlace guardado.
+
+El tema claro se aplica a las 21 rutas del postulante y a `/admin/entrar`,
 `/admin/clave` y `/admin/restablecer`. El panel privado usa **Northstar**.
 La invitación de equipo se monta aparte. La referencia de rutas está en
 [App.tsx](src/app/App.tsx) y el [mapa de pantallas](docs/03-ESTADO-DEL-REDISENO.md).
 
-La cabecera YAML recoge los valores de Despegue y distingue los del panel con el
+La cabecera YAML recoge los valores de Enfoque y distingue los del panel con el
 sufijo `-panel`. [Armazon](src/app/Armazon.tsx) importa
 [postulante.css](src/estilos/postulante.css) y marca el portal con `data-despegue`.
 `body:has([data-despegue])` permite que diálogos y avisos montados en `body` hereden
@@ -265,19 +273,20 @@ incluye los recorridos para revisar cambios.
 
 ### Primary
 
-| Uso | Despegue | Panel interno |
+| Uso | Enfoque | Panel interno |
 | --- | --- | --- |
 | Acción y selección | `#05187F` | `#1E3A8A` |
 | Acción al pasar el puntero | `#03125F` | `#172A66` |
-| Fondo seleccionado | `#EDF2FF` | `#E9EDFF` |
+| Fondo seleccionado | `#EEF3FC` | `#E9EDFF` |
 | Fondo y texto | `#FFFFFF` y `#111312` | `#FCFCFA` y `#111312` |
-| Texto secundario y auxiliar | `#465370` y `#586784` | `#4A5251` y `#687170` |
-| Línea y borde secundario | `#DFE5F2` y `#CBD6EC` | `#E6E7E4` y `#D4D6D3` |
+| Texto secundario y auxiliar | `#414f68` y `#56647b` | `#4A5251` y `#687170` |
+| Línea y borde secundario | `#DCE3EF` y `#CAD4E6` | `#E6E7E4` y `#D4D6D3` |
 
-El contenido interior parte de un degradado de `#F3F6FE` a blanco. Los bloques
-de tareas usan blanco y las zonas de apoyo, `#F5F8FF` o `#F2F6FF`. El negro
-`#111312` del pie enmarca la marca blanca. La portada usa una mezcla local del
-azul con blanco para las montañas y tonos cálidos para el amanecer.
+El contenido interior parte de un degradado de `#F3F6FC` a blanco. Los bloques
+de tareas usan blanco y las zonas de apoyo, `#F6F8FC` o `#F3F6FC`. El negro
+`#111312` del pie enmarca la marca blanca. Las montañas de Inicio usan `#ADBDDA`, `#7289B9`
+y `#344E8B` sobre un cielo cálido. En las páginas interiores, el filtro de
+saturación al 79 % se aplica al dibujo. Las fotos y los logotipos conservan sus colores.
 
 ### Estado
 
@@ -294,8 +303,8 @@ Los botones se leen en caja normal. Syne se conserva en el panel.
 
 | Elemento | Tamaño y peso | Particularidad |
 | --- | --- | --- |
-| Titular de Inicio | Hasta 88 px, 460 | Dos líneas, la segunda azul. Hasta 767 px usa `clamp(28px, 9.9vw, 52px)`. |
-| Sección de Inicio | 36–56 px, 480 en escritorio | El ancho compacto admite saltos naturales. |
+| Titular de Inicio | Hasta 80 px, 540 | Dos líneas, la segunda azul. Hasta 700 px usa `clamp(32px, 9.4vw, 46px)`. |
+| Sección de Inicio | 32–50 px, 535 en escritorio | El ancho compacto admite saltos naturales. |
 | Título interior | 28–42 px, 540 | Interlineado 1,12 y espaciado de −0,045 em. La ficha de vacante usa 26–38 px. |
 | Lectura y campos | 16 px | Los campos usan peso 420 e interlineado 1,45. |
 | Acción y enlace de barra | 15 px | Pesos 545 y 520 respectivamente. |
@@ -306,22 +315,23 @@ Los botones se leen en caja normal. Syne se conserva en el panel.
 El buscador de Inicio llega a 864 px. El contenido de Inicio y el pie llegan a
 1160 px, la cabecera a 1250 px y la búsqueda a 1320 px. La hoja compartida mide
 hasta 1168 px. La prosa y los formularios compartidos llegan a 852 px.
-Las secciones de Inicio dejan de 64 a 108 px entre sí. La lista de vacantes
+Las secciones de Inicio dejan de 60 a 98 px entre sí. La lista de vacantes
 recientes y los bloques de beneficios pasan a una columna hasta 767 px.
 
 ## Elevation & Depth
 
-`--sombra-tarjeta` separa cada bloque del fondo. `--sombra-aviso` se reserva
-para elementos superpuestos. Los campos de texto tienen borde `#BDCAE0`,
+`--sombra-tarjeta` separa cada bloque del fondo. `--sombra-accion` da relieve al
+botón principal y `--sombra-aviso` se reserva para elementos superpuestos.
+Los campos de texto tienen borde `#C7D2E4`,
 que al enfocar pasa a azul con halo de 3 px. Un error mantiene el borde rojo
 y su explicación junto al dato.
 
 ## Shapes
 
-Las tarjetas de trámite usan `--radio-paso` de 18 a 24 px. Los campos tienen
-12 px de radio y al menos 46 px de alto. Los botones compartidos tienen 48 px
-de radio y un mínimo de 44 px de alto. Las hojas móviles dejan recto el borde
-que toca la pantalla.
+Las tarjetas y los diálogos usan `--radio-paso` de 18 px. Los campos usan
+`--radio-control` de 10 px y miden al menos 46 px de alto. Los botones usan
+`--radio-accion` de 12 px y las etiquetas de modalidad, `--radio-etiqueta` de 7 px.
+Las hojas móviles dejan recto el borde que toca la pantalla.
 
 ## Components
 
@@ -347,9 +357,10 @@ un mensaje específico. El registro y la postulación llevan al primer campo con
 
 ### Navigation (`app/Armazon.tsx`)
 
-La barra blanca de 69 px se mantiene arriba. La marca va a la izquierda, los
-destinos en el centro y la cuenta a la derecha. El destino activo tiene fondo
-azul claro. Hasta 620 px el menú de dos trazos reúne los enlaces de navegación.
+La barra blanca de 69 px se muestra de inmediato y se mantiene arriba. La marca va
+a la izquierda, los destinos en el centro y la cuenta a la derecha. El destino
+activo usa peso 600 sobre `#EDF2FC`. Hasta 620 px el menú de dos trazos reúne los enlaces.
+El menú y su fondo aparecen en 190 ms con movimiento habilitado.
 La campana abre los avisos y la tuerca da paso a los ajustes. Hasta 30 rem los
 avisos se presentan en una hoja inferior.
 
@@ -378,19 +389,22 @@ el enlace son elementos hermanos. `aria-labelledby` da nombre completo a la casi
 
 ### La portada (`paginas/vacantes/Vacantes.tsx`)
 
-- **Inicio**. El buscador de Despegue mantiene las etiquetas visibles al escribir. Hasta
-  700 px de ancho los campos y el botón se apilan. El recuento se anuncia sin desplazar
-  la barra. «Borrar búsqueda» conserva la ciudad y devuelve el foco al campo de texto.
-  El formulario comparte la búsqueda de `/vacantes`.
+- **Buscador**. Las etiquetas permanecen visibles al escribir. La barra blanca tiene
+  radio de 20 px, borde `#CFDAED` y 8 px de espacio interior. En escritorio los campos
+  y el botón miden 56 px de alto. Hasta 700 px se apilan y el botón ocupa todo el ancho.
+  El recuento se anuncia sin desplazar la barra. «Borrar búsqueda» conserva la ciudad
+  y devuelve el foco al campo de texto. El formulario comparte la búsqueda de `/vacantes`.
 - **Fondo**. `Paisaje` y `Vuelo` dibujan los Andes y la hormiga sobre un avión de papel
   con SVG. El avión despega una vez y sigue planeando en la fila inferior de la portada.
-  La cabeza y las antenas giran sobre sus propios ejes. El vuelo se pausa con el botón,
-  al ocultar la pestaña o cuando el paisaje sale de la pantalla. Con movimiento reducido
-  se ve una imagen estática.
-- **Vacantes abiertas**. Bajo las nubes aparecen las tres más recientes por fecha de
+  La hormiga se mueve junto con el avión. La escena se pausa mientras el buscador
+  tiene el foco, cuando la pestaña está oculta o cuando el paisaje sale de pantalla.
+  La pausa manual se conserva al salir del buscador. Con movimiento reducido se ve
+  una imagen estática.
+- **Vacantes abiertas**. Se muestran las tres más recientes por fecha de
   publicación. El total de puestos y el de ciudades se calculan sobre la lista completa.
   Cada tarjeta muestra el logo, las iniciales o el icono de empresa, según los datos que
-  haya. Sus paisajes son decorativos y se asignan por posición.
+  haya. El paisaje decorativo de cada tarjeta tiene una proporción de 360 × 82 y un
+  alto máximo de 96 px. El logo de 44 px se alinea con el nombre de la empresa.
 - **Sigue de cerca tu postulación**. `Recorrido` presenta una postulación de ejemplo.
   Historial muestra los cambios con sus fechas y Pendientes muestra la tarea del mismo
   ejemplo. Ambas vistas ocupan el mismo espacio. La hormiga y el subrayado acompañan el
@@ -452,7 +466,8 @@ La lista muestra el camino hasta la cima y el detalle muestra una barca en la la
 Las dos vistas comparten la insignia de la empresa y el azul `#05187f` de Despegue. La lista llega a 1050 px y el detalle a 1120 px.
 
 - **Lista**. El resumen cuenta tareas del postulante. Los filtros con recuento separan
-  pendientes, en espera y finalizadas. En móvil se distribuyen en dos filas. «Ver detalle»
+  pendientes, en espera y finalizadas. La selección usa texto azul de peso 600, fondo
+  claro y contador blanco. En móvil se distribuyen en dos filas. «Ver detalle»
   se reduce a una flecha con el nombre del puesto y la empresa para lectores de pantalla.
 - **Recorrido**. El número y el orden de los hitos dependen de la vacante. En una tarjeta
   con 615 px de espacio interior o menos, la secuencia se lee de arriba abajo. El color
@@ -544,7 +559,8 @@ el control, su etiqueta y el error. Si falla el renderizado, el
 ### Ventanas y avisos
 
 [Modal](src/ui/Modal.module.css) limita la altura central a `min(88dvh, 52rem)`.
-El cuerpo admite desplazamiento. Hasta 640 px, la variante completa respeta
+El fondo aparece en 150 ms y la caja en 180 ms. El cuerpo admite desplazamiento.
+Hasta 640 px, la variante completa respeta
 el área segura y aparece en su posición final. Hasta 385 px, las acciones
 del pie se apilan. El panel lateral usa un fundido que mantiene las ayudas
 fijas en las coordenadas de la ventana.
@@ -554,8 +570,7 @@ o marcar todos como leídos lo actualiza. `CONTRATACION_CONFIRMADA` incluye
 el puesto y lleva a la postulación por `postulacionUuid`. El panel mide hasta
 380 px de ancho en escritorio. Hasta 30 rem, adopta forma de hoja inferior con
 esquinas superiores de 22 px y un botón de ajustes de 44 × 44 px.
-La entrada de las acciones de cabecera anima solo la opacidad para que la hoja
-se ancle al borde inferior desde el primer fotograma.
+Las acciones de cabecera permanecen en su posición desde el primer fotograma.
 
 Los [ajustes](src/ui/notificaciones/Ajustes.tsx) se aplican a todos los procesos.
 El diálogo mide hasta 504 px en escritorio. En teléfono la flecha devuelve a
@@ -566,7 +581,7 @@ el mismo flujo desde los ajustes y desde la guía.
 La [guía](src/ui/notificaciones/Guia.tsx) enfoca primero la campana y después
 los ajustes. El tercer paso aparece cuando WhatsApp está disponible. Si ya
 está activo, basta con «Entendido». La guía se puede saltar con Escape y
-volver a ver desde la campana. La burbuja tiene 22 px de radio y hasta 360 px
+volver a ver desde la campana. La burbuja tiene 18 px de radio y hasta 360 px
 de ancho en escritorio. En teléfono deja 16 px a cada lado y pasa por encima
 de la hoja abierta cuando hay espacio.
 
@@ -575,8 +590,9 @@ de la hoja abierta cuando hay espacio.
 | Interacción | Comportamiento |
 | --- | --- |
 | Botón | Color en 150 ms y respuesta al pulsar en 140 ms con `cubic-bezier(.23, 1, .32, 1)`. |
-| Entrada de Inicio | El mensaje aparece en 480 ms. El avión despega en 1,65 s y planea en ciclos de 7,2 s. El control de pausa y la visibilidad de la escena y de la pestaña regulan la reproducción. |
-| Resultado | La entrega del sobre dura 820 ms. La cumbre usa un banderín y destellos. El texto está disponible desde el principio. |
+| Inicio | El mensaje aparece en 480 ms. El avión despega en 1,5 s, planea en ciclos de 9 s y cambia de dirección cada 17 s. |
+| Secciones y tarjetas | Los bloques de Inicio suben 6 px en 260 ms. Al pasar el puntero, la tarjeta se eleva 2 px en 180 ms. El título viaja a la ficha en 210 ms. |
+| Resultado | El sobre llega en 460 ms y el sello aparece en 230 ms a partir del milisegundo 310. El banderín de contratación se despliega en 480 ms. El texto está disponible desde el principio. |
 | Campana | Entrada de 200 ms y salida de 130 ms. Durante la guía, con teclado o con movimiento reducido, el panel aparece directamente. |
 | Prueba en curso | Sin animación decorativa. Cambiar de pregunta, consultar el mapa o leer el reloj no debe exigir esperar. |
 

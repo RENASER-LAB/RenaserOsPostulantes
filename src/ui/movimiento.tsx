@@ -124,7 +124,7 @@ export function TituloQueViaja({
        */
       layoutDependency={id}
       className={className}
-      transition={{ duration: 0.34, ease: SALIDA }}
+      transition={{ duration: 0.21, ease: SALIDA }}
     >
       {children}
     </Etiqueta>
@@ -195,10 +195,7 @@ export function FranjaQueSeLlena({
  * ------------------------------------------------------------------ */
 
 /**
- * Una superficie que se levanta al pasar por encima y se hunde al pulsarla.
- *
- * Con muelle y no con duracion: al pulsar y soltar rapido, una duracion fija
- * se siente pegajosa y el muelle no.
+ * La tarjeta se eleva 2 px con el puntero y vuelve al apoyarla.
  *
  * ⚠️ **La superficie no es una parada de Tab, y hay que decirselo a motion.**
  * `motion` pone `tabindex="0"` a todo elemento con gesto de pulsar
@@ -207,7 +204,7 @@ export function FranjaQueSeLlena({
  * despues su enlace (C2-F-01 del ciclo 2 de QA, puntos 38 y 40 de la busqueda;
  * la portada lo tenia igual). Lo que se enfoca y se abre es el enlace de
  * dentro, que llena la superficie; con `-1` el `<article>` sale del recorrido
- * y el toque sigue hundiendolo, porque el `pointerdown` del enlace sube hasta
+ * y el toque sigue activando la respuesta, porque el `pointerdown` del enlace sube hasta
  * el. Con el movimiento reducido no hay gesto y el `<article>` es plano.
  */
 export function TarjetaQueResponde({
@@ -224,9 +221,9 @@ export function TarjetaQueResponde({
     <motion.article
       className={className}
       tabIndex={-1}
-      whileHover={{ y: -4 }}
-      whileTap={{ y: -1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ y: 0 }}
+      transition={{ duration: 0.18, ease: SALIDA }}
     >
       {children}
     </motion.article>
@@ -270,11 +267,8 @@ const VARIANTES = {
   fadeInRight: { hidden: { opacity: 0, x: 50 }, visible: { opacity: 1, x: 0 } },
   scaleUp: { hidden: { opacity: 0, scale: 0.8 }, visible: { opacity: 1, scale: 1 } },
   ninguna: { hidden: {}, visible: {} },
-  /**
-   * La entrada de la referencia «Northstar» (13/11/2026): 16 px y un fundido,
-   * con la curva de salida del mundo. Corta a propósito: tiene que notarse apenas.
-   */
-  subir: { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } },
+  // Enfoque acompaña la lectura con un desplazamiento corto.
+  subir: { hidden: { opacity: 0, y: 6 }, visible: { opacity: 1, y: 0 } },
 } as const
 
 /** La curva de salida del mundo (`--salida`), para la variante `subir`. */
@@ -314,7 +308,7 @@ export function AlAsomarse({
       variants={VARIANTES[variante]}
       transition={
         variante === 'subir'
-          ? { duration: 0.7, delay: retraso, ease: CURVA_SALIDA }
+          ? { duration: 0.26, delay: retraso, ease: CURVA_SALIDA }
           : { duration: duracion, delay: retraso, ease: CURVA_ORIGINX }
       }
     >

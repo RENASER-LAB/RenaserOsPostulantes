@@ -50,7 +50,7 @@
   padding: clamp(22px, 2.3vw, 30px);
   background: white;
   border: var(--borde-tarjeta);
-  border-radius: 22px;
+  border-radius: var(--radio-paso);
   box-shadow: var(--sombra-tarjeta);
   overflow-wrap: anywhere;
 }

@@ -5,7 +5,7 @@
   align-self: flex-start;
   width: var(--lado-logo, 48px);
   height: var(--lado-logo, 48px);
-  border-radius: 15px;
+  border-radius: var(--radio-accion);
   background: white;
   box-shadow: 0 2px 8px #07166414, inset 0 0 0 1px #05187f0d;
   color: var(--tinte, var(--azul-despegue));

@@ -9,6 +9,20 @@ En el navegador integrado, empezar en escritorio y repetir los casos de lectura 
 navegación en 320, 390 y 820 px. Verificar que la barra superior deja visible el
 control enfocado y que se puede llegar a las acciones con Tab.
 
+## Comprobación visual de Enfoque
+
+1. Abre directamente `/`, `/vacantes` y `/procesos`. Recarga cada página. La cabecera,
+   el azul de selección y los radios se mantienen sin elegir una variante.
+2. En Inicio, enfoca el puesto y después la ciudad. La escena se detiene hasta que
+   sales del buscador. Pulsa «Pausar animación», vuelve a enfocar y sal del campo.
+   El vuelo debe seguir detenido hasta pulsar «Reanudar animación».
+3. Repite con movimiento reducido. La ilustración aparece quieta, los resultados
+   se pueden leer de inmediato y cada tarjeta tiene una sola parada de teclado.
+4. Revisa la búsqueda a ambos lados de 700 px. En una ficha de 320 px, comprueba
+   que se lean el puesto y la empresa y que la acción inferior quede al alcance.
+5. Abre un diálogo de edición y la campana. Comprueba el foco y las esquinas de
+   las hojas móviles. Al entrar al panel privado, comprueba que conserva Northstar.
+
 ## Casos reproducibles
 
 | Vista | Acción | Resultado esperado |

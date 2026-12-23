@@ -32,7 +32,7 @@
   justify-content: center;
   padding: 0 15px;
   color: var(--tinta2);
-  border-radius: 24px;
+  border-radius: var(--radio-accion);
 }
 .filtros button span {
   display: inline-grid;
@@ -43,10 +43,10 @@
   height: 22px;
   padding: 0 5px;
   background: #e5ecfc;
-  border-radius: 15px;
+  border-radius: var(--radio-etiqueta);
 }
-.filtros button[aria-pressed=true] { background: var(--activo); color: white; }
-.filtros button[aria-pressed=true] span { background: #ffffff26; }
+.filtros button[aria-pressed=true] { background: #e9effe; color: var(--activo); font-weight: 600; }
+.filtros button[aria-pressed=true] span { background: white; }
 .procesos { display: grid; gap: 22px; }
 .proceso { composes: tarjeta from './BaseProcesos.module.css'; }
 .cabeceraProceso {
@@ -58,7 +58,7 @@
   margin-bottom: 22px;
 }
 :root .pagina .vacante {
-  font: 560 clamp(21px, 1.8vw, 25px)/1.2 var(--fuente);
+  font: 590 clamp(21px, 1.8vw, 25px)/1.2 var(--fuente);
   letter-spacing: -.035em;
 }
 .autor { composes: autor from './BaseProcesos.module.css'; }
@@ -73,9 +73,10 @@
   box-shadow: 0 0 0 4px #e9efff;
 }
 .detalle {
+  font-weight: 565;
   padding: 0 14px;
   border: 1px solid #d6dff4;
-  border-radius: 24px;
+  border-radius: var(--radio-accion);
 }
 .plegable { margin-top: 10px; }
 .plegable summary { width: fit-content; list-style: none; }

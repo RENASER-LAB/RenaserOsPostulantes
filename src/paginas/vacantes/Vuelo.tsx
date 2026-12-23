@@ -39,7 +39,7 @@ function Avion() {
           <stop offset="1" stopColor="#fff" />
         </linearGradient>
       </defs>
-      <g className={e.estela} fill="url(#br-estela)">
+      <g fill="url(#br-estela)">
         <path d="M-576 117 Q-283 304 11 192 Q-279 287-576 117" />
         <path d="M-434 230 Q-218 296 11 192 Q-204 286-434 230" opacity=".82" />
       </g>

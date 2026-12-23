@@ -1,10 +1,10 @@
 .formulario {
-  --borde: color-mix(in srgb, var(--activo) 12%, white);
-  --suave: color-mix(in srgb, var(--activo) 5%, white);
+  --borde: #cfdaed;
+  --suave: #f3f6fd;
   --secundario: #556078;
   --icono: 20px;
   --inicio: calc(var(--icono) + 35px);
-  --radio: 40px;
+  --radio: var(--radio-accion);
   position: relative;
   width: min(100%, 864px);
   margin: clamp(22px, 3.6svh, 36px) auto 0;
@@ -19,12 +19,8 @@
   gap: 6px;
   background: white;
   border: 1px solid var(--borde);
-  border-radius: calc(var(--radio) + 9px);
-  box-shadow:
-    0 0 0 5px #ffffff75,
-    0 2px 5px #0e24640a,
-    0 14px 32px -8px #0e246420,
-    0 30px 60px -20px #0e246414;
+  border-radius: 20px;
+  box-shadow: 0 2px 4px #0d256507, 0 14px 34px -12px #162f6926;
 }
 
 .texto, .campo {
@@ -52,7 +48,7 @@
   left: var(--inicio);
   transform: translateY(-100%);
   color: #151d38;
-  font: 600 14px/20px var(--fuente);
+  font: 630 14px/20px var(--fuente);
   letter-spacing: -.018em;
 }
 .campo > svg:last-child { left: auto; right: var(--icono); color: var(--secundario); }
@@ -62,7 +58,7 @@
   appearance: none;
   width: 100%;
   min-width: 0;
-  height: 62px;
+  height: 56px;
   padding: 20px 14px 0 var(--inicio);
   border: 0;
   border-radius: inherit;
@@ -131,12 +127,12 @@
 .buscar {
   gap: 14px;
   padding: 0 27px;
-  min-height: 60px;
+  min-height: 56px;
   background: var(--activo);
   color: white;
-  font: 570 16px var(--fuente);
+  font: 600 16px var(--fuente);
   letter-spacing: -.015em;
-  box-shadow: inset 0 1px 1px #ffffff40, 0 3px 7px -2px #05187f40;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 2px 4px #05187f20;
 }
 .buscar svg { stroke-width: 1.9; }
 .buscar:focus-visible, .borrar:focus-visible { outline-offset: 2px; }
@@ -207,7 +203,7 @@
   .buscar svg { display: none; }
 }
 @media (max-width: 700px) {
-  .formulario { width: min(100%, 440px); margin-top: 20px; --radio: 17px; --icono: 14px; --inicio: 48px; }
+  .formulario { width: min(100%, 440px); margin-top: 20px; --icono: 14px; --inicio: 48px; }
   .barra { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .campo input, .campo select { height: 58px; }
   .barra > .campo::before { height: 1px; width: auto; inset: -2px 16px auto; }

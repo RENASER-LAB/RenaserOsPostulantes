@@ -498,7 +498,7 @@
 
 [data-despegue] .boton, [data-despegue] .tuerca, [data-despegue] .contador { border-radius: 50px; }
 [data-despegue] .tituloPanel { color: var(--tinta); font: 565 19px/1.2 var(--fuente); letter-spacing: -.025em; text-transform: none; }
-[data-despegue] .panel { border-color: var(--regla); border-radius: 20px; }
+[data-despegue] .panel { border-color: var(--regla); border-radius: var(--radio-paso); }
 [data-despegue] .aviso:hover { background: var(--nube-hundida); }
 [data-despegue] .punto { border-radius: 100%; }
 @media (max-width: 30rem) { [data-despegue] .panel { border-radius: 22px 22px 0 0; } }

@@ -1,19 +1,15 @@
 .pagina {
   composes: paleta from './Despegue.module.css';
-  --tinta2: #465370;
-  --tinta3: #5d6a83;
-  --regla: #dfe5f2;
   --borde-tarjeta: 1px solid var(--regla);
-  --sombra-tarjeta: 0 3px 8px #05187f04, 0 14px 32px -22px #05187f26;
   --ancho-util: min(var(--limite, 1320px), 100% - 2 * clamp(16px, 3.6vw, 64px));
   --salida: cubic-bezier(.23, 1, .32, 1);
-  background: linear-gradient(#f3f6fe 0, #fbfcff 630px, #fff 1300px);
+  background: var(--fondo-portal);
   color: var(--tinta);
   padding-bottom: clamp(54px, 6vw, 96px);
 }
 .banda {
   position: relative;
-  background: var(--cielo-portada, linear-gradient(115deg, #f4f8ff, #e0eaff 68%, #ccdbfa));
+  background: var(--cielo-portada, linear-gradient(112deg, #f7f9fe, #e7effc 76%, #dce8fb));
   overflow: hidden;
 }
 .carril {
@@ -27,7 +23,6 @@
 }
 .paisaje {
   --centro: 60%;
-  background: linear-gradient(#c7dbff, #f3f5ff 35%, #ffe2c6 63%, #ffbe8c);
   position: absolute;
   width: 58%;
   right: calc((100% - 100vw) / 2);
@@ -43,10 +38,19 @@
   background: center / cover no-repeat;
   mask-image: linear-gradient(to right, transparent, #0001 30%, black 66%);
 }
-.paisaje[data-escena=perfil] { --centro: 51%; }
-.paisaje[data-escena=proceso], .paisaje[data-escena=faro] {
-  background: linear-gradient(#bfd9fe, #f8f4ff 38%, #ffdbba 63%, #ffb684);
+.paisaje[data-escena=perfil] {
+  --centro: 51%;
+  background: linear-gradient(#c7dbff, #f3f5ff 35%, #ffe2c6 63%, #ffbe8c);
 }
+/* La portada que elige el postulante conserva sus colores originales. */
+.paisaje:not([data-escena=perfil]) {
+  background: linear-gradient(#dce9fd, #f7f8fd 39%, #fcead9 70%, #ffddbd);
+  --lejos: #adbdda;
+  --medio: #7289b9;
+  --profundo: #344e8b;
+  --hoja: #d4def4;
+}
+.paisaje:not([data-escena=perfil]) > svg { filter: saturate(.79); }
 .paisaje > svg {
   position: absolute;
   left: var(--centro);
@@ -78,13 +82,13 @@
   border: 1px solid transparent;
   background: var(--activo);
   color: white;
-  font: 550 15px/1.25 var(--fuente);
+  font: 580 15px/1.25 var(--fuente);
   letter-spacing: -.015em;
   text-align: center;
   padding: 11px 22px;
   min-height: 46px;
-  border-radius: 50px;
-  box-shadow: 0 4px 9px #05187f1c, inset 0 1px 0 #ffffff30;
+  border-radius: var(--radio-accion);
+  box-shadow: var(--sombra-accion);
   text-decoration: none;
   cursor: pointer;
 }
@@ -100,12 +104,11 @@
   @media (hover: hover) and (pointer: fine) {
     .boton:hover svg { transform: translateX(3px); }
     .telescopio { transition: transform 220ms var(--salida); }
-    .banda:has(form:hover) .telescopio { transform: rotate(-5deg); }
+    .banda:has(form:hover) .telescopio { transform: rotate(-2deg); }
   }
 }
 @media (min-width: 1550px) {
   .paisaje { width: calc(54% + (100vw - 100%) / 2); max-width: 1060px; right: max(-300px, (100% - 100vw) / 2); }
-  .banda { background: var(--cielo-portada, linear-gradient(110deg,#f4f8ff,#e4edff)); }
 }
 @media (min-width: 1740px) {
   .paisaje { mask-image: linear-gradient(to right, transparent, black 35% 75%, transparent); }
@@ -197,14 +200,13 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
-.paso .paisaje { max-height: 285px; top: auto; height: 100%; }
+.paso .paisaje { opacity: .76; max-height: 285px; top: auto; height: 100%; }
 .paso .mensaje [data-seccion]::before { margin-block: 0 6px; }
 
 .acceso {
   flex: 1;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg,#f8faff 10%,#e2edff 56%,#d3e2ff);
 }
 .acceso .carril {
   flex: 1;
@@ -240,7 +242,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .acceso:not(:has(:focus-visible)) .hojaPuerta { transition: transform 240ms var(--salida); }
   .acceso:not(:has(:focus-visible)) .luzOficina { transition: opacity 200ms ease; }
-  .acceso:has([data-ingreso]:enabled:hover) .hojaPuerta { transform: scaleX(1.35); }
+  .acceso:has([data-ingreso]:enabled:hover) .hojaPuerta { transform: scaleX(1.14); }
   .acceso:has([data-ingreso]:enabled:hover) .luzOficina { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -304,4 +306,14 @@
     width: 100vw; height: 154px; right: 50%; transform: translateX(50%); --centro: 50%;
     mask-image: linear-gradient(black 72%, transparent); mask-composite: add;
   }
+}
+
+@media (max-width: 480px) {
+  /* Mantener el título legible aunque el nombre del cargo ocupe tres líneas. */
+  .banda:not(.resultado) .paisaje:is([data-escena=puesto], [data-escena=proceso]) {
+    height: 79px;
+    mask-image: linear-gradient(to right, transparent 18%, black 53%), linear-gradient(black 45%, transparent 92%);
+    mask-composite: intersect;
+  }
+  .banda:has([data-escena=puesto]) .carril { padding-top: 34px; }
 }
