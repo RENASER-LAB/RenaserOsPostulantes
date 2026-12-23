@@ -6,7 +6,7 @@
   padding: clamp(24px, 3vw, 38px);
   border: 1px solid var(--regla);
   border-radius: var(--radio-paso);
-  box-shadow: 0 3px 8px #0a246707, 0 25px 56px -24px #09256936;
+  box-shadow: var(--sombra-tarjeta);
 }
 .acento { color: var(--activo); }
 .tarjeta h1 { margin: 0; text-align: left; }
@@ -81,7 +81,7 @@
 }
 .volver svg { transform: rotate(180deg); }
 @media (max-width: 480px) {
-  .tarjeta { padding: 23px 20px; border-radius: 22px; }
+  .tarjeta { padding: 23px 20px; }
   .formulario { margin-top: 20px; gap: 16px; }
   .pie, .ayuda { font-size: 14px; }
   .bajada { font-size: 15px; }

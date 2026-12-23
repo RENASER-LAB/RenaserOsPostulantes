@@ -533,7 +533,7 @@
 .guardado.fallo { color: var(--mal); }
 .mando, .anterior, .irA, .siguiente {
   font: 540 15px/1.3 var(--fuente);
-  border-radius: 36px;
+  border-radius: var(--radio-accion);
   text-transform: none;
 }
 .mando:not(:disabled), .anterior:not(:disabled), .irA { color: var(--activo); border-color: var(--regla2); }

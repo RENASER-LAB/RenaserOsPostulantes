@@ -15,7 +15,7 @@
   min-height: 44px;
   gap: 8px;
   padding: 9px 17px;
-  border-radius: 32px;
+  border-radius: var(--radio-accion);
   border: 1px solid #d4def3;
   background: white;
   cursor: pointer;

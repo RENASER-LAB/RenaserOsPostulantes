@@ -19,7 +19,7 @@ export function SobreRecibido() {
         d="M-100 119C24 198 82 80 29 106C-15 128 27 177 127 128" />
       <g className={e.entrega}>
         <g transform="rotate(-7 158 128)">
-          <g className={e.salto}><g transform="translate(113 30) scale(.82)"><Hormiga /></g></g>
+          <g transform="translate(113 30) scale(.82)"><Hormiga /></g>
           <rect x="90" y="94" width="137" height="87" rx="9" fill="#a7bffb" stroke="#809ee7" strokeWidth="1.5"/>
           <path fill="#eef4ff" d="M91 174 150 124Q158 117 167 124L226 174Q224 180 218 180H99Q93 180 91 174"/>
           <path fill="#617cd3" opacity=".38" d="M90 104 152 150Q158 154 165 150L227 104V101H90Z"/>

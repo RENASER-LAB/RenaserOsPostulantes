@@ -4,31 +4,35 @@ body:has([data-despegue]) {
   --activo: var(--azul-despegue);
   --activo-pulsado: #03125f;
   --activo-regla: var(--activo);
-  --activo-bruma: #edf2ff;
-  --tinta2: #465370;
-  --tinta3: #586784;
-  --regla: #dfe5f2;
-  --regla2: #cbd6ec;
+  --activo-bruma: #eef3fc;
+  --tinta2: #414f68;
+  --tinta3: #56647b;
+  --regla: #dce3ef;
+  --regla2: #cad4e6;
   --cielo: #fff;
-  --cielo-hundido: #f5f8ff;
-  --nube-hundida: #f2f6ff;
+  --cielo-hundido: #f6f8fc;
+  --nube-hundida: #f3f6fc;
   --nube-honda: #e6ebf6;
   --duda: var(--activo);
   --duda-bruma: #eff4ff;
   --duda-tinta: #182d68;
   --radio: 18px;
-  --radio-menor: 12px;
-  --radio-control: 12px;
-  --radio-aviso: 18px;
+  --radio-menor: 10px;
+  --radio-control: 10px;
+  --radio-accion: 12px;
+  --radio-etiqueta: 7px;
+  --radio-aviso: 16px;
   --salida: cubic-bezier(.23, 1, .32, 1);
-  --sombra-tarjeta: 0 3px 8px #05187f04, 0 14px 32px -22px #05187f26;
-  --sombra-aviso: 0 5px 12px #05187f08, 0 24px 64px -20px #10236038;
+  --sombra-tarjeta: 0 1px 3px #15265005, 0 9px 24px -15px #132a6121;
+  --sombra-accion: 0 2px 4px #05187f1a, inset 0 1px 0 #ffffff24;
+  --fondo-portal: linear-gradient(#f3f6fc, #fafbfd 560px, white 1100px);
+  --sombra-aviso: 0 3px 8px #10255608, 0 20px 50px -16px #10255630;
   --aire-paso: clamp(18px, 2.4vw, 30px);
-  --radio-paso: clamp(18px, 2.2vw, 24px);
+  --radio-paso: 18px;
 }
 
 [data-despegue] main {
-  background: linear-gradient(#f3f6fe, #fbfcff 600px, white 1150px);
+  background: var(--fondo-portal);
   overflow-wrap: anywhere;
 }
 

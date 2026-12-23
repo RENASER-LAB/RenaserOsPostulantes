@@ -967,7 +967,7 @@
 :global(body:has([data-despegue])) :is(.acentoGrande,.acentoMenor,.secundarioGrande,.secundario,.solido,.peligroso,.peligrosoMenor,.peligrosoContorno,.whatsapp) {
   font: 545 15px/1.32 var(--fuente);
   letter-spacing: -.012em;
-  border-radius: 48px;
+  border-radius: var(--radio-accion);
   min-height: 44px;
   text-transform: none;
   text-wrap: balance;
@@ -979,7 +979,7 @@
   color: white;
   background: var(--activo);
   border-color: transparent;
-  box-shadow: 0 4px 9px #05187f1c, inset 0 1px 0 #ffffff30;
+  box-shadow: var(--sombra-accion);
 }
 :global(body:has([data-despegue])) :is(.secundarioGrande,.secundario):not(:disabled) {
   --rotulo-tinta: var(--activo);

@@ -12,8 +12,8 @@ export function Hormiga() {
       <g transform="translate(14 -69) scale(.16) rotate(36.5)">
         <path d="M347.3 592.1C333.6 460 421.8 381.3 509.8 415.2Q549 431 547.1 472.4C541 544.3 466.4 605.1 362.2 605.5Q349 605.4 347.3 592.1Z" />
         <path d="M550.6 386.8C544.5 330 595 281.5 640.3 292.6C697.1 306.5 680.7 421.4 594.9 428C591.4 461 564 477.1 535.5 470.9C483.6 459.8 500.8 388.1 550.6 386.8Z" />
-        <g className={e.cabeza}>
-          <g className={e.antenas} stroke="currentColor" strokeWidth="22" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <g transform="rotate(-10 634 304)">
+          <g stroke="currentColor" strokeWidth="22" fill="none" strokeLinecap="round" strokeLinejoin="round">
             <path d="M703 205 749 124 858 100" opacity=".78"/>
             <path d="M666.5 203.4 656.8 95.35 760.1 14.1" />
           </g>

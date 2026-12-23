@@ -242,3 +242,11 @@
   :global(body:has([data-despegue])) .cerrar:active { transform: none; }
   :global(body:has([data-despegue])) .caja.cajaCompleta:not(.cajaLateral) { animation: none; }
 }
+
+/* Los diálogos del cuerpo y de la página comparten duración. La hoja móvil
+   y el panel lateral conservan su sistema de coordenadas. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(body:has([data-despegue])) .fondo { animation-duration: 150ms; }
+  :global(body:has([data-despegue])) .caja { animation-duration: 180ms; }
+  :global(body:has([data-despegue])) .cerrar:active { transform: scale(.97); }
+}

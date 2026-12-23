@@ -154,32 +154,6 @@
   display: block;
 }
 
-/* La entrada de la barra: un fundido corto, escalonado, solo al cargar. */
-.navegacion > * {
-  animation: entraEnCascada 420ms var(--salida) backwards;
-}
-
-.navegacion > *:nth-child(2) {
-  animation-delay: 50ms;
-}
-
-.navegacion > *:nth-child(3) {
-  animation-delay: 100ms;
-}
-
-.acciones > * {
-  /* La hoja móvil de avisos está dentro de la campana. Si se transforma su
-     contenedor, queda anclada a la cabecera hasta que termina la entrada. */
-  animation: veloEntra 420ms var(--salida) 150ms backwards;
-}
-
-@keyframes entraEnCascada {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
 .botonMenu,
 .menu,
 .velo {
@@ -262,7 +236,7 @@
     padding: 16px 16px 42px;
     border-bottom: 1px solid var(--regla);
     background: var(--cielo);
-    animation: menuEntra 300ms var(--salida) both;
+    animation: menuEntra 190ms var(--salida) both;
   }
 
   .menuEnlace {
@@ -306,7 +280,7 @@
     inset: var(--alto-cabecera) 0 0;
     z-index: -1;
     background: var(--velo);
-    animation: veloEntra 300ms var(--curva-control) both;
+    animation: veloEntra 190ms var(--curva-control) both;
   }
 }
 
@@ -324,8 +298,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .navegacion > *,
-  .acciones > *,
   .menu,
   .velo {
     animation: none;
@@ -592,17 +564,18 @@
   font-size: 15px;
   letter-spacing: -.015em;
   padding-inline: clamp(10px, 1.4vw, 20px);
-  border-radius: 24px;
+  border-radius: var(--radio-accion);
   opacity: 1;
 }
 .armazonConCielo :is(.enlace, .menuEnlace)::before { content: none; }
-.armazonConCielo :is(.enlaceActivo, .menuEnlaceActivo) {
+.armazonConCielo .cabecera :is(.enlaceActivo, .menuEnlaceActivo) {
   color: var(--activo);
-  background: #eef2ff;
+  background: #edf2fc;
+  font-weight: 600;
 }
 :root .armazonConCielo .entrar {
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radio-accion);
   min-height: 44px;
   padding-inline: 22px;
   text-transform: none;
@@ -674,9 +647,16 @@
   .piePortada .pieColumna a { min-height: 44px; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .armazonConCielo :is(.enlace, .menuEnlace):hover { background: #eef2ff; color: var(--activo); }
+  .armazonConCielo .cabecera :is(.enlace, .menuEnlace):not(.enlaceActivo, .menuEnlaceActivo):hover {
+    background: #f5f7fc;
+    color: var(--activo);
+    opacity: 1;
+  }
   .piePortada a:hover { color: white; }
 }
 @media (prefers-reduced-motion: reduce) {
   .armazonConCielo .entrar:active, .piePortada .volverArriba:hover .flechaArriba { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .armazonConCielo .cabecera .enlace:not(:focus-visible) { transition: color 140ms ease, background-color 140ms ease; }
 }

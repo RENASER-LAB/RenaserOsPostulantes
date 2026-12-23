@@ -369,7 +369,7 @@
 .fecha.elegida { box-shadow: 0 0 0 3px #05187f0d; }
 .fecha.elegida .dia, .cuandoGrande { color: var(--activo); }
 .confirmada, .bloque { padding: var(--aire-paso); border-radius: var(--radio-paso); }
-.asistira { padding: 7px 12px; background: var(--bien-bruma); color: var(--bien); border-radius: 30px; }
+.asistira { padding: 7px 12px; background: var(--bien-bruma); color: var(--bien); border-radius: var(--radio-accion); }
 .marca { border-radius: 50%; }
 @media (max-width: 580px) {
   .fecha { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 9px 12px; }
