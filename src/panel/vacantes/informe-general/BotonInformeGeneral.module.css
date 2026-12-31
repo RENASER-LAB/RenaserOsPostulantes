@@ -1,0 +1,21 @@
+.boton {
+  text-transform: uppercase;
+}
+
+.falta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.falta small {
+  font-size: 13px;
+  color: var(--tinta2);
+}
+
+@media (max-width: 760px) {
+  .falta {
+    align-items: flex-start;
+  }
+}

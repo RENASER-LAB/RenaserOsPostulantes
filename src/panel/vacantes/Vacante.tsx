@@ -144,6 +144,7 @@ import {
   type Vista,
 } from './ranking'
 import { BarraDeInformes } from './informes/BarraDeInformes'
+import { BotonInformeGeneral } from './informe-general/BotonInformeGeneral'
 import { RemuneracionDeLaVacante } from './Remuneracion'
 import { ResenasDeLaFicha } from './ResenasDeLaFicha'
 import { IconoEstrella, IconoFiltros } from '@/ui/Iconos'
@@ -835,6 +836,7 @@ export function VacantePanelDetalle() {
             <Link className={estilos.botonVerInformes} to={rutas.adminInformes(vacanteId)}>
               Ver informes
             </Link>
+            <BotonInformeGeneral vacanteId={vacanteId} />
           </div>
         )}
         {ranking.data && (

@@ -87,6 +87,15 @@ export function conDiaDeLaSemanaEnLima(iso: string, ahora: number = ahoraDelServ
   return `${p.diaDeLaSemana} ${diaYHoraEnLima(iso, ahora)}`
 }
 
+const conCero = (n: number) => String(n).padStart(2, '0')
+
+/** «30/12/2026 a las 14:32»: cuándo se hizo algo que se va a leer mucho después. */
+export function fechaYHoraEnLima(iso: string): string {
+  const p = partesEnLima(iso)
+  if (!p) return ''
+  return `${conCero(p.dia)}/${conCero(p.mes)}/${p.anio} a las ${p.hora}:${p.minuto}`
+}
+
 /** El texto de un `datetime-local` («2026-11-20T18:00») si es una fecha y hora válidas. */
 export const CAMPO_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
 

@@ -383,6 +383,12 @@ vi.mock('../api/resenas', async () => {
   }
 })
 
+/* La entrada al informe general: por defecto quien mira no puede verlo y el botón no sale. */
+let ENTRADA_AL_INFORME = { puedeVerlo: false, calificados: 0 }
+vi.mock('../api/informeGeneral', () => ({
+  verEntradaAlInformeGeneral: () => Promise.resolve(ENTRADA_AL_INFORME),
+}))
+
 vi.mock('../api/panel', () => ({
   verVacante: () => sinRuido.verVacante(),
   verEmbudo: () => sinRuido.verEmbudo(),
@@ -810,6 +816,29 @@ describe('el escape a la tanda entera', () => {
  * corte por defecto su fila no existía y la pantalla decía «Nadie espera tu
  * decisión…».
  */
+describe('«Informe general», junto a «Ver informes» (spec informe-del-grupo)', () => {
+  afterEach(() => {
+    ENTRADA_AL_INFORME = { puedeVerlo: false, calificados: 0 }
+  })
+
+  it('AC-01 · sale en el ranking y sigue ahí al cambiar de pestaña', async () => {
+    ENTRADA_AL_INFORME = { puedeVerlo: true, calificados: 3 }
+    await pintar()
+    const boton = await screen.findByRole('link', { name: 'Informe general' })
+    expect(boton.getAttribute('href')).toBe('/admin/vacantes/1/informe-general')
+    expect(boton.parentElement).toBe(screen.getByRole('link', { name: 'Ver informes' }).parentElement)
+    irA('Prueba del puesto')
+    await waitFor(() => expect(screen.getByText(/con nota de la prueba/)).toBeTruthy())
+    expect(screen.getByRole('link', { name: 'Informe general' })).toBeTruthy()
+  })
+
+  it('AC-18 · a quien le falta un permiso no le sale', async () => {
+    await pintar()
+    expect(screen.getByRole('link', { name: 'Ver informes' })).toBeTruthy()
+    expect(screen.queryByText('Informe general')).toBeNull()
+  })
+})
+
 describe('«Abrir ficha» desde el visor de informes', () => {
   const desdeElVisor = (postulante: number, etapa = 'PERFIL_INTEGRAL') =>
     pintar(TANDA, true, {}, `/admin/vacantes/1?etapa=${etapa}&postulante=${postulante}`)

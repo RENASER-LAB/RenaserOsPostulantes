@@ -9,7 +9,8 @@ salen, el editor y su nota en la ficha; la prueba técnica de cada vacante nueva
 mismo editor; la nota mínima con la que una vacante pasa sola a la prueba; «Qué buscar en el
 CV», lo que cada vacante busca en los currículums; «Pruebas», el índice de lo que la empresa
 escribió en esos editores, con su copia a otra vacante; los informes por etapa de cada
-candidato, en PDF desde la ficha y en un visor; el «Perfil de la empresa», lo que el candidato
+candidato, en PDF desde la ficha y en un visor; el «Informe general», que compara a los primeros
+de una vacante en una página y en PDF; el «Perfil de la empresa», lo que el candidato
 ve de ella en el portal, con su brochure en PDF; y «Etapas de esta vacante», el recorrido que
 cada vacante elige y que siguen el ranking, la ficha y los informes. El recorrido de los dos lados —equipo y candidato— está en
 [06-FLUJO-COMPLETO.md](06-FLUJO-COMPLETO.md).
@@ -1578,7 +1579,8 @@ informe». Todo vive en `src/panel/vacantes/informes/` (`BarraDeInformes`, `Viso
 
 - **Sin «Prueba del puesto» en el recorrido de la vacante (V95) no hay informe de la prueba**:
   ni pestaña en el visor, ni en el `.zip`, y el visor ordena por **la nota del Perfil Integral**
-  («ordenados por la nota del Perfil Integral») en vez de por la nota combinada. Lo que deja por
+  («ordenados por la nota del Perfil Integral») en vez de por la nota ponderada, salvo que alguien
+  ya tenga nota de Simulación o de Validación. Lo que deja por
   verificar el Perfil Integral se nombra por la etapa que le sigue en el recorrido —«Por verificar
   en la simulación de trabajo», «… en la decisión»— o por la entrevista si no le sigue ninguna; lo
   decide el backend.
@@ -1595,13 +1597,16 @@ informe». Todo vive en `src/panel/vacantes/informes/` (`BarraDeInformes`, `Viso
 - **«Ver informes» encima de la tabla del ranking** abre el visor de la vacante en el primero de
   la lista, en `/admin/vacantes/{id}/informes`. La persona y la pestaña van en la dirección
   (`?postulante=12&etapa=cv`): recargar o enlazar las conserva.
-- **El visor** tiene a la izquierda la lista de postulantes, **«ordenados por nota combinada»**
+- **El visor** tiene a la izquierda la lista de postulantes, **«ordenados por nota ponderada»**
   (17/11): arriba quienes tienen las tres notas —CV, evaluación y prueba calificada—, de mayor a
-  menor por el ponderado de lo ya rendido; debajo los demás, en el orden del ranking. El orden lo
-  manda el backend y es el mismo para todos, aunque quien mira no pueda ver alguna nota. Con un
-  buscador encima, cada fila lleva su número en esta lista (de 1 en adelante), su grupo y sus tres
-  notas en pequeño, redondeadas («—» si falta, o si quien mira no puede ver esa etapa); no hay
-  columna con la nota combinada. A la derecha, el informe del elegido, con «Puesto N de M» en la cabecera. «← Anterior» y «Siguiente →», con
+  menor por el ponderado de lo ya rendido; debajo los demás, en el orden del ranking. **Desde el
+  31/12/2026, si alguien de la vacante ya tiene nota de Simulación o de Validación, va primero quien
+  tiene más etapas calificadas** y, a igual número, la nota ponderada más alta: es el mismo orden del
+  informe general. El orden lo manda el backend y es el mismo para todos, aunque quien mira no pueda
+  ver alguna nota. Con un buscador encima, cada fila lleva su número en esta lista (de 1 en adelante), su grupo y sus tres
+  notas en pequeño, redondeadas («—» si falta, o si quien mira no puede ver esa etapa); la ponderada
+  va junto al grupo («Pond. 83»), solo para quien puede ver las tres. A la derecha, el informe del
+  elegido, con «Puesto N de M» en la cabecera. «← Anterior» y «Siguiente →», con
   «3 de 13», cambian de persona sin recargar. La cabecera de la persona lleva el nombre, el grupo,
   los enlaces —«Currículum», **su celular** y sus redes— y tres acciones: «✎ Abrir ficha», «Descargar PDF» (el de
   la pestaña abierta) y «Descargar sus 3 informes» (un `.zip`; si falta alguno, la línea de estado
@@ -1720,6 +1725,63 @@ terminar—, con la IA apagada: siembra el seguimiento por el mismo camino que l
 cuándo vale, qué se pide y cómo cambian los cuatro bloques en el informe y en el PDF. No juzga si la
 IA acierta. En el backend, `PendientesEntreEtapasTest`, `LoQueSigueAbiertoTest`,
 `SeguimientosDelInformeTest`, `AgenteSeguimientoPendientesTest` y `ColaSeguimientoPendientesTest`.
+
+### El informe general de la vacante: comparar a los primeros (31/12/2026)
+
+Los informes por etapa hablan de una persona. El **informe general** pone frente a frente a **los 5
+primeros de la vacante**, o a las 2 a 5 personas que se elijan, para decidir a quién seguir. **Está
+construido y sin desplegar, y falta probarlo con la IA de verdad antes de usarlo en casos reales** (ver
+`docs/ESTADO-DEL-PROYECTO.md` del backend, «Lo que falta y no es código»).
+
+**Cómo se usa:**
+
+1. **Se entra** con «Informe general», junto a «Ver informes» encima de la tabla del ranking —en todas
+   las pestañas— y en la cabecera del visor de informes. Con menos de dos postulantes calificados el
+   botón sale apagado y dice «Hacen falta al menos dos postulantes calificados». A quien le falta
+   alguno de los cuatro permisos no le sale; lo decide el backend.
+2. **La comparación ya está hecha al abrir**, y no usa la IA:
+   - «Para decidir»: cada persona en su columna, con su lugar, su nota ponderada y una barra por
+     etapa. La etapa que le falta sale rayada, nunca como un 0. Su nombre abre sus informes;
+   - «Lado a lado»: notas, experiencia, formación, lo más fuerte, lo más riesgoso y los requisitos que
+     no cumple, con lo mejor de cada fila en azul;
+   - «Criterio por criterio»: arriba, donde más se diferencian; al abrir una fila se lee el porqué de
+     cada nota;
+   - «La misma pregunta, distintas respuestas»: hasta tres preguntas, con las respuestas enteras.
+3. **«Generar informe» pide los textos a la IA**: por qué va primero el primero, «Uno frente al
+   siguiente», «Según lo que más te importe» y «Guía de entrevista». Mientras se escriben se puede salir:
+   la página pregunta cada 4 segundos si terminó, y el informe se guarda solo.
+4. **«Cambiar personas»** deja quitar a una y poner a otra. No usa la IA: solo cambia la comparación. Los
+   elegidos van en la dirección (`?personas=11,12`), así que se puede recargar o pasar a otra persona del
+   equipo. «Volver a los 5 primeros» lo deshace.
+5. **«Descargar PDF»**, cuando ya hay textos, ofrece «Completo» —la comparación, un capítulo por persona y
+   sus informes con preguntas y respuestas— y «Solo la comparación». Los dos se recorren con enlaces.
+
+**Si algo cambia después**, sale «Desactualizado» con lo que cambió («La prueba de Ana pasó de 84 a 79») y
+los textos siguen siendo los de antes hasta pulsar «Volver a generar». **Si la IA falla**, sale el motivo
+con «Reintentar» y la comparación se queda entera.
+
+**Qué no sale.** La pretensión salarial la ve en la página solo quien ya la ve en el ranking, con la nota
+«No sale en el PDF». En los PDF de este informe tampoco van el celular ni el correo, y donde alguien
+respondió cuánto pide ganar dice «Lo que pide ganar no se muestra en este archivo.». El visor y los
+informes por etapa sueltos siguen como estaban.
+
+**En el teléfono (hasta 760 px)** no caben cinco columnas en las tablas: se comparan dos personas, las que
+se elijan en «Comparar a … con …».
+
+**Limitaciones conocidas.** El filtro del sueldo no reconoce todas las formas de preguntarlo; un usuario de
+LinkedIn o de GitHub que lleve el celular deja su enlace en el PDF; y la IA puede dejar pasar una frase
+indirecta. Son los n.º 23 a 25 de `docs/DEFECTOS-CONOCIDOS.md` del backend. En el entorno de prueba la
+página tardaba unos 2 segundos en abrir: falta medirlo con vacantes reales.
+
+Todo vive en `src/panel/vacantes/informe-general/` y la API, en `src/panel/api/informeGeneral.ts`. **La página
+no calcula notas ni puestos**: el orden, las ventajas y los avisos llegan hechos, y son los mismos que lee el PDF. Las
+rutas y los permisos están en `docs/09-APIS.md` del backend, y quién escribe y revisa los textos, en
+`docs/CALIFICACION-CON-IA.md`, los dos en «El informe general de la vacante».
+
+Comprobarlo: `npx playwright test herramientas/e2e/77-informe-general.spec.ts` y los de QA, `78-…-qa`,
+`78-…-qa-movil`, `79-…-qa-regresiones` y `80-…-qa-segunda-vuelta`. **Escriben** en el clon —siembran sus
+vacantes y las retiran— y **simulan la IA**, así que no juzgan lo que escribe la de verdad. Las unitarias, en
+`InformeGeneral.test.tsx`.
 
 ### El perfil de la empresa, su brochure y el video del puesto (16/11 y 18/11)
 

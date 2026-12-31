@@ -21,6 +21,14 @@
   gap: var(--e2);
 }
 
+/* Lo que es de toda la vacante: la descarga de todos y el informe general. */
+.deLaVacante {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .cuantos {
   font-size: var(--t-apoyo);
   color: var(--tinta2);

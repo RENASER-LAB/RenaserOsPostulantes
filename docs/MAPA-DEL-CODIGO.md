@@ -26,7 +26,7 @@ El [contrato por pantalla](02-QUE-VE-EL-CANDIDATO.md) describe la interfaz actua
 | `src/estilos/postulante.css` | Variables, tipografía, foco y contenido de Despegue. Se importa desde el armazón del portal. |
 | `src/paginas/vacantes/Horizonte.tsx` | Banda de acceso, paso o resultado. `Escenas` elige la ilustración y `Celebraciones` dibuja la recepción de la postulación o la contratación. |
 | `src/paginas/unaPorPantalla/useInicioDeEtapa.ts` | Sitúa al postulante al inicio del contenido cuando empieza una etapa. |
-| `src/estilos/tailwind.css` y `src/ui/shadcn/` | **La prueba piloto de shadcn/ui, solo en `/vacantes` (01/10/2026).** Tailwind v4 **sin preflight** y con las utilidades en `!important`, para no tocar las otras pantallas; su tema son los tokens de `mundo.css`. Los componentes de shadcn viven en `src/ui/shadcn/` (se añaden con `npx shadcn add`, y la CLI mete por error un paquete `cn`: quitarlo). Sin lucide: la casilla y el radio usan los iconos de la casa |
+| `src/estilos/tailwind.css` y `src/ui/shadcn/` | **La prueba piloto de shadcn/ui: en `/vacantes` (01/10/2026) y en el informe general del panel (31/12/2026)**, que trajo la ventana (`dialog`) y el menú (`dropdown-menu`). Tailwind v4 **sin preflight** y con las utilidades en `!important`, para no tocar las otras pantallas; su tema son los tokens de `mundo.css`. Los componentes de shadcn viven en `src/ui/shadcn/` (se añaden con `npx shadcn add`, y la CLI mete por error un paquete `cn`: quitarlo). Sin lucide: la casilla y el radio usan los iconos de la casa |
 | `src/estilos/piezas.module.css` | Botones y estados compartidos. Las variantes del portal alcanzan las ventanas montadas en `body`. |
 | `src/estilos/pagina.module.css` | **El esqueleto de una pantalla**: el carril, el encabezado, el reparto en columnas, el bloque y el hueco declarado |
 | `src/app/Armazon.tsx` | Marca el portal con `data-despegue`, gestiona la cabecera de 69 px, la posición al navegar y los pies completo y compacto. |
@@ -35,6 +35,7 @@ El [contrato por pantalla](02-QUE-VE-EL-CANDIDATO.md) describe la interfaz actua
 | `src/ui/presentacion/` | Lo que comparten la vacante, el perfil público y la vista previa del panel (16/11/2026): `RecuadroDeVideo`, el video que no carga nada hasta que se pulsa (sus permisos, en [REGLAS-DEL-CODIGO.md](REGLAS-DEL-CODIGO.md)), y `EnlacesDeLaEmpresa`, la web y las redes |
 | `src/dominio/presentacionEmpresa.ts` | La regla de los enlaces del perfil de la empresa y del video del puesto —qué web, qué red y qué video valen, con sus mensajes— y `enlaceSeguro`, que vuelve a mirarlos al pintar. Es la misma regla que el backend, sin contrato que las amarre |
 | `src/panel/empresa/` | El módulo «Perfil de la empresa» del panel (16/11/2026): `PerfilDeLaEmpresa` con sus pestañas «Perfil» y «Brochure» y su vista previa, `formulario.ts` (cómo se comprueba antes de enviar y qué se manda, con las claves de error del backend) e `imagenes.ts` (revisar y recortar el logo y la portada). Desde el 18/11/2026 (`V86`), el brochure: `PestanaBrochure` (elegir y guardar al momento la plantilla y el color, y descargar), `brochure.ts` (el catálogo de plantillas y colores, el mismo que el backend sin contrato que los amarre, y cómo se abre el PDF) y `MiniaturaDelBrochure` (el dibujo de la primera hoja). La API, en `src/panel/api/presentacion.ts`. Ver [PANEL.md](PANEL.md) |
+| `src/panel/vacantes/informe-general/` | El informe general de una vacante (31/12/2026): `PaginaDelInformeGeneral` (la página, qué se pide y cada cuánto se pregunta), `BotonInformeGeneral` (la entrada, en el ranking y en el visor de informes), `ParaDecidir`, `Comparar` (las tablas), `LoEscrito` (los textos de la IA y las respuestas), `Escribiendo` y `CambiarPersonas` (la ventana). La API, en `src/panel/api/informeGeneral.ts`. Ver [PANEL.md](PANEL.md) |
 | `src/paginas/cuenta/` | Entrar, crear cuenta, canjear el enlace del correo y recuperar la contraseña. `Cuenta.module.css` organiza el registro. |
 | `src/ui/acceso/` | Formulario de ingreso y estilos de las tarjetas de acceso del postulante y de empresas. |
 | `src/paginas/postular/` | Postular. `Avance` permite recorrer los apartados obligatorios según la vacante. **Aquí vive el único descarte automático del sistema** |
@@ -155,8 +156,8 @@ Lo que se corrió sobre el portal y cuándo:
 ## Dependencias
 
 El portal usa módulos CSS, `motion` para transiciones y `zod` para validar.
-El vuelo se implementa con SVG y animaciones CSS. En `/vacantes` se combinan
-los módulos con shadcn/ui, Tailwind v4 y Radix UI. Los controles del examen
+El vuelo se implementa con SVG y animaciones CSS. En `/vacantes` y en el informe
+general del panel se combinan los módulos con shadcn/ui, Tailwind v4 y Radix UI. Los controles del examen
 mantienen el foco y el tiempo visibles durante la tarea.
 
 ⚠️ **`react-hook-form` y `@hookform/resolvers` están instalados y NO los usa nadie.** Los
@@ -171,7 +172,7 @@ dejaba el campo y su etiqueta debajo de la cabecera fija. El ayudante mide lo qu
 y el error a la vista. Un campo sin etiqueta propia marca su bloque con `data-bloque-del-campo`.
 
 **`@dnd-kit` está instalado y no se usa**: el `SEC` se resolvió con flechas. **Radix entró con
-shadcn y solo lo usa `/vacantes`**: fuera de ella, el aviso de postular usa `dialog` nativo, el
+shadcn y solo lo usan `/vacantes` y el informe general del panel**: fuera de ahí, el aviso de postular usa `dialog` nativo, el
 recorrido plegable `details`, y apagar el formulario de la decisión es un `fieldset disabled`.
 Antes de traer una librería, mira si el HTML ya lo resuelve.
 

@@ -10,7 +10,7 @@ const ZONA_ANTES = process.env.TZ
 process.env.TZ = 'Europe/Madrid'
 
 import { afterAll, describe, expect, it } from 'vitest'
-import { conDiaDeLaSemanaEnLima, deCampoDeLima, diaCortoEnLima, diaYHoraEnLima } from './horaDeLima'
+import { conDiaDeLaSemanaEnLima, deCampoDeLima, diaCortoEnLima, diaYHoraEnLima, fechaYHoraEnLima } from './horaDeLima'
 
 afterAll(() => {
   process.env.TZ = ZONA_ANTES
@@ -40,6 +40,11 @@ describe('las fechas de la prueba, en hora de Lima', () => {
 
   it('una madrugada en UTC es todavía el día anterior en Lima', () => {
     expect(diaYHoraEnLima('2026-12-01T03:00:00Z', EN_2026)).toBe('30 nov, 22:00')
+  })
+
+  it('la fecha entera, con ceros y sin adelantar el día', () => {
+    expect(fechaYHoraEnLima('2027-01-05T03:07:00Z')).toBe('04/01/2027 a las 22:07')
+    expect(fechaYHoraEnLima('ayer')).toBe('')
   })
 
   it('con el año cuando no es el de ahora', () => {
