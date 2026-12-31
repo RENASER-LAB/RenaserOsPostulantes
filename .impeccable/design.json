@@ -900,6 +900,14 @@
       "description": "Vistas de una misma tabla (etapas del ranking, cortes): grupo con filete al 10 % y la elegida en azul bruma.",
       "html": "<div class=\"ds-pestanas\" role=\"tablist\"><button class=\"ds-pestana ds-pestana-activa\" role=\"tab\" aria-selected=\"true\">Perfil integral</button><button class=\"ds-pestana\" role=\"tab\">Prueba del puesto</button><button class=\"ds-pestana\" role=\"tab\">Simulación</button></div>",
       "css": ".ds-pestanas { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgb(17 19 18 / 0.1); border-radius: 4px; background: #fcfcfa; font-family: Onest, system-ui, sans-serif; } .ds-pestana { min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; background: none; color: #4a5251; font: inherit; font-size: 15px; font-weight: 400; cursor: pointer; transition: background 160ms cubic-bezier(0.16,1,0.3,1), color 160ms; } .ds-pestana:hover { color: #111312; background: rgb(17 19 18 / 0.04); } .ds-pestana:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 2px; } .ds-pestana-activa, .ds-pestana-activa:hover { color: #1e3a8a; background: #e9edff; }"
+    },
+    {
+      "name": "Barras por etapa",
+      "kind": "custom",
+      "refersTo": "activo-panel",
+      "description": "Informe general del panel: una barra por etapa, sobre 100. Azul para el primer lugar, celeste para los demás y rayas grises en la etapa sin nota.",
+      "html": "<div class=\"ds-barras\"><div><span class=\"ds-carril\"><b class=\"ds-barra ds-barra-primero\" style=\"height:84%\">84</b></span><small>Perfil</small></div><div><span class=\"ds-carril\"><b class=\"ds-barra\" style=\"height:80%\">80</b></span><small>Prueba</small></div><div><span class=\"ds-carril ds-carril-sin-nota\"></span><small>Valid.</small></div></div>",
+      "css": ".ds-barras { display: flex; gap: 6px; font-family: Onest, system-ui, sans-serif; } .ds-barras > div { flex: 1 1 0; max-width: 72px; text-align: center; } .ds-barras small { display: block; margin-top: 4px; font-size: 12px; color: #4a5251; } .ds-carril { display: flex; align-items: flex-end; height: 128px; overflow: hidden; border-radius: 4px; background: #f1f2f5; } .ds-barra { width: 100%; padding-top: 6px; border-radius: 4px 4px 0 0; background: #92aae6; color: #111312; font-size: 14px; font-weight: 500; } .ds-barra-primero { background: #1e3a8a; color: #ffffff; } .ds-carril-sin-nota { background: repeating-linear-gradient(135deg, #eceef0 0 5px, #fafaf9 5px 10px); }"
     }
   ],
   "narrative": {

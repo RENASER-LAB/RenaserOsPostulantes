@@ -617,6 +617,13 @@ portal con `data-despegue`.
   con azul macizo y flecha. «Generando…» lleva contorno y bloquea la repetición.
   Un reloj y un motivo accesible explican la indisponibilidad. El visor reúne
   lista de postulantes, informe y descargas. Persona y etapa quedan en la URL.
+- **Informe general** compara de 2 a 5 postulantes en una sola página. El azul
+  `#1E3A8A` marca el primer lugar y lo mejor de cada fila; los demás van en
+  `#92AAE6`. El rojo queda para un riesgo o un requisito que no se cumple. Una
+  etapa sin nota se dibuja con rayas grises y nunca con un cero. En el teléfono
+  se comparan dos personas a la vez. El diálogo «Cambiar personas» y el menú
+  «Descargar PDF» usan las piezas `dialog` y `dropdown-menu` de
+  `src/ui/shadcn`, con los colores del panel.
 - **Perfil de la empresa** separa la edición del perfil y el brochure. La
   vista previa permite verificar datos opcionales y videos. El resultado
   público pertenece a Despegue.

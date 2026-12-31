@@ -99,12 +99,17 @@ export const patrones = {
   adminPruebaPropia: '/admin/vacantes/:id/prueba',
   /**
    * El visor de los informes por etapa (spec informe-pdf-por-etapa): la lista de
-   * postulantes —arriba quienes tienen las tres notas, por su nota combinada; debajo los
-   * demás, en el orden del ranking— y el informe del que se elija. Quién y qué
-   * pestaña van en la query (`?postulante=12&etapa=cv`), para que «Ver informes»
-   * desde la ficha abra el visor en esa persona.
+   * postulantes —en el orden de su nota ponderada, el mismo del informe general— y el
+   * informe del que se elija. Quién y qué pestaña van en la query
+   * (`?postulante=12&etapa=cv`), para que «Ver informes» desde la ficha abra el visor en
+   * esa persona.
    */
   adminInformes: '/admin/vacantes/:id/informes',
+  /**
+   * El informe general de la vacante: los 5 primeros comparados (spec informe-del-grupo).
+   * Si se elige a otras personas, van en la query (`?personas=11,12`).
+   */
+  adminInformeGeneral: '/admin/vacantes/:id/informe-general',
   adminSesiones: '/admin/simulacion',
   /**
    * «Pruebas»: el índice de las preguntas y pruebas que la empresa escribió en
@@ -206,6 +211,7 @@ export const rutas = {
     const cola = query.toString()
     return `/admin/vacantes/${id}/informes${cola ? `?${cola}` : ''}`
   },
+  adminInformeGeneral: (id: number | string) => `/admin/vacantes/${id}/informe-general`,
   /** La vacante con la ficha de una persona abierta en su pestaña: «Abrir ficha» del visor. */
   adminFichaEnLaVacante: (id: number | string, postulante: number, etapa: string) =>
     `/admin/vacantes/${id}?etapa=${encodeURIComponent(etapa)}&postulante=${postulante}`,

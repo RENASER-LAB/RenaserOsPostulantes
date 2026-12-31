@@ -205,7 +205,7 @@ export interface CelularDelVisor {
 
 export interface PostulanteDelVisor {
   postulacionId: number
-  /** Su lugar en esta lista (1, 2, 3…): arriba quienes tienen las tres notas, por su nota combinada. */
+  /** Su lugar en esta lista (1, 2, 3…), el mismo del informe general. */
   puesto: number
   candidato: string
   grupo: string | null
@@ -215,8 +215,8 @@ export interface PostulanteDelVisor {
   /** Nulo si no tiene ninguno o si la persona está anonimizada: entonces no sale nada. */
   celular?: CelularDelVisor | null
   /**
-   * El ponderado que decide su lugar, sobre 100. Nulo si no tiene las tres notas o si quien
-   * mira no puede ver alguna de ellas. Opcional: un backend anterior no lo manda.
+   * El ponderado que decide su lugar, sobre 100, con todas las etapas a las que llegó. Nulo si
+   * todavía no tiene notas que ponderar o si quien mira no puede ver alguna de ellas. Opcional: un backend anterior no lo manda.
    */
   ponderado?: number | null
 }
@@ -228,6 +228,11 @@ export interface VisorDeLaVacante {
   postulantes: PostulanteDelVisor[]
   /** Las etapas que quien pregunta puede ver. */
   etapas: CodigoDeEtapa[]
+  /**
+   * Si alguien ya tiene nota en Simulación o Validación: entonces ordena la nota ponderada
+   * también en una vacante sin prueba. Opcional: un backend anterior no lo manda.
+   */
+  masAllaDeLaPrueba?: boolean
 }
 
 export const verInformesDelPostulante = (postulacionId: number) =>

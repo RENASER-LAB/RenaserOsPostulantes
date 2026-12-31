@@ -1,6 +1,6 @@
 # De la solicitud a la decisión: el proceso entero
 
-Última actualización: 2026-11-28
+Última actualización: 2026-12-31
 
 **Los pasos 1 a 5 están corridos** contra el backend local con
 `herramientas/e2e/14-vacante.spec.ts`. Del 6 en adelante —y del paso 0—, lo
@@ -913,11 +913,34 @@ etapa todavía no tiene nota, su botón sale gris y dice por qué. El detalle, e
 [PANEL.md](PANEL.md) › Los informes por etapa.
 
 Desde el 17/11/2026, el visor pone **arriba a quien ya tiene las tres notas**
-—CV, evaluación y prueba—, de la nota combinada más alta a la más baja, y
+—CV, evaluación y prueba—, de la nota ponderada más alta a la más baja, y
 debajo a los demás en el orden del ranking; el `.zip` de la vacante numera sus
-carpetas igual. Junto al currículum sale **el celular** del candidato, para
+carpetas igual. Cuando alguien de la vacante ya tiene nota de simulación o de
+validación, va primero quien tiene más etapas calificadas. Junto al currículum sale **el celular** del candidato, para
 llamarlo o escribirle por WhatsApp, y quien puede descargar entregables **abre
 lo que entregó** desde el informe de la prueba, en el visor y en el PDF.
+
+### El informe general: comparar a los primeros (31/12/2026)
+
+**Panel · el ranking o «Ver informes» → «Informe general»**
+
+Cuando hay que elegir entre los que van mejor, el equipo abre el informe general
+de la vacante. Ve a los cinco primeros, uno al lado del otro: sus notas, su
+experiencia, sus riesgos y lo que respondieron a las mismas preguntas. Si quiere
+comparar a otros, los cambia. Todo eso lo calcula el sistema y sale al momento.
+
+Si hace falta la explicación, pulsa «Generar informe» y la IA escribe por qué va
+primero el primero, qué separa a cada uno del siguiente y qué preguntarles en la
+entrevista. Otra pasada de la IA revisa esos textos, y solo quedan los que
+aprueba; en lugar de los demás va una frase hecha con los datos. **La IA no pone
+notas, no cambia el orden y no dice a quién contratar**: eso lo decide una
+persona. Después se baja en PDF, entero o solo la comparación, para llevarlo a la
+reunión.
+
+Si más tarde cambia una nota, la página lo avisa y no reescribe nada sola. El
+postulante no ve nada de esto. **Falta probarlo con la IA de verdad antes de
+usarlo en casos reales.** El detalle, en [PANEL.md](PANEL.md) › El informe
+general de la vacante.
 
 ---
 

@@ -37,6 +37,7 @@ import { ETAPA_FIJA, ETAPA_PRUEBA, terminoSuRecorrido, tieneEtapa } from '../eta
 import { nombreDelGrupo, rotuloCortoDelGrupo } from '../ranking'
 import { BarraDeLaSeleccion } from '../BarraDeLaSeleccion'
 import { DescartarPostulacion } from '../DescartarPostulacion'
+import { BotonInformeGeneral } from '../informe-general/BotonInformeGeneral'
 import estilosVacante from '../Vacante.module.css'
 import { CuerpoDelInforme } from './CuerpoDelInforme'
 import estilos from './Visor.module.css'
@@ -59,15 +60,15 @@ const redondear = (n: number | null) => (n == null ? '—' : String(Math.round(n
 /**
  * El visor de informes de una vacante (paso 1b de la spec informe-pdf-por-etapa).
  *
- * A la izquierda, los postulantes —arriba quienes tienen las tres notas, ordenados por
- * su nota combinada; debajo los demás, en el orden del ranking—, con buscador, sus tres
- * notas y su grupo; a la derecha, el informe del elegido en sus tres pestañas. Se
- * pasa de uno a otro sin recargar la página, y quién y qué pestaña van en la
- * dirección para que la ficha pueda abrir aquí a una persona.
+ * A la izquierda, los postulantes —en el orden de su nota ponderada, el mismo del informe
+ * general; quienes todavía no la tienen, debajo—, con buscador, sus tres notas y su grupo; a
+ * la derecha, el informe del elegido en sus tres pestañas. Se pasa de uno a otro sin recargar
+ * la página, y quién y qué pestaña van en la dirección para que la ficha pueda abrir aquí a
+ * una persona.
  *
  * Una vacante sin la prueba del puesto en su recorrido (V95, AC-16) no tiene informe de la
- * prueba: el servidor la ordena por la nota del Perfil Integral, y la pantalla lo dice así,
- * sin la columna de la prueba y con dos informes por persona. Si la vacante no se puede leer,
+ * prueba: el servidor la ordena por la nota del Perfil Integral —mientras nadie tenga nota en
+ * una etapa posterior—, y la pantalla lo dice así, sin la columna de la prueba y con dos informes por persona. Si la vacante no se puede leer,
  * se pinta como siempre, con la prueba.
  *
  * **Aquí se descarta** (12/12/2026): a la persona abierta, y a varias marcadas en la lista, con
@@ -103,6 +104,8 @@ export function VisorDeInformes() {
   const tienePrueba = tieneEtapa(vacante.data, ETAPA_PRUEBA)
   const cuantosInformes = tienePrueba ? 3 : 2
   const postulantes = useMemo(() => visor.data?.postulantes ?? [], [visor.data])
+  // Sin prueba ordena la nota del Perfil Integral, hasta que alguien tiene nota en una etapa posterior.
+  const porPonderada = tienePrueba || visor.data?.masAllaDeLaPrueba === true
   const pedido = Number(query.get('postulante'))
   const actual: PostulanteDelVisor | undefined =
     postulantes.find((p) => p.postulacionId === pedido) ?? postulantes[0]
@@ -342,18 +345,21 @@ export function VisorDeInformes() {
           {visor.data.puesto && <p className={estilosVacante.datosVacante}>{visor.data.puesto}</p>}
         </div>
         <div className={estilos.cabeceraAcciones}>
-          <button
-            type="button"
-            className={piezas.secundario}
-            disabled={preparando || postulantes.length === 0}
-            onClick={() => void descargarLaVacante()}
-          >
-            <IconoDescargar tamano={16} />
-            &nbsp;{preparando ? 'Preparando…' : 'Descargar los de toda la vacante'}
-          </button>
+          <div className={estilos.deLaVacante}>
+            <button
+              type="button"
+              className={piezas.secundario}
+              disabled={preparando || postulantes.length === 0}
+              onClick={() => void descargarLaVacante()}
+            >
+              <IconoDescargar tamano={16} />
+              &nbsp;{preparando ? 'Preparando…' : 'Descargar los de toda la vacante'}
+            </button>
+            <BotonInformeGeneral vacanteId={vacanteId} />
+          </div>
           <span className={estilos.cuantos}>
             {postulantes.length} {postulantes.length === 1 ? 'postulante' : 'postulantes'}, ordenados por{' '}
-            {tienePrueba ? 'nota combinada' : 'la nota del Perfil Integral'}
+            {porPonderada ? 'nota ponderada' : 'la nota del Perfil Integral'}
           </span>
         </div>
       </header>
